@@ -1,1 +1,0 @@
-Start working with neural network
