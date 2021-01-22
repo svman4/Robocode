@@ -1,0 +1,616 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<career>
+	<robots>
+		<robot name="morfeas">
+			<Version value="1.4.2">
+				<publicDate>02/01/2019</publicDate>
+				<grade participants="1vs1">
+               <date>04/01/2020</date>
+               <place>157</place>
+               <APS>70.43</APS>
+               <PWIN>82.54</PWIN>
+               <ANPP>73.43</ANPP>
+               <Vote>0.0</Vote>
+               <Survival>79.55</Survival>
+               <Pairings>1180</Pairings>
+               <battles>32694</battles>
+            </grade>
+				<grade participants="melee">
+					<date>01/01/2020</date>
+					<place>202</place>
+					<APS>50.79</APS>
+					<PWIN>49.25</PWIN>
+					<ANPP>63.28</ANPP>
+					<Vote>0.0</Vote>
+					<Survival>6.85</Survival>
+					<Pairings>398</Pairings>
+					<battles>74401</battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>01/01/2020</date>
+					<place>158</place>
+					<APS>70.43</APS>
+					<PWIN>82.54</PWIN>
+					<ANPP>73.43</ANPP>
+					<Vote>0.0</Vote>
+					<Survival>79.55</Survival>
+					<Pairings>1180</Pairings>
+					<battles>32696</battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>19/1/2019</date>
+					<place>149</place>
+					<APS>70.5895565051</APS>
+					<PWIN>82.4090121317</PWIN>
+					<ANPP>73.7740181477</ANPP>
+					<Vote>0.0</Vote>
+					<Survival>79.8376121328</Survival>
+					<Pairings>1154</Pairings>
+					<battles>29283</battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>2/1/2019</date>
+					<place>140</place>
+					<APS>70.7528207345</APS>
+					<PWIN>82.8596802842</PWIN>
+					<ANPP>73.8623889329</ANPP>
+					<Vote>0.183069558689</Vote>
+					<Survival>80.000845809</Survival>
+					<Pairings>1126</Pairings>
+					<battles>1376</battles>
+				</grade>
+			</Version>
+			<Version value="1.4.1">
+				<publicDate>13-12-2018</publicDate>
+				<grade participants="1vs1">
+					<date>2/1/2019</date>
+					<place>248</place>
+					<APS>65.4227621609</APS>
+					<PWIN>76.8166089965</PWIN>
+					<ANPP>68.4036206391</ANPP>
+					<Vote>0.00</Vote>
+					<Survival>72.8385708283</Survival>
+					<Pairings>1156</Pairings>
+					<battles>31869</battles>
+				</grade>
+				<grade participants="melee">
+					<date>21/12/2018</date>
+					<place>181</place>
+					<APS>52.7803469162</APS>
+					<PWIN>57.8553615966</PWIN>
+					<ANPP>67.013754351</ANPP>
+					<Vote>0.00</Vote>
+					<Survival>11.2424801099</Survival>
+					<Pairings>401</Pairings>
+					<battles>4470</battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>02/01/2019</date>
+					<place>248</place>
+					<APS>65.4224396116</APS>
+					<PWIN>76.8166089965</PWIN>
+					<ANPP>68.4036206391</ANPP>
+					<Vote>0.00</Vote>
+					<Survival>72.8383246052</Survival>
+					<Pairings>1156</Pairings>
+					<battles>31849</battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>14/12/2018</date>
+					<place>250</place>
+					<APS>65.4203510445</APS>
+					<PWIN>76.8831168831</PWIN>
+					<ANPP>68.4696388699</ANPP>
+					<Vote>0.000794312720918</Vote>
+					<Survival>72.8750724796</Survival>
+					<Pairings>1155</Pairings>
+					<battles>6418</battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>13/12/2018</date>
+					<place>220</place>
+					<APS>66.3848281013</APS>
+					<PWIN>78.6397449522</PWIN>
+					<ANPP>70.1301009009</ANPP>
+					<Vote>0.00616441239841</Vote>
+					<Survival>74.0291483225</Survival>
+					<Pairings>941</Pairings>
+					<battles>1136</battles>
+				</grade>
+				<grade participants="melee">
+					<date>13/12/2018</date>
+					<place>189</place>
+					<APS>52.1425938706</APS>
+					<PWIN>51.5021459227</PWIN>
+					<ANPP>0.0</ANPP>
+					<Vote>0.00</Vote>
+					<Survival>5.47</Survival>
+					<Pairings>233</Pairings>
+					<battles>333</battles>
+				</grade>
+			</Version>
+			<Version value="1.5">
+				<grade participants="1vs1">
+					<date>05/01/2015</date>
+					<place>292</place>
+					<APS>62.92</APS>
+					<PWIN>71.9</PWIN>
+					<ANPP>0</ANPP>
+					<Vote>0</Vote>
+					<Survival>69.48</Survival>
+					<Pairings>968</Pairings>
+					<battles>1314</battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>06/01/2016</date>
+					<place>292</place>
+					<APS>62.95</APS>
+					<PWIN>71.9</PWIN>
+					<ANPP>0</ANPP>
+					<Vote>0</Vote>
+					<Survival>69.48</Survival>
+					<Pairings>968</Pairings>
+					<Battles>1314</Battles>
+				</grade>
+			</Version>
+			<Version value="1.4">
+				<notes>Αρχική υλοποίηση του waveSurfing με χρήση segmentation,
+					επιλογή καλύτερου όπλου ανάμεσα σε linear targeting και
+				</notes>
+				<createDate>14/02/2016</createDate>
+				<grade participants="melee">
+					<date>13/12/2018></date>
+					<place>218</place>
+					<APS>50.0273349702</APS>
+					<PWIN>46.7821782178</PWIN>
+					<ANPP>62.3957295674</ANPP>
+					<Vote>0</Vote>
+					<Survival>1.81092084174</Survival>
+					<Pairings>404</Pairings>
+					<battles>56317</battles>
+				</grade>
+				<grade participants="melee">
+					<date>07/11/2017</date>
+					<place>215</place>
+					<APS>50.16</APS>
+					<PWIN>47.88</PWIN>
+					<ANPP>62.74</ANPP>
+					<Vote>0</Vote>
+					<Survival>1.86</Survival>
+					<Pairings>401</Pairings>
+					<Battles>34722</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>07/11/2017</date>
+					<place>428</place>
+					<APS>57.75</APS>
+					<PWIN>60.33</PWIN>
+					<ANPP>60.37</ANPP>
+					<Vote>0</Vote>
+					<Survival>60.68</Survival>
+					<Pairings>1152</Pairings>
+					<Battles>12343</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>10/04/2016</date>
+					<place>408</place>
+					<APS>57.9</APS>
+					<PWIN>61.17</PWIN>
+					<ANPP>60.68</ANPP>
+					<Vote>0</Vote>
+					<Survival>61.29</Survival>
+					<Pairings>1115</Pairings>
+					<Battles>9789</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>10/04/2016</date>
+					<place>203</place>
+					<APS>50.49</APS>
+					<PWIN>48.84</PWIN>
+					<ANPP>64.53</ANPP>
+					<Vote>0</Vote>
+					<Survival>2.92</Survival>
+					<Pairings>389</Pairings>
+					<Battles>8465</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>15/06/2016</date>
+					<place>408</place>
+					<APS>57.94</APS>
+					<PWIN>61.18</PWIN>
+					<ANPP>60.72</ANPP>
+					<Vote>0</Vote>
+					<Survival>61.31</Survival>
+					<Pairings>1114</Pairings>
+					<Battles>10255</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>15/06/2016</date>
+					<place>203</place>
+					<APS>50.4</APS>
+					<PWIN>49.1</PWIN>
+					<ANPP>64.39</ANPP>
+					<Vote>0</Vote>
+					<Survival>2.96</Survival>
+					<Pairings>391</Pairings>
+					<Battles>9554</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>14/02/2016</date>
+					<place>410</place>
+					<APS>57.62</APS>
+					<PWIN>57.7</PWIN>
+					<ANPP>60.36</ANPP>
+					<Vote>0.05</Vote>
+					<Survival>60.75</Survival>
+					<Pairings>1111</Pairings>
+					<Battles>3344</Battles>
+				</grade>
+			</Version>
+			<Version value="1.3">
+				<grade participants="melee">
+					<date>14/02/2016</date>
+					<place>241</place>
+					<APS>65.4</APS>
+					<PWIN>75.43</PWIN>
+					<ANPP>68.37</ANPP>
+					<Vote>0</Vote>
+					<Survival>72.45</Survival>
+					<Pairings>1111</Pairings>
+					<Battles>10066</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>14/02/2016</date>
+					<place>114</place>
+					<APS>56.67</APS>
+					<PWIN>70.62</PWIN>
+					<ANPP>74.85</ANPP>
+					<Vote>0</Vote>
+					<Survival>9.88</Survival>
+					<Pairings>388</Pairings>
+					<Battles>66656</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>10/01/2016</date>
+					<place>240</place>
+					<APS>65.38</APS>
+					<PWIN>75.5</PWIN>
+					<ANPP>38.35</ANPP>
+					<Vote>0</Vote>
+					<Survival>72.42</Survival>
+					<Pairings>1110</Pairings>
+					<Battles>9856</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>08/01/2016</date>
+					<place>239</place>
+					<APS>65.39</APS>
+					<PWIN>75.5</PWIN>
+					<ANPP>68.36</ANPP>
+					<Vote>0</Vote>
+					<Survival>72.43</Survival>
+					<Pairings>1110</Pairings>
+					<Battles>9846</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>07/01/2016</date>
+					<place>115</place>
+					<APS>56.61</APS>
+					<PWIN>70.03</PWIN>
+					<ANPP>74.76</ANPP>
+					<Vote>0</Vote>
+					<Survival>9.66</Survival>
+					<Pairings>387</Pairings>
+					<Battles>42199</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>07/01/2016</date>
+					<place>239</place>
+					<APS>65.36</APS>
+					<PWIN>75.47</PWIN>
+					<ANPP>68.34</ANPP>
+					<Vote>0</Vote>
+					<Survival>72.4</Survival>
+					<Pairings>1109</Pairings>
+					<Battles>9838</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>05/01/2016</date>
+					<place>116</place>
+					<APS>56.61</APS>
+					<PWIN>69.77</PWIN>
+					<ANPP>74.68</ANPP>
+					<Vote>0</Vote>
+					<Survival>9.69</Survival>
+					<Pairings>387</Pairings>
+					<Battles>41864</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>05/01/2015</date>
+					<place>116</place>
+					<APS>56.61</APS>
+					<PWIN>69.77</PWIN>
+					<ANPP>74.68</ANPP>
+					<Vote>0</Vote>
+					<Survival>9.69</Survival>
+					<Pairings>387</Pairings>
+					<battles>41864</battles>
+				</grade>
+				<grade participants="melee">
+					<date>05/01/2015</date>
+					<place>116</place>
+					<APS>56.61</APS>
+					<PWIN>69.77</PWIN>
+					<ANPP>74.68</ANPP>
+					<Vote>0</Vote>
+					<Survival>9.69</Survival>
+					<Pairings>387</Pairings>
+					<battles>41864</battles>
+				</grade>
+			</Version>
+		</robot>
+		<robot name="Leonidas">
+			<Version value="1.3.2">
+				<publicDate>31/12/2020</publicDate>
+				<grade participants="1vs1">
+               <date>04/01/2021</date>
+               <place>966</place>
+               <APS>33.5</APS>
+               <PWIN>24.07</PWIN>
+               <ANPP>34.68</ANPP>
+               <Vote>0.0</Vote>
+               <Survival>35.66</Survival>
+               <Pairings>1180</Pairings>
+               <battles>28074</battles>
+            </grade>
+				<grade participants="1vs1">
+               <date>02/01/2021</date>
+               <place>968</place>
+               <APS>33.37</APS>
+               <PWIN>23.81</PWIN>
+               <ANPP>34.54</ANPP>
+               <Vote>0.11</Vote>
+               <Survival>35.36</Survival>
+               <Pairings>1180</Pairings>
+               <battles>14673</battles>
+            </grade>
+				<grade participants="1vs1">
+					<date>01/01/2021</date>
+					<place>974</place>
+					<APS>33.03</APS>
+					<PWIN>24.47</PWIN>
+					<ANPP>0.0</ANPP>
+					<Vote>0</Vote>
+					<Survival>34.98</Survival>
+					<Pairings>658</Pairings>
+					<battles>685</battles>
+				</grade>
+				<notes>Ενίσχυση της κίνησης antigravity με χρήση δυνάμεων(από τον
+					αντίπαλο, από τον τοίχο, από το προηγούμενο σημείο). Χρήση linear
+					targeting gun και Area targeting για melee μάχες(πάνω από 9
+					αντίπαλοι).</notes>
+			</Version>
+			<Version value="1.1">
+				<notes>Guess Factor gun με bin smoothing, rolling Average στα 200
+					δείγματα και segmentation ανάλογα με την απόσταση του αντιπάλου (5
+					τμήματα των 200pixel). ExtendedMinimumRiskMovement που υπολογίζει
+					και την απόσταση του αντιπάλου.
+				</notes>
+				<publicDate>08/01/2016</publicDate>
+				<grade participants="melee">
+					<date>31/12/2020</date>
+					<place>135</place>
+					<APS>55.37</APS>
+					<PWIN>65.33</PWIN>
+					<ANPP>70.74</ANPP>
+					<Vote>0</Vote>
+					<Survival>5.94</Survival>
+					<Pairings>398</Pairings>
+					<battles>74731</battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>31/12/2020</date>
+					<place>727</place>
+					<APS>45.32</APS>
+					<PWIN>39.83</PWIN>
+					<ANPP>46.76</ANPP>
+					<Vote>0</Vote>
+					<Survival>43.05</Survival>
+					<Pairings>1180</Pairings>
+					<battles>32732</battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>13/12/2018</date>
+					<place>706</place>
+					<APS>45.7558508651</APS>
+					<PWIN>39.9046793761</PWIN>
+					<ANPP>47.3039241876</ANPP>
+					<Vote>0</Vote>
+					<Survival>43.5397934516</Survival>
+					<Pairings>1154</Pairings>
+					<battles>19866</battles>
+				</grade>
+				<grade participants="melee">
+					<date>13/12/2018</date>
+					<place>130</place>
+					<APS>55.8068385094</APS>
+					<PWIN>67.5742574257</PWIN>
+					<ANPP>71.8988990533</ANPP>
+					<Vote>0</Vote>
+					<Survival>5.55284338563</Survival>
+					<Pairings>404</Pairings>
+					<battles>56666</battles>
+				</grade>
+				<grade participants="melee">
+					<date>07/11/2017</date>
+					<place>129</place>
+					<APS>56.02</APS>
+					<PWIN>67.33</PWIN>
+					<ANPP>72.4</ANPP>
+					<Vote>0</Vote>
+					<Survival>5.54</Survival>
+					<Pairings>401</Pairings>
+					<Battles>34382</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>07/11/2017</date>
+					<place>705</place>
+					<APS>45.73</APS>
+					<PWIN>39.76</PWIN>
+					<ANPP>47.3</ANPP>
+					<Vote>0.01</Vote>
+					<Survival>43.44</Survival>
+					<Pairings>1152</Pairings>
+					<Battles>10806</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>15/06/2016</date>
+					<place>683</place>
+					<APS>45.87</APS>
+					<PWIN>39.9</PWIN>
+					<ANPP>47.51</ANPP>
+					<Vote>0</Vote>
+					<Survival>43.49</Survival>
+					<Pairings>1114</Pairings>
+					<Battles>9322</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>15/06/2016</date>
+					<place>123</place>
+					<APS>56.07</APS>
+					<PWIN>66.75</PWIN>
+					<ANPP>73.89</ANPP>
+					<Vote>0</Vote>
+					<Survival>8.33</Survival>
+					<Pairings>391</Pairings>
+					<Battles>9260</Battles>
+				</grade>
+
+				<grade participants="1vs1">
+					<date>10/04/2016</date>
+					<place>685</place>
+					<APS>45.76</APS>
+					<PWIN>39.84</PWIN>
+					<ANPP>47.4</ANPP>
+					<Vote>0</Vote>
+					<Survival>43.4</Survival>
+					<Pairings>1112</Pairings>
+					<Battles>8860</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>10/04/2016</date>
+					<place>123</place>
+					<APS>56.08</APS>
+					<PWIN>66.58</PWIN>
+					<ANPP>73.92</ANPP>
+					<Vote>0</Vote>
+					<Survival>8.27</Survival>
+					<Pairings>389</Pairings>
+					<Battles>8405</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>14/02/2016</date>
+					<place>682</place>
+					<APS>45.85</APS>
+					<PWIN>40.34</PWIN>
+					<ANPP>47.52</ANPP>
+					<Vote>0.61</Vote>
+					<Survival>43.44</Survival>
+					<Pairings>1051</Pairings>
+					<Battles>2049</Battles>
+				</grade>
+
+			</Version>
+			<version value="1.0">
+				<grade participants="melee">
+					<date>14/02/2016</date>
+					<place>145</place>
+					<APS>54.8</APS>
+					<PWIN>62.63</PWIN>
+					<ANPP>71.74</ANPP>
+					<Vote>0</Vote>
+					<Survival>5.44</Survival>
+					<Pairings>388</Pairings>
+					<Battles>66611</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>14/02/2016</date>
+					<place>851</place>
+					<APS>37.31</APS>
+					<PWIN>29.79</PWIN>
+					<ANPP>38.45</ANPP>
+					<Vote>0.09</Vote>
+					<Survival>32.95</Survival>
+					<Pairings>1111</Pairings>
+					<Battles>7188</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>10/01/2016</date>
+					<place>146</place>
+					<APS>54.81</APS>
+					<PWIN>62.11</PWIN>
+					<ANPP>71.19</ANPP>
+					<Vote>0</Vote>
+					<Survival>5.53</Survival>
+					<Pairings>388</Pairings>
+					<Battles>9055</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>10/01/2016</date>
+					<place>851</place>
+					<APS>37.25</APS>
+					<PWIN>29.73</PWIN>
+					<ANPP>38.38</ANPP>
+					<Vote>0.09</Vote>
+					<Survival>32.88</Survival>
+					<Pairings>1110</Pairings>
+					<Battles>6793</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>08/01/2016</date>
+					<place>145</place>
+					<APS>54.91</APS>
+					<PWIN>63.92</PWIN>
+					<ANPP>71.88</ANPP>
+					<Vote>0</Vote>
+					<Survival>5.65</Survival>
+					<Pairings>388</Pairings>
+					<Battles>2478</Battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>08/01/2016</date>
+					<place>848</place>
+					<APS>37.42</APS>
+					<PWIN>30.18</PWIN>
+					<ANPP>38.57</ANPP>
+					<Vote>0.09</Vote>
+					<Survival>33.12</Survival>
+					<Pairings>1110</Pairings>
+					<Battles>3966</Battles>
+				</grade>
+				<grade attributes="1vs1">
+					<date>07/01/2016</date>
+					<place>758</place>
+					<APS>42.51</APS>
+					<PWIN>37.23</PWIN>
+					<ANPP>0</ANPP>
+					<Vote>0</Vote>
+					<Survival>38.43</Survival>
+					<Pairings>94</Pairings>
+					<Battles>100</Battles>
+				</grade>
+				<grade participants="melee">
+					<date>07/01/2016</date>
+					<place>202</place>
+					<APS>50.41</APS>
+					<PWIN>44.44</PWIN>
+					<ANPP>0</ANPP>
+					<Vote>0</Vote>
+					<Survival>0</Survival>
+					<Pairings>9</Pairings>
+					<Battles>9</Battles>
+				</grade>
+			</version>
+		</robot>
+	</robots>
+</career>

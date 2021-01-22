@@ -1,0 +1,866 @@
+package gre.svman4;
+
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.event.KeyEvent;
+import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.HashMap;
+import gre.svman4.enemies.Enemy;
+import gre.svman4.guns.CalculateBulletPower;
+import gre.svman4.guns.Gun;
+import gre.svman4.guns.GunInformation;
+import gre.svman4.guns.INewAttackLaunchListener;
+import gre.svman4.guns.INewTargetListener;
+import gre.svman4.guns.NewTargetEvent;
+import gre.svman4.guns.NoGun;
+import gre.svman4.guns.TargetSelector;
+import gre.svman4.guns.LearningGuns.VirtualAttackController;
+import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
+import gre.svman4.guns.OneVsOne.LinearTargetingGun;
+import gre.svman4.guns.mellee.AreaTargetingGun;
+import gre.svman4.moves.Move;
+import gre.svman4.moves.MovingOrder;
+import gre.svman4.moves.NoMove;
+import gre.svman4.moves.MeleeMove.AntigravityMovement;
+import gre.svman4.moves.oneVsOneMove.RamMove;
+import gre.svman4.radars.MeleeRadar;
+import gre.svman4.radars.OneVsOneRadar;
+import gre.svman4.radars.Radar;
+import gre.svman4.strategy.IStrategyChangeListener;
+import gre.svman4.strategy.Strategy;
+import gre.svman4.strategy.StrategyChangeEvent;
+import gre.svman4.useful.CalculateDamageFromBullet;
+import gre.svman4.useful.CalculateDamageFromHitWall;
+import gre.svman4.useful.IOnNewTurnListener;
+import gre.svman4.useful.IOnRoundEndListener;
+import gre.svman4.useful.LastPositionHolder;
+import gre.svman4.useful.RobotState;
+import gre.svman4.useful.SpeedLimitCalculator;
+import robocode.AdvancedRobot;
+import robocode.BattleEndedEvent;
+import robocode.BulletHitBulletEvent;
+import robocode.BulletHitEvent;
+import robocode.HitByBulletEvent;
+import robocode.HitRobotEvent;
+import robocode.HitWallEvent;
+import robocode.RobotDeathEvent;
+import robocode.RoundEndedEvent;
+import robocode.ScannedRobotEvent;
+import robocode.SkippedTurnEvent;
+import robocode.StatusEvent;
+import robocode.WinEvent;
+import robocode.util.Utils;
+
+/**
+ * <h1 style="text-align: center;"><span style=
+ * "font-size:36px;">Βελτιώσεις</span></h1>
+ *
+ * <ol>
+ * <li>Τροποποίηση των όπλων του robot ώστε να παίρνουν τις πληροφορίες απο τις
+ * εικονικές επιθέσεις και να προσαρμόζονται στον αντίπαλο.</li>
+ * <li>Δημιουργία multi Thread environment ώστε η προσαρμογή των όπλων αλλά και
+ * τις κίνησης του robot&nbsp;να μην επηρεάζει την λειτουργία του robot.</li>
+ * <li>Εισαγωγή όπλου neuralNetworkGun</i>
+ * </ol>
+ * <h1>Version 1.3.2 (Τρέχων)</h1>
+ * <h1>Version 1.3.1</h1>
+ *
+ * <ul>
+ * <li>Στρατηγική tooManyEnemies
+ * <ul style="list-style-type: circle;">
+ * <li>Όπλο<br>
+ * Area targetingGun</li>
+ * <li>​Κίνηση<br>
+ * ExtendedMinimunRiskMovement</li>
+ * </ul>
+ * </li>
+ * <li>Στρατηγική Melee
+ * <ul>
+ * <li>Όπλo<br>
+ * LinearTargetingGun</li>
+ * <li>Κίνηση<br>
+ * AntigravityMovement</li>
+ * </ul>
+ * </li>
+ * <li>Στρατηγική OneVsOne
+ * <ul>
+ * <li>Όπλo<br>
+ * LinearTargetingGun</li>
+ * <li>Κίνηση<br>
+ * AntigravityMovement</li>
+ * </ul>
+ * </li>
+ * <li>Στρατηγική RAM
+ * <ul>
+ * <li>Όπλο<br>
+ * LinearTargetingGun</li>
+ * <li>Κίνηση RamMove</li>
+ * </ul>
+ * </li>
+ * </ul>
+ *
+ * <h1>Version 1.3</h1>
+ *
+ * <ul>
+ * <li>
+ * <h1>Στόχευση</h1>
+ *
+ * <ul>
+ * <li>
+ * <h2>LinearTargetingGun</h2> Χρησιμοποιείται όταν υπάρχει μόνος ένα
+ * <span style="font-size: 13px;">ή λιγότερα από </span><i style="font-size:
+ * 13px;">MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN&nbsp;</i><span style=
+ * "font-size: 13px;">ένεργα</span><span style="font-size:
+ * 13px;">&nbsp;robot</span></li>
+ * <li>
+ * <h2>AreaTargeting</h2> Χρησιμοποείται όταν τα ενεργά robot είναι περισσότερα
+ * null από&nbsp;<i style="font-size:
+ * 13px;">MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN</i></li>
+ * </ul>
+ * </li>
+ * <li>
+ * <h1>Κίνηση</h1>
+ *
+ * <ul>
+ * <li>
+ * <h2>ExtendedMinimumRiskMovement (Special thanks to rozu (HawkOnFire) )</h2>
+ * Προσπάθεια απομάκρυνσης από όσο γίνεται περισσότερα και δυνατά robot.</li>
+ * <li>
+ * <h2>RamMove</h2> Όταν η ενέργεια του τελευταίου αντιπάλου robot είναι
+ * λιγότερο από&nbsp;<em>ENEMY_ENERGY_TO_RAM</em></li>
+ * </ul>
+ * </li>
+ * </ul>
+ *
+ * <h1>Version 1.2</h1>
+ *
+ * <ul>
+ * <li>
+ * <h2>Στόχευση</h2>
+ *
+ * <ul>
+ * <li>GuessFactorGun με rollingAverages</li>
+ * <li>AreaTargetingGun.<br>
+ * Όταν τα αντίπαλα robot είναι πάνω από 7.</li>
+ * </ul>
+ * </li>
+ * <li>Κίνηση
+ * <ul>
+ * <li>MinimumRiskMovement(Special thanks to rozu (HawkOnFire) )</li>
+ * </ul>
+ * </li>
+ * </ul>
+ *
+ * <p style="text-align: center;">
+ * <span style="font-size:36px;">Ιστορικό</span>
+ * </p>
+ *
+ * <ul>
+ * <li>
+ * <p>
+ * <strong>03/12/2018</strong>
+ * </p>
+ *
+ * <ul>
+ * <li>
+ * <h2>fix bug</h2>
+ *
+ * <ul>
+ * <li>on AreaTargetingGun
+ * <ol>
+ * <li><b>Μηδενισμός πίνακα.</b><br>
+ * Δε μηδενίζονταν σε κάθε βολή με αποτέλεσμα μετά απο ορισμένες βολές με
+ * αποτέλεσμα να υπάρχει λάθος στόχευση</li>
+ * </ol>
+ * </li>
+ * <li>New thing
+ * <ul>
+ * <li>Βελτίωση κώδικα στην extendedMinimumRiskMovement
+ * <ul>
+ * <li>Εισαγωγή παράγοντα, απόσταση από την κοντινότερη γωνία</li>
+ * <li>Βελτίωση μορφής κώδικα, ώστε να μπορεί να ελεχθεί&nbsp; απο εξωτερικό
+ * κώδικα για μετέπειτα χρήση σε γενετικό αλγόριθμο.</li>
+ * </ul>
+ * </li>
+ * </ul>
+ * </li>
+ * </ul>
+ * </li>
+ * </ul>
+ * </li>
+ * <li>
+ * <p>
+ * <b>19-12-2016 Τροποποίηση κώδικα</b>
+ * </p>
+ *
+ * <ol>
+ * <li>Δημιουργία κατηγορίας στην στρατηγική εκτέλεσης του robot.<br>
+ * Τώρα οι στρατηγικές melee, TooManyEnemies και nothing ανήκουν στην κατηγορία
+ * Melee ενώ οι στρατηγικές OneVsOne και RAM ανήκουν στη κατηγορία
+ * OneVsOne.</li>
+ * <li>Αλλαγή στην εύρεση στόχου.<br>
+ * Δεν αναζητείται στόχος όταν η στρατηγική που ακολουθείται ανήκει στην
+ * κατηγορία melee.</li>
+ * <li>Δημιουργία κώδικα για την δημιουργία εικονικών επιθέσεων.<br>
+ * Μπορούμε έτσι να εξαπολύσουμε μια εικονική επίθεση, και να καταγράψουμε την
+ * αντίδραση του αντιπάλου. Αυτές οι πληροφορίες μπορούν να περαστούν στα όπλα
+ * όσα υποστηρίζουν την δυνατότητα ώστε να προσαρμοστούν στο τρόπο άμυνας του
+ * αντιπάλου.<br>
+ * Ο ίδιος κώδικας μπορεί να χρησιμοποιηθεί για να καταγράψει και την επίθεση
+ * ενός robot αντιπάλου προς εμάς ή σ ένα τρίτο μαζεύοντας έτσι στατιστικά ως
+ * προς την στόχευση του αντιπάλου.</li>
+ * </ol>
+ * </li>
+ * <li>
+ * <p>
+ * <b>05-12-2016 Δημιουργία όπλου Area Targeting Gun</b>
+ * </p>
+ *
+ * <ul>
+ * <li>Το νέο όπλο ψάχνει το σημείο με τους περισσότερους αντιπάλους αυξάνοντας
+ * έτσι τις πιθανότητες επιτυχίας.</li>
+ * </ul>
+ * </li>
+ * <li>
+ * <p>
+ * <strong>03-01-2016</strong> Δημιουργία κίνησης
+ * <em>ExtendedMinimumRiskMovement</em><br>
+ * <i>Πρόκειται για επέκταση της minimumRiskMovement και προσπαθεί να οδηγήσει
+ * σε ασφαλή&nbsp;απόσταση το robot απο τα αντίπαλα robot στο βαθμό που αυτό
+ * είναι εφικτό.</i>
+ * </p>
+ * </li>
+ * </ul>
+ *
+ *
+ *
+ * @author Manos Gerakianakis
+ *
+ *
+ */
+public class Leonidas extends AdvancedRobot implements INewTargetListener {
+
+	/**
+	 * Το πεδίο δράσης
+	 */
+	private static Rectangle2D.Double									_battleField;
+
+	/**
+	 * Περιέχει όλους τους αντιπάλους που υπάρχουν στο χώρο. Σε λειτουργία ή όχι.
+	 */
+	private static final HashMap<String, Enemy>				_enemies								= new HashMap<String, Enemy>();
+	private static Gun																_guns[];
+
+	/**
+	 * Περιέχει πληροφορίες σχετικές με το robot.
+	 */
+
+	private static final RobotState										_me											= new RobotState();
+
+	private static Move[]															_moves;
+
+	private static Radar[]														_radars;
+
+	/**
+	 * Χρησιμοποιείται στα γραφικά, για να εμφανίζεται ή όχι το πεδίο μάχης.
+	 */
+	private static boolean														_showBattleField				= false;
+
+	/**
+	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες στόχευσης στο πεδίο μάχης.
+	 */
+	private static boolean														_showGun								= false;
+
+	/**
+	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες κίνησης στο πεδίο μάχης.
+	 */
+	private static boolean														_showMovement						= false;
+	/**
+	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες εντοπισμού στο πεδίο
+	 * μάχης.
+	 */
+	private static boolean														_showRadar							= false;
+	/**
+	 * Δείχνει αν πρέπει να εμφανίζονται πληροφορίες σχετικές με τον αντίπαλο-
+	 * target.
+	 */
+	private static boolean														_showTarget							= false;
+
+	private static boolean														_showVirtualAttack			= false;
+	/** Ο στόχος του robot */
+	private static Enemy															_target									= new Enemy(
+			"", _me);
+
+	private static TargetSelector											targetSelector;
+	private static VirtualAttackController						virtualAttackController	= new VirtualAttackController();
+
+	/**
+	 * Το όπλο που χρησιμοποιεί τώρα το robot.
+	 */
+	private Gun																				_gun;
+
+	/**
+	 * Ο ελεγκτής κίνησης που χρησιμοποιείται τώρα.
+	 */
+	private Move																			_move;
+
+	/**
+	 * Ο ελεγκτής radar που χρησιμοποιείται τώρα.
+	 */
+	private Radar																			_radar;
+
+	private Strategy																	_strategy								= Strategy.Nothing;
+	/**
+	 * Ενεργοποιείται όταν θέλουμε να εξελίξουμε το robot με αλγορίθμους. Εξάγει
+	 * αποτελέσματα και εισάγει παραμέτρους από αρχείο.
+	 */
+	private boolean																		genetic_development			= false;
+	private static ArrayList<IStrategyChangeListener>	strategyChangeListener	= new ArrayList<>();
+	private static ArrayList<IOnNewTurnListener>			newTurnListeners				= new ArrayList<>();
+	private static ArrayList<IOnRoundEndListener>			onRoundEndListeners			= new ArrayList<>();
+
+	private void doJobsOnBattleStart() {
+
+		_me.name = this.getName();
+
+		_battleField = new Rectangle2D.Double(0, 0, getBattleFieldWidth(),
+				getBattleFieldHeight());
+		if (genetic_development == true) {
+			LeonidasInfo.readFromFile(this);
+			System.out.println("WALL_MARGIN=" + LeonidasInfo.WALL_MARGIN);
+		}
+		// Ανεξάρτητη κίνηση του όπλου απο το σώμα του robot.
+		setAdjustGunForRobotTurn(true);
+		// Ανεξάρτητη κίνηση του radar απο το όπλο.
+		setAdjustRadarForGunTurn(true);
+
+		newTurnListeners.add(virtualAttackController);
+
+		targetSelector = new TargetSelector(_enemies, Leonidas._me);
+		targetSelector.addNewTargetListener(this);
+		setRadars();
+		setGuns();
+		setMoves();
+
+	} // end of doJobsOnBattleStart()
+	// private static SaveAttackToFile saveCompleteAttack;
+
+	/**
+	 * Μετακινεί το robot κατά απόσταση <b>distance</b> σε μια γωνία
+	 * <b>goAngle</b>.
+	 *
+	 * @param goAngle
+	 *          Η γωνία στην οποία θέλουμε να κινηθεί το robot. Ως προς την αρχή
+	 *          των αξόνων. Σε radians.
+	 * @param distance
+	 *          Η απόσταση που θέλουμε να καλύψει το robot.
+	 */
+	protected void goTo(double goAngle, double distance) {
+		final double angle = Utils.normalRelativeAngle(goAngle - _me.heading);
+		if (Math.abs(angle) > Math.PI / 2) {
+			if (angle < 0) {
+				this.setTurnRightRadians(Math.PI + angle);
+			} else {
+				setTurnLeftRadians(Math.PI - angle);
+			}
+			this.setBack(distance);
+		} else {
+			if (angle < 0) {
+				this.setTurnLeftRadians(-1 * angle);
+			} else {
+				this.setTurnRightRadians(angle);
+			}
+			this.setAhead(distance);
+		}
+
+		// Περιορίζει την ταχύτητα του robot ανάλογα με την στροφή.
+		double speed = SpeedLimitCalculator.calculate(this);
+		this.setMaxVelocity(speed);
+
+	} // end of goTo(double,double)
+
+	/**
+	 * Εκτελεί λειτουργίες με το όπλο. Στόχευση
+	 */
+	private void gun() {
+		if (getEnergy() <= LeonidasInfo.ENERGY_LIMIT_TO_PREVENT_SHOOTING) {
+			// Αν η ενέργεια του robot είναι μικρή τότε δεν πυροβολεί.
+			return;
+		}
+		selectGun();
+
+		GunInformation info = _gun.getFiringInformation();
+		if (info == null) {
+			return;
+		}
+		/* περιστρέφει το όπλο προς το στόχο. */
+		setTurnGunRightRadians(
+				Utils.normalRelativeAngle(info.shootingAngle - getGunHeadingRadians()));
+
+		if (getGunHeat() == 0.00 && Math.abs(
+				getGunTurnRemaining()) < LeonidasInfo.GUN_TURN_REMAINING_THRESHOLD) {
+			// Αν το όπλο είναι στραμμένο εκεί που θέλουμε τότε πυροβολεί.
+			setFire(info.bulletPower);
+			informNewAttackLaunchListeners(info);
+		}
+	} // end of gun()
+	ArrayList<INewAttackLaunchListener> iNewAttackLaunchListener = new ArrayList<>();
+	/**
+	 * @param info
+	 */
+	private void informNewAttackLaunchListeners(GunInformation info) {
+		iNewAttackLaunchListener.forEach((listener) -> {
+			listener.onNewAttack(_target, info);
+		});
+	}
+
+	/**
+	 * @param _strat
+	 * 
+	 */
+	private void informListenerForStrategyChanger(Strategy strat) {
+		StrategyChangeEvent event = new StrategyChangeEvent(strat);
+
+		for (IStrategyChangeListener listener : strategyChangeListener) {
+			listener.onStrategyChangeEvent(event);
+		}
+
+	} // end of informListenerForStrategyChanger(Strategy)
+
+	private void move() {
+		if (_move != _moves[_strategy.ordinal()]) {
+			_move = _moves[_strategy.ordinal()];
+			// System.out.println("Change Move System to " + _move.getName());
+		}
+		MovingOrder order;
+
+		order = _move.getMovingInfo();
+		if (order != null) {
+			this.setMaxVelocity(order.speed);
+			goTo(order.movingAngle, order.distance);
+		}
+		LastPositionHolder.refresh(_me);
+	} // end of move()
+
+	@Override
+	public void onBattleEnded(BattleEndedEvent event) {
+		_enemies.clear();
+		virtualAttackController.onBattleEnded(event);
+		// _enemiesAttacks.clear();
+
+		if (this.genetic_development) {
+
+			LeonidasInfo.endOfBattle(this, event);
+		}
+
+	} // end of onBattleEnded(BattleEndedEvent)
+
+	@Override
+	public void onBulletHit(BulletHitEvent event) {
+		// Εντοπίζει τον αντίπαλο που χτυπήθηκε από την σφαίρα μας.
+		Enemy enemy = _enemies.get(event.getName());
+		if (enemy == null) {
+			// Αν ο αντίπαλος δεν υπαρχει στην λιστα τοτε τον εισάγει.
+			enemy = new Enemy(event.getName(), _me);
+			_enemies.put(enemy.name, enemy);
+		}
+		double damage = enemy.energy - event.getEnergy();
+		enemy.onBulletHit(event);
+		LeonidasInfo.RESULT_DAMAGE_TO_TARGET += damage;
+		LeonidasInfo.RESULT_HIT_TO_TARGET++;
+
+	} // end of onBulletHit(BulletHitEvent)
+
+	@Override
+	public void onBulletHitBullet(BulletHitBulletEvent event) {
+		String ShooterName = event.getBullet().getName();
+		if (ShooterName.equals(this.getName())) {
+			// Η σφαίρα ήταν από επίθεση του robot μας.
+		} else {
+			Enemy enemy = _enemies.get(ShooterName);
+			if (enemy == null) {
+				// Αν ο αντίπαλος δεν υπαρχει στην λιστα τοτε τον εισάγει.
+				enemy = new Enemy(event.getBullet().getName(), _me);
+				_enemies.put(enemy.name, enemy);
+			}
+			enemy.onBulletHitBullet(event);
+		}
+	} // end of onBulletHitBullet(BulletHitBulletEvent)
+
+	@Override
+	public void onHitByBullet(HitByBulletEvent event) {
+
+		final Enemy enemy = _enemies.get(event.getName());
+		if (enemy != null) {
+			enemy.onHitByBullet(event, _me);
+		}
+		double damage = CalculateDamageFromBullet.calculate(event.getPower());
+		LeonidasInfo.RESULT_DAMAGE_FROM_ANOTHER_ROBOT += damage;
+		LeonidasInfo.RESULT_HIT_FROM_ANOTHER_ROBOT++;
+		// calculateDamage(event.getPower());
+	} // end of onHitByBullet(HitByBulletEvent)
+
+	@Override
+	public void onHitRobot(HitRobotEvent event) {
+		final RobotState enemy = _enemies.get(event.getName());
+		enemy.energy = event.getEnergy();
+		super.onHitRobot(event);
+		LeonidasInfo.RESULT_DAMAGE_FROM_HIT_TO_ROBOT += 0.6;
+	} // end of onHitRobot(HitRobotEvent)
+
+	@Override
+	public void onHitWall(HitWallEvent event) {
+		double damage = CalculateDamageFromHitWall.calculate(getVelocity());
+		LeonidasInfo.RESULT_DAMAGE_FROM_HIT_WALL += damage;
+		LeonidasInfo.RESULT_HIT_ON_WALL++;
+	} // end of onHitWall(HitaWallEvent)
+
+	@Override
+	public void onKeyPressed(KeyEvent e) {
+		switch (e.getKeyCode()) {
+			case KeyEvent.VK_G:
+				_showGun = _showGun == false;
+				break;
+			case KeyEvent.VK_F:
+				_showBattleField = _showBattleField == false;
+				break;
+			case KeyEvent.VK_T:
+				_showTarget = _showTarget == false;
+				break;
+			case KeyEvent.VK_M:
+				_showMovement = _showMovement == false;
+				break;
+			case KeyEvent.VK_R:
+				_showRadar = _showRadar == false;
+				break;
+			case KeyEvent.VK_A:
+				_showVirtualAttack = _showVirtualAttack == false;
+		}
+	} // end of onKeyPressed(KeyEvent)
+
+	@Override
+	public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
+		Enemy target = newTargetEvent.getTarget();
+		if (target != null) {
+			_target = target;
+		}
+
+	} // end of onNewTargetEvent(NewTargetEvent)
+
+	@Override
+	public void onPaint(Graphics2D paint) {
+		if (_showBattleField == true) {
+			/**
+			 * βάζει ένα μαύρο τετράγωνο για να κρύψει το πεδίο της μάχης. Εμφανίζει
+			 * μόνο τις πληροφορίες που έχει ανακτήσει το robot μας.
+			 */
+			paint.setColor(Color.black);
+			paint.fillRect(0, 0, (int) getBattleFieldWidth(),
+					(int) getBattleFieldHeight());
+		}
+
+		if (_showTarget == true) {
+
+		}
+		if (_showRadar == true) {
+			_radar.onPaint(paint);
+			_enemies.values().forEach((enemy) -> {
+				enemy.onPaint(paint);
+			});
+		}
+		/* Σχεδιάζει πληροφορίες σχετικά με την κίνηση. */
+		if (_showMovement == true) {
+			_move.onPaint(paint);
+
+		}
+		if (_showVirtualAttack == true) {
+			virtualAttackController.onPaint(paint);
+		}
+		if (_showGun == true) {
+			_gun.onPaint(paint);
+			// Εμφανίζει το όπλο που χρησιμοποιείται.
+
+		} // end of showGun
+
+	} // end of onPaint(Graphics2D))
+
+	@Override
+	public void onRobotDeath(RobotDeathEvent evnt) {
+		Enemy en = _enemies.get(evnt.getName());
+		if (en == null) {
+			return;
+		}
+		en.alive = false;
+	} // end of onRobotDeath(RobotDeathEvent)
+
+	@Override
+	public void onRoundEnded(RoundEndedEvent event) {
+		_enemies.values().forEach((enemy) -> {
+			enemy.onRoundEnd(event); // Ανανεώνει τις πληροφορίες του αντιπάλου.
+		});
+		virtualAttackController.onRoundEnded(event);
+
+		onRoundEndListeners.forEach((listener) -> {
+			listener.onRoundEnded(event);
+		});
+	} // end of onRoundEnded(RoundEndedEvent)
+
+	@Override
+	public void onScannedRobot(ScannedRobotEvent event) {
+		Enemy enemy = _enemies.get(event.getName());
+		if (enemy == null) {
+			// Αν ο αντίπαλος δεν υπαρχει στην λιστα τοτε τον εισάγει.
+			enemy = new Enemy(event.getName(), _me);
+
+			_enemies.put(enemy.name, enemy);
+		}
+		// Ενημερώνει τις πληροφορίες του αντιπάλου.
+		enemy.onScannedRobot(event, _me);
+
+		_radar.onScannedRobot(event);
+
+		// Ελέγχει και επιλέγει νέο στόχο.
+		targetSelector.onScannedRobot(event);
+
+		/* Δημιουργεί μια νέα εικονική επίθεση. */
+		virtualAttackController.createNewVirtualAttack(_me.updateTime, _me,
+				_target);
+
+	} // end of onScannedRobot(ScannedRobotEvent)
+
+	@Override
+	public void onSkippedTurn(SkippedTurnEvent event) {
+
+		super.onSkippedTurn(event);
+		System.out.println("Lost a turn");
+	}
+
+	@Override
+	public void onStatus(StatusEvent event) {
+		// Αποθηκεύει τη θέση του robot και άλλες πληροφορίες
+		_me.setLocation(getX(), getY());
+		_me.heading = getHeadingRadians();
+		_me.energy = getEnergy();
+		_me.velocity = getVelocity();
+		_me.updateTime = getTime();
+
+		newTurnListeners.forEach((listener) -> {
+			listener.onNewTurnEvent(event);
+		});
+
+		// virtualAttackController.onNewTurnEvent(event);
+		// ;
+	} // onStatus(StatusEvent)
+
+	@Override
+	public void onWin(WinEvent evnt) {
+		setMaxVelocity(0);
+		setTurnRight(30 - getHeading());
+		setTurnGunRight(50 - getGunHeading());
+		setTurnRadarRight(65 - getRadarHeading());
+		execute();
+	} // end of onWin(WinEvent)
+
+	/**
+	 * Εκτελεί όλες τις απαραίτητες λειτουργίες για την λειτουργία του radar.
+	 */
+	private void radar() {
+		if (_radar != _radars[_strategy.ordinal()]) {
+			_radar = _radars[_strategy.ordinal()];
+			// System.out.println("Change radar type: " + _radar.getName());
+		}
+		_radar.run();
+	} // end of radar()
+
+	@Override
+	public void run() {
+
+		if (getRoundNum() == 0) {
+			/**
+			 * Εκτελούνται μόνο στο πρώτο γύρο του παιχνιδιού για την αρχικοποίηση του
+			 * συστήματος.
+			 */
+			doJobsOnBattleStart();
+
+		}
+		LastPositionHolder.init(_me);
+		targetSelector.resetTarget();
+
+		_enemies.values().forEach((enemy) -> {
+			enemy.alive = true;
+		});
+		while (true) {
+			/* Επιλέγει την στρατηγική που ακολουθεί το robot. */
+			selectStrategy();
+			/* Ελέγχει για την κατάσταση του radar */
+			radar();
+			/* Ελέγχει την κίνηση του robot */
+			move();
+			/* Ελέγχει το όπλο του robot */
+			gun();
+			execute();
+		}
+	} // end of run()
+
+	/**
+	 * Επιλέγει το όπλο που θα χρησιμοποιηθεί.
+	 * 
+	 */
+	private void selectGun() {
+		if (_gun != _guns[_strategy.ordinal()]) {
+			_gun = _guns[_strategy.ordinal()];
+			// System.out.println("Change Gun to " + _gun.getName());
+		}
+	}// end of selectGun
+
+	/**
+	 * Επιλέγει την κατάλληλη στρατηγική.
+	 */
+	private void selectStrategy() {
+		Strategy tempStrategy;
+		if (getOthers() == 0) {
+			/* Εάν δεν έχουν βρεθεί αντίπαλοι τότε δεν κάνει τίποτα. */
+			tempStrategy = Strategy.Nothing;
+		} else if (getOthers() == 1) {
+			if (_target.energy <= LeonidasInfo.ENEMY_ENERGY_TO_RAM) {
+				/* Εάν υπάρχει ένας αντίπαλος και η ενέργεια του είναι πολύ χαμήλη τότε
+				 * εκτελείται η στρατηγική RAM. */
+				tempStrategy = Strategy.RAM;
+			} else {
+				/* Εάν υπάρχει μόνο ένας αντίπαλος τότε εκτελείται η στρατηγική
+				 * OneVsOne. */
+				tempStrategy = Strategy.OneVsOne;
+			}
+		} else if (getOthers() >= LeonidasInfo.MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN) {
+			// Εάν οι αντίπαλοι είναι πάνω απο MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN
+			// τότε εκτελείται η στρατηγική TooManyEnemies
+			tempStrategy = Strategy.TooManyEnemies;
+		} else {
+			// Εάν οι αντίπαλοι είναι περισσότεροι απο ένας αλλά όχι πάνω από
+			// MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN τότε εκτελείται η στρατηγική
+			// Melee.
+			tempStrategy = Strategy.Melee;
+		}
+		if (tempStrategy != _strategy) {
+			_strategy = tempStrategy;
+			System.out.println("Αλλαγή τακτικής σε " + _strategy);
+			informListenerForStrategyChanger(_strategy);
+
+		}
+
+	} // end of selectStrategy()
+
+	/**
+	 * Τοποθετεί τα διαθέσιμα όπλα του robot.
+	 */
+	private void setGuns() {
+		_guns = new Gun[5];
+
+		// Το όπλο για την στρατηγική toManyEnemies
+		_guns[Strategy.TooManyEnemies.ordinal()] = new AreaTargetingGun(_me,
+				_enemies);
+		// guns[Strategy.TooManyEnemies.ordinal()] = new LinearTargetingGun(me);
+
+		// Ρύθμιση όπλου για την στρατηγική Melee.
+		LinearTargetingGun linearTargetingGun = new LinearTargetingGun(_me);
+		targetSelector.addNewTargetListener(linearTargetingGun);
+		_guns[Strategy.Melee.ordinal()] = linearTargetingGun;
+
+		// Ρύθμιση όπλου για την στρατηγική Nothing
+		_guns[Strategy.Nothing.ordinal()] = new NoGun(_me);
+
+		// Ρύθμιση όπλου για την στρατηγική OneVsOne
+		GuessFactorGun guessFactorGun = new GuessFactorGun(_me,
+				new CalculateBulletPower());
+		targetSelector.addNewTargetListener(guessFactorGun);
+		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
+		// newTurnListeners.add(guessFactorGun);
+
+		guessFactorGun.setBattleField(_battleField);
+		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
+		// _guns[Strategy.OneVsOne.ordinal()] = linearTargetingGun;
+
+		// Ρύθμιση όπλου για την στρατηγική RAM
+		// guns[Strategy.RAM.ordinal()] = guns[Strategy.Nothing.ordinal()];
+		_guns[Strategy.RAM.ordinal()] = linearTargetingGun;
+
+		_gun = _guns[Strategy.Nothing.ordinal()];
+	}
+
+	/**
+	 * Τοποθετεί τους ελεγκτές κίνησης του συστήματος.
+	 */
+	private void setMoves() {
+		_moves = new Move[5];
+		// Set move for melee
+		// ExtendedMinimumRiskMovement extendedMinimumRiskMovement = new
+		// ExtendedMinimumRiskMovement(
+		// _me);
+		// extendedMinimumRiskMovement.setEnemies(_enemies);
+		// extendedMinimumRiskMovement.setMovingArea(_battleField);
+		//
+		// extendedMinimumRiskMovement.setEnemyEvaluateFactor(
+		// LeonidasInfo.ExtendedMinimumRiskMovenent_EnemyEvaluateFactor);
+		// extendedMinimumRiskMovement.setClosestCornerEvaluateFactor(
+		// LeonidasInfo.ExtendedMinimumRiskMovement_ClosestCornerEvaluateFactor);
+		// extendedMinimumRiskMovement.setLastPositionEvaluateFactor(
+		// LeonidasInfo.ExtendedMinimumRiskMovement_lastPositionEvaluateFactor);
+		//
+		// _moves[Strategy.Melee.ordinal()] = extendedMinimumRiskMovement;
+
+		AntigravityMovement antigravity = new AntigravityMovement(_me);
+		antigravity.setMovingArea(_battleField);
+		antigravity.setEnemies(_enemies);
+		_moves[Strategy.Melee.ordinal()] = antigravity;
+
+		// set move for melee with
+		// LeonidasInfo.MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN enemies or higher.
+
+		_moves[Strategy.TooManyEnemies.ordinal()] = _moves[Strategy.Melee
+				.ordinal()];
+		// Set move for OneVsOne Strategy
+
+		_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
+
+		// Set move for Nothing strategy
+		_moves[Strategy.Nothing.ordinal()] = new NoMove(_me);
+
+		// Set move for Ram strategy
+		RamMove ramMove = new RamMove(_me);
+		targetSelector.addNewTargetListener(ramMove);
+		_moves[Strategy.RAM.ordinal()] = ramMove;
+
+		_move = _moves[Strategy.Nothing.ordinal()];
+	} // end of setMoves()
+
+	/**
+	 * Τοποθετεί τα radar του συστήματος.
+	 */
+	private void setRadars() {
+		_radars = new Radar[5];
+
+		// Δημιουργία radar για melee στρατηγική
+		MeleeRadar meleeRadar = new MeleeRadar(this);
+		_radars[Strategy.Melee.ordinal()] = meleeRadar;
+		meleeRadar.setEnemies(_enemies);
+
+		// Εισαγωγή radar για στρατηγική TooManyEnemies
+		_radars[Strategy.TooManyEnemies.ordinal()] = _radars[Strategy.Melee
+				.ordinal()];
+
+		// Εισαγωγή radar για στρατηγική Nothing
+		_radars[Strategy.Nothing.ordinal()] = _radars[Strategy.Melee.ordinal()];
+
+		// Εισαγωγή radar για στρατηγική OneVsOne
+		OneVsOneRadar oneVsOneRadar = new OneVsOneRadar(this);
+		targetSelector.addNewTargetListener(oneVsOneRadar);
+
+		_radars[Strategy.OneVsOne.ordinal()] = oneVsOneRadar;
+
+		// Εισαγωγή radar για στρατηγική Ram
+		_radars[Strategy.RAM.ordinal()] = _radars[Strategy.OneVsOne.ordinal()];
+
+		_radar = _radars[Strategy.Melee.ordinal()];
+	} // end of setRadars();
+} // end of Leonidas

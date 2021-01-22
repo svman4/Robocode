@@ -1,0 +1,21 @@
+syntax: glob
+*.class
+*.properties
+*.prefs
+src/grc/svman4/Morfeas-i.ucd
+*.usd
+src/voidious
+src/whind
+*.uml
+*.ucd
+robots
+.hgignore
+.classpath
+.umlproject
+.project
+reverse_settings.xml
+*.txt
+temp.java
+
+syntax: regexp
+^src/rozu/HawkOnFireOS\.java$

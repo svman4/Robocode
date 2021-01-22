@@ -1,0 +1,420 @@
+/**
+ * Feb 7, 2016 - 11:29:05 PM
+ *
+ */
+package gre.svman4.guns.LearningGuns.guessFactorGun;
+
+import java.awt.Graphics2D;
+import java.awt.geom.Rectangle2D;
+import java.util.HashMap;
+import gre.svman4.attack.Attack;
+import gre.svman4.attack.AttackLog;
+import gre.svman4.guns.GunInformation;
+import gre.svman4.guns.ICalculateBulletPower;
+import gre.svman4.guns.NewTargetEvent;
+import gre.svman4.guns.LearningGuns.LearningGun;
+import gre.svman4.useful.FieldPoint;
+import gre.svman4.useful.MotionState;
+import gre.svman4.useful.RobotState;
+import robocode.Rules;
+import robocode.util.Utils;
+
+/**
+ * <p>
+ * Όπλο που κρατάει στοιχεία σχετικά με την κίνηση του αντιπάλου ώστε να έχει
+ * καλύτερη πιθανότητα επιτυχής στόχευσης του.
+ * </p>
+ *
+ * <p>
+ * Μπορεί να εκπαιδευτεί μέσω της learn(Attack) και να προσαρμόζει την επίθεση
+ * του στο συγκεκριμμένο αντίπαλο.
+ * </p>
+ *
+ * <p>
+ * Κρατάει όλα τα απαραίτητα στοιχεία που χρειάζεται &nbsp;στην enemies μέσα σε
+ * κλάσσεις EnemyInfo.
+ * </p>
+ *
+ * <p>
+ * Οταν ζητηθεί νέα γωνία στόχευσης ανακτά τις πληροφορίες στόχευσης για τον
+ * συγκεκριμμένο αντίπαλο, υπολογίζει την γωνία στόχευσης και την δύναμη της
+ * επίθεσης ανάλογα με τις συνθήκες .
+ * </p>
+ *
+ * <p>
+ * Το όπλο χρησιμοποιεί τις τεχνικές:
+ * </p>
+ *
+ * <ul>
+ * <li>
+ * <p>
+ * <strong>bin smoothing</strong><br>
+ * <a href="http://robowiki.net/wiki/Bin_Smoothing">Δες σχετικές πληροφορίες στο
+ * robowiki.net</a><br>
+ * Με την τεχνική αυτή το αποτέλεσμα της εικονικής επίθεσης που ολοκληρώθηκε δεν
+ * αποδίδεται μόνο σε μια συγκεκριμμένη γωνία αλλά σε μικρότερο βαθμό και στις
+ * γύρω κάνοντας έτσι το πρόγραμμα να συγχωρει (ως ένα βαθμό) τα σφάλματα που
+ * έχουν προκύψει απο το radar και απο το κώδικα γενικότερα.
+ * </p>
+ * </li>
+ * <li><strong>Κυλιώμενοι μέσοι (RollingAverage)</strong>
+ * <a href="http://robowiki.net/wiki/Rolling_Averages">Δες σχετικές πληροφορίες
+ * στο robowiki.net</a><br>
+ * Η χρήση των κυλιωμένων μέσων επιτρέπει στο robot μας να έχει προσαρμόζεται
+ * ευκόλοτερα στην τακτική του αντιπάλου και περισσότερο στην αλλαγή τακτικής
+ * απο τον αντίπαλο.</li>
+ * </ul>
+ *
+ * <h1 style="text-align: center;"><span style=
+ * "font-size:36px;">Ιστορικό</span></h1>
+ *
+ * <ul>
+ * <li>24-02-2016 Αλλαγή στη δομή κώδικα όπως και στη δομή των package.
+ * <ul>
+ * <li>Πλέον το GuessFactorGun επεκτείνει την LearnGun (όπλα που μπορούν να
+ * προσαρμοστούν στον αντίπαλο)<br>
+ * Χρησιμοποιεί την Learn(Attack) για την προσαρμογή.</li>
+ * <li>Δημιουργία της EnemyInfo<br>
+ * Αποθηκεύει στατιστικά που θα βοηθήσουν στην μετέπειτα επιτυχημένη στόχευση
+ * του αντιπάλου.</li>
+ * <li>Δημιουργία της&nbsp;enemies (HashMap&lt;String, EnemyInfo&gt; &nbsp;που
+ * περιέχει τις πληροφορίες για τον κάθε αντίπαλο.</li>
+ * <li>Επανασχεδίαση της getFiringInfo.<br>
+ * Ανακτά τα δεδομένα που αφορούν τον αντίπαλο (_target) απο την enemies.</li>
+ * <li>Για το segmentation χρησιμοποιεί τα παρακάτω:
+ * <ul>
+ * <li>Απόσταση μεταξύ επιθέμενου και στόχου</li>
+ * <li>Απόσταση στόχου απο τον τοίχο.</li>
+ * <li>Ταχύτητα αντιπάλου.</li>
+ * </ul>
+ * </li>
+ * </ul>
+ * </li>
+ * <li>13-02-2016 Τοποθέτηση τμηματοποίησης (segmentation) για ανάλυση
+ * της&nbsp;κίνησης του αντιπάλου ανάλογα με τις συνθήκες που επικρατούν
+ * στο&nbsp;πεδίο.</li>
+ * <li>09-02-2016 Τοποθέτηση Κυλιώμενων μέσων (Rolling average) για ευκολότερη
+ * προσαρμογή στην τακτική του αντιπάλου και bin smoothing.</li>
+ * <li>07-02-2016 Αρχική υλοποίηση του όπλου</li>
+ * </ul>
+ *
+ * <p style="text-align: center;">
+ * <span style="font-size:36px;">Βελτιώσεις</span>
+ * </p>
+ *
+ * <ul>
+ * <li>Βελτιστοποίηση segmentation.
+ * <ul>
+ * <li>Χρήση μερικών από τα παρακάτω segmentation
+ * <ol>
+ * <li>Target Lateral Velocity<br>
+ * enemy.getVelocity() * Math.sin(enemy.getHeadingRadians() -
+ * enemyAbsoluteBearing);<br>
+ * latVelIndex=(int)(lateralVelocity / 3);</li>
+ * <li>Change On Target Heading</li>
+ * <li>Bullet Power</li>
+ * <li>Move times<br>
+ * Times is counted from last stop time to current time.<br>
+ * if(enemyVelocity==0) moveTimes=0; else moveTimes++;<br>
+ * moveTimesIndex = Math.min(9, moveTimes/5)</li>
+ * <li>Place on battleship
+ * <ul>
+ * <li>OnCenter</li>
+ * <li>NearWall</li>
+ * <li>NearCorner</li>
+ * </ul>
+ * </li>
+ * </ol>
+ * </li>
+ * </ul>
+ * </li>
+ * </ul>
+ *
+ *
+ *
+ * @author svman4
+ */
+public class GuessFactorGun extends LearningGun {
+
+	/**
+	 * Περιέχονται όλες οι πληροφορίες στόχευσης για κάθε αντίπαλο που έχει. για
+	 * να υπάρχουν στοιχεία γι αυτόν τον αντίπαλο θα πρέπει το όπλο να έχει
+	 * εκπαιδευτεί τουλάχιστον μια φορά.
+	 */
+	private static final HashMap<String, EnemyInfo>	enemies	= new HashMap<String, EnemyInfo>();
+	/**
+	 * Το πεδίο μάχης.
+	 */
+	private Rectangle2D.Double											_battlefield;
+	/**
+	 * Υπολογίζει τη δύναμη της σφαίρας.
+	 */
+	private ICalculateBulletPower										bulletPowerCalculator;
+
+	public GuessFactorGun(RobotState mineRobot,
+			ICalculateBulletPower calculateBulletPower ) {
+		super(mineRobot);
+		_mineRobot = mineRobot;
+		this.bulletPowerCalculator = calculateBulletPower;
+	} // end of constructor(Robotstate,CalculateBulletPower)
+
+	/**
+	 * Υπολογίζει την απόσταση από το σημείο σύγκρουσης του αντιπάλου στο τοίχο,
+	 * αν συνεχίσει την πορεία που έχει.
+	 */
+	private double calculateTargetDistanceFromWall(MotionState target) {
+		if (target.velocity == 0) {
+			return 2000;
+		}
+		FieldPoint temp;
+		int i = 0;
+		do {
+			i++;
+			temp = target.project(i * target.velocity, target.heading);
+		} while (_battlefield.contains(temp));
+		// Θα βγει όταν βρεθεί το σημείο που το target βγαίνει εκτός των ορίων του
+		// πεδίου βολής.
+		return Math.abs((i - 1) * target.velocity);
+	} // end of calculateTargetDistanceFromWall(MotionState)
+
+	@Override
+	public GunInformation getFiringInformation() {
+		if (_target == null || _target.alive == false) {
+			// Αν ο στόχος είναι νεκρός ή δεν έχει ορισθεί ακόμη επιστρέφει χωρίς
+			// αποτέλεσμα.
+			return null;
+		}
+		// Επιστρέφει τις πληροφορίες που υπάρχουν για το στόχο.
+		EnemyInfo info = enemies.get(_target.name);
+
+		if (info == null) {
+			// Αν δεν υπάρχει ο αντίπαλος, τότε τον εισάγει και επιστρέφει τις
+			// πληροφορίες.
+			// Προστασία σε περίπτωση που δεν έχει εισαχθεί ο στόχος με την
+			// insertEnemy
+			insertEnemy(_target);
+			info = enemies.get(_target.name);
+
+		}
+		GunInformation shootingInfo = new GunInformation();
+		// Υπολογίζει την δύναμη της σφαίρας
+		shootingInfo.bulletPower = bulletPowerCalculator.calculate(_mineRobot,
+				_target);
+		// shootingInfo.bulletPower = CalculateBulletPower.calculate(_mineRobot,
+		// _target);
+
+		// Απο τις πληροφορίες που έχουμε, επιστρέφει ένα πίνακα με τις τιμές για
+		// την τρέχον κατάσταση.
+		double[] factors = getFactors(_target, info);
+		// Θεωρούμε το μεσαίο πιο σημαντικό, μέχρι να βρεθεί το σημαντικότερο.
+		// Σημαντικότερο είναι αυτό με την μεγαλύτερη αξία, μιας και σε αυτή τη
+		// γωνία έχει εμφανιστεί περισσότερες φορές ο στόχος.
+		int mostVisitedBin = ((IEnemyInfo.BINS - 1) / 2);
+
+		double bestValue = factors[mostVisitedBin];
+		for (int i = 0; i < IEnemyInfo.BINS; i++) {
+
+			if (factors[i] > bestValue) {
+				bestValue = factors[i];
+				mostVisitedBin = i;
+			}
+		}
+
+		shootingInfo.shootingAngle = getShootingAngle(mostVisitedBin,
+				shootingInfo.bulletPower);
+		return shootingInfo;
+	} // end of getFiringInformation
+
+	/**
+	 * Επιστρέφει τη γωνία στόχευσης.
+	 * 
+	 * @param mostVisitedBin
+	 * @return Η γωνία στόχευσης σε rad.
+	 */
+	private double getShootingAngle(int mostVisitedBin, double bulletPower) {
+		double directAngle = _mineRobot.getAngleTo(_target);
+
+		double binWidth = _target.getMaxEscapeAngle(Rules.getBulletSpeed(1))
+				/ (double) ((IEnemyInfo.BINS - 1) / 2);
+
+		double angle = _mineRobot.getLateralDirection(_target) * binWidth
+				* (mostVisitedBin - ((IEnemyInfo.BINS - 1) / 2));
+
+		double shootingAngle = directAngle + angle;
+		return shootingAngle;
+	}
+
+	/**
+	 * Επιστρέφει τις πληροφορίες στόχευσης που έχουμε σύμφωνα με την κατάσταση
+	 * του στόχου.
+	 */
+	private double[] getFactors(RobotState _target, EnemyInfo info) {
+		final int wallDistanceIndex = getIndex(
+				calculateTargetDistanceFromWall(_target), IEnemyInfo.WALL_MAX_DISTANCE,
+				IEnemyInfo.WALL_DISTANCE_BINS);
+
+		final int distanceIndex = getIndex(_mineRobot.distance(_target),
+				IEnemyInfo.MAX_DISTANCE, IEnemyInfo.DINSTANCE_BINS);
+
+		final int velocityIndex = getIndex(_target.velocity, 8,
+				IEnemyInfo.VELOCITY_BINS);
+		assert info.factors != null;
+		return info.factors[velocityIndex][wallDistanceIndex][distanceIndex];
+	} // end of getFactors(Robotstate,EnemyInfo
+
+	/**
+	 * Επιστρέφει το δείκτη που ανήκει ο αριθμός.
+	 * 
+	 * @param value
+	 *          Ο αριθμός που μας νοιάζει.
+	 * @param maxValue
+	 *          Ο μέγιστος αριθμός που μπορεί να πάρει.
+	 * @param bins
+	 *          Σε πόσα διαφορετικά εύρη τιμών μπορεί να χωριστεί.
+	 * @return
+	 */
+	private int getIndex(double value, double maxValue, int bins) {
+		double index = value * bins / maxValue;
+		return (int) Math.floor(limit(1, index, bins) - 1);
+	}
+
+	/* (non-Javadoc)
+	 * @see gre.svman4.guns.Gun#getName() */
+	@Override
+	public String getName() {
+		return "GuessFactorGun";
+	} // end of getName()
+
+	private void insertEnemy(RobotState enemy) {
+		EnemyInfo info = new EnemyInfo();
+
+		enemies.put(enemy.name, info);
+	} // end of insertEnemy(AdvancedRobot,RobotState)
+
+	@Override
+	public void onNewLearningAttackFound(Attack attack) {
+		AttackLog shooterLog = attack._shooterLog;
+		AttackLog targetLog = attack._targetLog;
+		AttackLog hitTargetLog = attack._hitTargetLog;
+
+		int factorIndex;
+
+		/* Υπολογίζει το segment απόκλισης απο την ευθεία. */
+		final double directAngle = shooterLog.robotPoint
+				.getAngleTo(targetLog.robotPoint);
+
+		final double offsetAngle = shooterLog.robotPoint
+				.getAngleTo(hitTargetLog.robotPoint) - directAngle;
+
+		final double factor = Utils.normalRelativeAngle(offsetAngle)
+				/ shooterLog.robotPoint.getMaxEscapeAngle(attack._velocity)
+				* shooterLog.robotPoint.getLateralDirection(targetLog.robotPoint);
+
+		factorIndex = (int) limit(0,
+				factor * ((IEnemyInfo.BINS - 1) / 2) + ((IEnemyInfo.BINS - 1) / 2),
+				IEnemyInfo.BINS - 1);
+
+		// Υπολογίζει το distanceSegment
+		int distanceIndex = getIndex(
+				shooterLog.robotPoint.distance(targetLog.robotPoint),
+				IEnemyInfo.MAX_DISTANCE, IEnemyInfo.DINSTANCE_BINS);
+
+		// Υπολογίζει το wallDistance segment
+		int wallDistanceIndex = getIndex(
+				calculateTargetDistanceFromWall(targetLog.robotPoint),
+				IEnemyInfo.WALL_MAX_DISTANCE, IEnemyInfo.WALL_DISTANCE_BINS);
+
+		// Υπολογιζεί το velocitySegment
+		int velocityIndex = (getIndex(Math.abs(targetLog.robotPoint.velocity), 8,
+				IEnemyInfo.VELOCITY_BINS));
+
+		EnemyInfo info = enemies.get(attack._targetRobot.name);
+
+		if (info == null) {
+			info = new EnemyInfo();
+			enemies.put(attack._targetRobot.name, info);
+		}
+
+		for (int velocityCount = 0; velocityCount < IEnemyInfo.VELOCITY_BINS; velocityCount++) {
+			for (int wallDistanceCount = 0; wallDistanceCount < IEnemyInfo.WALL_DISTANCE_BINS; wallDistanceCount++) {
+				for (int distanceCount = 0; distanceCount < IEnemyInfo.DINSTANCE_BINS; distanceCount++) {
+					for (int offsetCount = 0; offsetCount < IEnemyInfo.BINS; offsetCount++) {
+						double value = rollingAvg(
+								info.factors[velocityCount][wallDistanceCount][distanceCount][offsetCount],
+								1 / ((Math.pow(factorIndex - offsetCount, 2)
+										+ (Math.pow(distanceIndex - distanceCount, 2))
+										+ (Math.pow(velocityIndex - velocityCount, 2))
+										+ (Math.pow(wallDistanceIndex - wallDistanceCount, 2)))
+										+ 1),
+								Math.min(info.rollingAverageCounter,
+										IEnemyInfo.ROLLING_AVERAGE_COUNTER_LIMIT),
+								1);
+						info.factors[velocityCount][wallDistanceCount][distanceCount][offsetCount] = value;
+					}
+				}
+			}
+		}
+
+		info.rollingAverageCounter++;
+	} // end of onNewLearningAttackFound(Attack)
+
+	@Override
+	public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
+		_target = newTargetEvent.getTarget();
+		if (_target==null) {
+			return;
+		}
+		Object test=enemies.get(_target.name);
+		if (test==null) {
+			insertEnemy(_target);
+		}
+	}
+
+	@Override
+	public void onPaint(Graphics2D paint) {
+		if (_target == null || _target.alive == false) {
+			return;
+		}
+
+		double distanceToTarget = _mineRobot.distance(_target) - 20;
+
+		EnemyInfo info = enemies.get(_target.name);
+
+		double bins[] = getFactors(_target, info);
+		assert bins != null;
+		assert bins.length > 0;
+
+		// Υπολογίζει την μικρότερη και μεγαλύτερη τιμή που έχει ο πίνακας.
+		// Χρησιμοποιείται για την επιλογή του χρώματος.
+		double maxValueBins = bins[0];
+		double minValueBins = bins[0];
+		for (int j = 1; j < bins.length; j++) {
+			if (bins[j] < minValueBins) {
+				minValueBins = bins[j];
+			} else if (bins[j] > maxValueBins) {
+				maxValueBins = bins[j];
+			}
+		}
+
+		FieldPoint temp1 = new FieldPoint();
+		for (int j = 0; j < bins.length; j++) {
+			// Για κάθε κελί που υπάρχει στο φάκελο σχεδιάζει μια κουκκίδα. Όσο πιο
+			// πράσινη τόσο πιο πιθανό να είναι εκεί ο αντίπαλος.
+			double angle = getShootingAngle(j, 3);
+			temp1.setLocation(_mineRobot.project(distanceToTarget, angle));
+			paint.setStroke(getStroke(minValueBins, bins[j], maxValueBins));
+			paint.setColor(getColor(minValueBins, bins[j], maxValueBins));
+			paint.fillOval((int) temp1.x - 2, (int) temp1.y - 2, 4, 4);
+		}
+	} // end of onPaint(Graphics2D)
+
+	/**
+	 * Ενημερώνει το όπλο για τις διαστάσεις του πεδίου μάχης.
+	 *
+	 * @param _battleField
+	 */
+	public void setBattleField(Rectangle2D.Double _battleField) {
+		this._battlefield = _battleField;
+	} // end of setBattleField(Rectangle2D.Double)
+
+} // end of class (GuessFactorGun
