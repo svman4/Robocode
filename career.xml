@@ -352,17 +352,39 @@
 		<robot name="Leonidas">
 			<Version value="1.3.2">
 				<publicDate>31/12/2020</publicDate>
+				<grade participants="melee">
+					<date>23/01/2021</date>
+					<place>112</place>
+					<APS>56.92</APS>
+					<PWIN>70.28</PWIN>
+					<ANPP>73.29</ANPP>
+					<Vote>0</Vote>
+					<Survival>13.97</Survival>
+					<Pairings>397</Pairings>
+					<battles>1494</battles>
+				</grade>
 				<grade participants="1vs1">
-               <date>04/01/2021</date>
-               <place>966</place>
-               <APS>33.5</APS>
-               <PWIN>24.07</PWIN>
-               <ANPP>34.68</ANPP>
-               <Vote>0.0</Vote>
-               <Survival>35.66</Survival>
-               <Pairings>1180</Pairings>
-               <battles>28074</battles>
-            </grade>
+					<date>23/01/2021</date>
+					<place>966</place>
+					<APS>33.56</APS>
+					<PWIN>23.9</PWIN>
+					<ANPP>34.72</ANPP>
+					<Vote>0.0</Vote>
+					<Survival>35.78</Survival>
+					<Pairings>1180</Pairings>
+					<battles>32257</battles>
+				</grade>
+				<grade participants="1vs1">
+					<date>04/01/2021</date>
+					<place>966</place>
+					<APS>33.5</APS>
+					<PWIN>24.07</PWIN>
+					<ANPP>34.68</ANPP>
+					<Vote>0.0</Vote>
+					<Survival>35.66</Survival>
+					<Pairings>1180</Pairings>
+					<battles>28074</battles>
+				</grade>
 				<grade participants="1vs1">
                <date>02/01/2021</date>
                <place>968</place>

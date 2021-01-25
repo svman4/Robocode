@@ -11,11 +11,12 @@ package gre.svman4.guns.LearningGuns.guessFactorGun;
 interface IEnemyInfo {
 
 	int			ROLLING_AVERAGE_COUNTER_LIMIT	= 50;
-	int			BINS													= 45;
-	int			DINSTANCE_BINS								= 6;
+	int			BINS													= 60;
+	int			DINSTANCE_BINS								= 8;
 	int			WALL_DISTANCE_BINS						= 5;
 	double	WALL_MAX_DISTANCE							= 100;
 	double	MAX_DISTANCE									= 600;
 	int			VELOCITY_BINS									= 4;
+	int			LATERAL_VELOCITY_BINS					= 4;
 
 } // end of IEnemyInfo

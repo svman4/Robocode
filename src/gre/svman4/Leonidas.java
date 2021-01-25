@@ -16,7 +16,7 @@ import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.guns.NoGun;
 import gre.svman4.guns.TargetSelector;
 import gre.svman4.guns.LearningGuns.VirtualAttackController;
-import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
+import gre.svman4.guns.LearningGuns.neuralGun.NeuralNetworkGun;
 import gre.svman4.guns.OneVsOne.LinearTargetingGun;
 import gre.svman4.guns.mellee.AreaTargetingGun;
 import gre.svman4.moves.Move;
@@ -270,7 +270,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες στόχευσης στο πεδίο μάχης.
 	 */
-	private static boolean														_showGun								= false;
+	private static boolean														_showGun								= true;
 
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες κίνησης στο πεδίο μάχης.
@@ -344,7 +344,6 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		setMoves();
 
 	} // end of doJobsOnBattleStart()
-	// private static SaveAttackToFile saveCompleteAttack;
 
 	/**
 	 * Μετακινεί το robot κατά απόσταση <b>distance</b> σε μια γωνία
@@ -771,15 +770,20 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		_guns[Strategy.Nothing.ordinal()] = new NoGun(_me);
 
 		// Ρύθμιση όπλου για την στρατηγική OneVsOne
-		GuessFactorGun guessFactorGun = new GuessFactorGun(_me,
-				new CalculateBulletPower());
-		targetSelector.addNewTargetListener(guessFactorGun);
-		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
-		// newTurnListeners.add(guessFactorGun);
+		// GuessFactorGun guessFactorGun = new GuessFactorGun(_me,
+		// new CalculateBulletPower());
+		// targetSelector.addNewTargetListener(guessFactorGun);
+		// virtualAttackController.addNewLearningAttackListener(guessFactorGun);
+		// guessFactorGun.setBattleField(_battleField);
 
-		guessFactorGun.setBattleField(_battleField);
-		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
-		// _guns[Strategy.OneVsOne.ordinal()] = linearTargetingGun;
+		// _guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
+
+		NeuralNetworkGun neuralNetworkGun = new NeuralNetworkGun(_me,
+				new CalculateBulletPower());
+		neuralNetworkGun.setBattleField(_battleField);
+		targetSelector.addNewTargetListener(neuralNetworkGun);
+		virtualAttackController.addNewLearningAttackListener(neuralNetworkGun);
+		_guns[Strategy.OneVsOne.ordinal()] = neuralNetworkGun;
 
 		// Ρύθμιση όπλου για την στρατηγική RAM
 		// guns[Strategy.RAM.ordinal()] = guns[Strategy.Nothing.ordinal()];

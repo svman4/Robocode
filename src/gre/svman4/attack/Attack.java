@@ -78,6 +78,10 @@ public class Attack {
         _targetRobot = target;
         // Αποθηκεύει τις πληροφορίες που χρειάζεται απο το targetRobot.
         _targetLog = new AttackLog(target);
+        _shooterLog.advancingVelocity=me.getAdvancingVelocity(target);
+        _shooterLog.literalVelocity=me.getLateralVelocity(target);
+        _targetLog.advancingVelocity=target.getAdvancingVelocity(me);
+        _targetLog.literalVelocity=target.getLateralVelocity(me);
     } // end of constructor (long,Enemy)
 
     /**

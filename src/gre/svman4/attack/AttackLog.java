@@ -24,6 +24,17 @@ public class AttackLog {
 	public Buffer				robotLiteralDirection;
 	/** Η θέση του robot. */
 	public MotionState	robotPoint;
+	/**
+	 * Η παράλληλη κίνηση του αντιπάλου. Αν ο αντίπαλος κινείται παράλληλα με εμάς
+	 * τότε είναι μέγιστη.
+	 * 
+	 */
+	public double				literalVelocity;
+	/**
+	 * Η ταχύτητα του στόχου προς το δικό μας σημείο. Αν ο στόχος κινείται
+	 * παράλληλα με εμάς τότε είναι 0.
+	 */
+	public double				advancingVelocity;
 
 	public AttackLog(RobotState robot ) {
 		robotPoint = new MotionState(robot);
@@ -31,10 +42,12 @@ public class AttackLog {
 		// TODO πιθανόν να αλλάζει διαρκώς και να μη παραμένει σταθερό.
 		robotLiteralDirection = robot.lateralDirectionArray;
 	} // end of // constructor(RobotState)
-        @Override
-        public String toString() { 
-            String text;
-            text=robotPoint.toString()+","+robotEnergy+","+robotLiteralDirection.toString()+"";            
-            return text;
-        }
+
+	@Override
+	public String toString() {
+		String text;
+		text = robotPoint.toString() + "," + robotEnergy + ","
+				+ robotLiteralDirection.toString() + "";
+		return text;
+	}
 } // end of class AttackLog

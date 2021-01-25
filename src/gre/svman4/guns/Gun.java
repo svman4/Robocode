@@ -20,9 +20,21 @@ public abstract class Gun {
 	protected RobotState _mineRobot;
 
 	public Gun(RobotState mineRobot ) {
-		_mineRobot=mineRobot;
+		_mineRobot = mineRobot;
 	}
 
+	/**
+	 * 
+	 * @param value
+	 *          Η τρέχον τιμή
+	 * @param newEntry
+	 *          Η νέα τιμή που θα εισαχθεί
+	 * @param n
+	 *          το πλήθος των τιμών που υπάρχουν
+	 * @param weighting
+	 *          Το βάρος κάθε νέας τιμής.
+	 * @return
+	 */
 	public static double rollingAvg(double value, double newEntry, double n,
 																	double weighting) {
 		return (value * n + newEntry * weighting) / (n + weighting);
@@ -92,7 +104,7 @@ public abstract class Gun {
 		return new BasicStroke((float) ((val) / range) * 5);
 	} // end of getStroke(double,double,double)
 
-    public void onBattleEnd() {
-      // doNothing()
-    }
+	public void onBattleEnd() {
+		// doNothing()
+	}
 } // end of Gun
