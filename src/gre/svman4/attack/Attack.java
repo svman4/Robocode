@@ -25,40 +25,40 @@ public class Attack {
     /**
      * Η απόσταση που καλήφθηκε από την επίθεση. *
      */
-    public long _coverDistance;
+    public long coverDistance;
     /**
      * Αποθηκεύει στοιχεία του στόχου, όταν τον χτύπησε η επίθεση
      */
-    public AttackLog _hitTargetLog;
+    public AttackLog hitTargetLog;
     /**
      * Αποθηκεύει στοιχεία του στόχου όταν άρχισε η επίθεση.
      */
-    public AttackLog _targetLog;
+    public AttackLog targetLog;
     /**
      * Το robot στόχος
      *
      */
-    public RobotState _targetRobot;
+    public RobotState targetRobot;
     /**
      * Αποθηκεύει στοιχεία του επιτιθέμενου όταν εξάπελυσε την επίθεση.
      */
 
-    public AttackLog _shooterLog;
+    public AttackLog shooterLog;
 
     /**
      * Το robot που εξαπέλησε την επίθεση
      */
-    public RobotState _shootingRobot;
+    public RobotState shootingRobot;
 
     /**
      * Ο χρόνος που ξεκίνησε η επίθεση.
      */
-    public long _startTime;
+    public long startTime;
 
     /**
      * Η ταχύτητα της σφαίρας.
      */
-    public double _velocity;
+    public double velocity;
     /**
      * O χρόνος που χτύπησε η επίθεση.
      *
@@ -71,17 +71,17 @@ public class Attack {
 
     public Attack(long time, RobotState me, RobotState target) {
         this();
-        _startTime = time;
-        _shootingRobot = me;
+        startTime = time;
+        shootingRobot = me;
         // Αποθηκεύει τις πληροφορίες που χρειάζεται απο το shootingRobot.
-        _shooterLog = new AttackLog(me);
-        _targetRobot = target;
+        shooterLog = new AttackLog(me);
+        targetRobot = target;
         // Αποθηκεύει τις πληροφορίες που χρειάζεται απο το targetRobot.
-        _targetLog = new AttackLog(target);
-        _shooterLog.advancingVelocity=me.getAdvancingVelocity(target);
-        _shooterLog.literalVelocity=me.getLateralVelocity(target);
-        _targetLog.advancingVelocity=target.getAdvancingVelocity(me);
-        _targetLog.literalVelocity=target.getLateralVelocity(me);
+        targetLog = new AttackLog(target);
+        shooterLog.advancingVelocity=me.getAdvancingVelocity(target);
+        shooterLog.literalVelocity=me.getLateralVelocity(target);
+        targetLog.advancingVelocity=target.getAdvancingVelocity(me);
+        targetLog.literalVelocity=target.getLateralVelocity(me);
     } // end of constructor (long,Enemy)
 
     /**
@@ -92,13 +92,13 @@ public class Attack {
      * false - Αν δεν έφτασε.
      */
     public boolean goesToTarget() {
-        final double distanceToEnemy = _shooterLog.robotPoint.distance(_targetRobot);
-        return distanceToEnemy < (_coverDistance - ERROR_DISTANCE_FOR_COVERDISTANCE);
+        final double distanceToEnemy = shooterLog.robotPoint.distance(targetRobot);
+        return distanceToEnemy < (coverDistance - ERROR_DISTANCE_FOR_COVERDISTANCE);
     } // end of hitOnTarget(RobotState,long)
     private static final int ERROR_DISTANCE_FOR_COVERDISTANCE = 18;
 
     public void saveTargetInfo(long time) {
-        _hitTargetLog = new AttackLog(_targetRobot);
+        hitTargetLog = new AttackLog(targetRobot);
         _hitTime = time;
     } // end of saveTargetInfo
 
@@ -109,15 +109,15 @@ public class Attack {
 
         paint.setColor(Color.gray);
         /* Σχεδιάζει το κύμα επίθεσης. */
-        paint.drawOval((int) (_shooterLog.robotPoint.x - _coverDistance),
-           (int) (_shooterLog.robotPoint.y - _coverDistance),
-           (int) (2 * _coverDistance), (int) (2 * _coverDistance));
+        paint.drawOval((int) (shooterLog.robotPoint.x - coverDistance),
+           (int) (shooterLog.robotPoint.y - coverDistance),
+           (int) (2 * coverDistance), (int) (2 * coverDistance));
 
         /* Σχεδιάζει το σημείο απ όπου ξεκίνησε η επίθεση. */
-        paint.fillOval((int) (_shooterLog.robotPoint.x - 2),
-           (int) (_shooterLog.robotPoint.y - 2), 4, 4);
+        paint.fillOval((int) (shooterLog.robotPoint.x - 2),
+           (int) (shooterLog.robotPoint.y - 2), 4, 4);
         // Σχεδιάζει το στόχο που έχει αυτή η επίθεση.
-        paint.fillOval((int) (_targetRobot.x - 2), (int) (_targetRobot.y - 2), 4, 4);
+        paint.fillOval((int) (targetRobot.x - 2), (int) (targetRobot.y - 2), 4, 4);
         
     } // end of onPaint(Graphics2D)
 
@@ -127,22 +127,22 @@ public class Attack {
      * @param event
      */
     public void onStatus(StatusEvent event) {
-        _coverDistance = (long) ((event.getTime() - _startTime) * _velocity);
+        coverDistance = (long) ((event.getTime() - startTime) * velocity);
     } // end of onStatus(StatusEvent)
 
 //    public void timeNowIs(long timeNow) {
-//        _coverDistance = (long) ((timeNow - _startTime) * _velocity);
+//        coverDistance = (long) ((timeNow - startTime) * velocity);
 //    } // end of timeNowIs(long)
     @Override
     public String toString() {
         StringBuilder text=new StringBuilder(100);
-        text.append(_startTime).append(",");
+        text.append(startTime).append(",");
         text.append(_hitTime).append(",");
-        text.append(_shootingRobot.name).append(",");
-        text.append(_shooterLog.toString()).append(",");
-        text.append(_targetRobot.name).append(",");
-        text.append(_targetLog.toString()).append(",");
-        text.append(_hitTargetLog.toString()).append(",");
+        text.append(shootingRobot.name).append(",");
+        text.append(shooterLog.toString()).append(",");
+        text.append(targetRobot.name).append(",");
+        text.append(targetLog.toString()).append(",");
+        text.append(hitTargetLog.toString()).append(",");
         text.append("\n");
         return text.toString();
     }

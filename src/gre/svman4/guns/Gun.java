@@ -107,4 +107,12 @@ public abstract class Gun {
 	public void onBattleEnd() {
 		// doNothing()
 	}
+
+	/**
+	 * @param bulletSpeed
+	 * @return
+	 */
+	protected double geBulletPower(double bulletSpeed) {
+		return  (20 - bulletSpeed) / 3;
+	}
 } // end of Gun

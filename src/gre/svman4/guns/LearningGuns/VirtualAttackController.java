@@ -44,7 +44,7 @@ public class VirtualAttackController implements IOnNewTurnListener {
 	public void createNewVirtualAttack(long time, RobotState me, Enemy target) {
 		final Attack attack = new Attack(time, me, target);
 		double bulletPower = bulletPowerCalculator.calculate(me, target);
-		attack._velocity = Rules.getBulletSpeed(bulletPower);
+		attack.velocity = Rules.getBulletSpeed(bulletPower);
 		if (new Random().nextDouble() <= 0.05) {
 			attack._isPainted = true;
 		}
@@ -71,11 +71,11 @@ public class VirtualAttackController implements IOnNewTurnListener {
 		for (Attack attack : paintAttack) {
 			paint.setColor(Color.RED);
 			// Tο σημείο εκκίνησης της επίθεσης
-			FieldPoint startPoint = attack._shooterLog.robotPoint;
+			FieldPoint startPoint = attack.shooterLog.robotPoint;
 			// Το σημείο που βρισκόταν ο αντίπαλος
-			FieldPoint expectedPoint = attack._targetLog.robotPoint;
+			FieldPoint expectedPoint = attack.targetLog.robotPoint;
 			// Το σημείο που βρίσκεται τώρα ο αντίπαλος.
-			FieldPoint hitTargetPoint = attack._hitTargetLog.robotPoint;
+			FieldPoint hitTargetPoint = attack.hitTargetLog.robotPoint;
 
 			// Σχεδιάζει το σημείο απ όπου ξεκίνησε η επίθεση
 			paint.fillOval((int) (startPoint.x - 4), (int) (startPoint.y - 4), 8, 8);

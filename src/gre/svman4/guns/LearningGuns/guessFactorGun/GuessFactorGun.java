@@ -297,9 +297,9 @@ public class GuessFactorGun extends LearningGun {
 
 	@Override
 	public void onNewLearningAttackFound(Attack attack) {
-		AttackLog shooterLog = attack._shooterLog;
-		AttackLog targetLog = attack._targetLog;
-		AttackLog hitTargetLog = attack._hitTargetLog;
+		AttackLog shooterLog = attack.shooterLog;
+		AttackLog targetLog = attack.targetLog;
+		AttackLog hitTargetLog = attack.hitTargetLog;
 
 		int factorIndex;
 
@@ -311,7 +311,7 @@ public class GuessFactorGun extends LearningGun {
 				.getAngleTo(hitTargetLog.robotPoint) - directAngle;
 
 		final double factor = Utils.normalRelativeAngle(offsetAngle)
-				/ shooterLog.robotPoint.getMaxEscapeAngle(attack._velocity)
+				/ shooterLog.robotPoint.getMaxEscapeAngle(attack.velocity)
 				* shooterLog.robotPoint.getLateralDirection(targetLog.robotPoint);
 
 		factorIndex = (int) limit(0,
@@ -324,7 +324,7 @@ public class GuessFactorGun extends LearningGun {
 				IEnemyInfo.MAX_DISTANCE, IEnemyInfo.DINSTANCE_BINS);
 
 		// Υπολογίζει το wallDistance segment
-		int lateralIndex = getIndex(attack._shooterLog.literalVelocity, 8,
+		int lateralIndex = getIndex(attack.shooterLog.literalVelocity, 8,
 				IEnemyInfo.LATERAL_VELOCITY_BINS);
 		// int wallDistanceIndex = getIndex(
 		// calculateTargetDistanceFromWall(targetLog.robotPoint),
@@ -334,11 +334,11 @@ public class GuessFactorGun extends LearningGun {
 		int velocityIndex = (getIndex(Math.abs(targetLog.robotPoint.velocity), 8,
 				IEnemyInfo.VELOCITY_BINS));
 
-		EnemyInfo info = enemies.get(attack._targetRobot.name);
+		EnemyInfo info = enemies.get(attack.targetRobot.name);
 
 		if (info == null) {
 			info = new EnemyInfo();
-			enemies.put(attack._targetRobot.name, info);
+			enemies.put(attack.targetRobot.name, info);
 		}
 
 		for (int velocityCount = 0; velocityCount < IEnemyInfo.VELOCITY_BINS; velocityCount++) {

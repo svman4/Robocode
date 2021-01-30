@@ -44,9 +44,9 @@ public class WaveSurfer extends LearningMove implements MultipleAttacks {
             double distance;
             while (i < attacks.size()) {
                 Attack tempAttack = attacks.get(i);
-                distance = _mineRobot.distance(tempAttack._shooterLog.robotPoint)
-                        - tempAttack._coverDistance;
-                if (distance > tempAttack._velocity && distance < closestDistance) {
+                distance = _mineRobot.distance(tempAttack.shooterLog.robotPoint)
+                        - tempAttack.coverDistance;
+                if (distance > tempAttack.velocity && distance < closestDistance) {
                     attack = tempAttack;
                     closestDistance = distance;
                 }
@@ -65,7 +65,7 @@ public class WaveSurfer extends LearningMove implements MultipleAttacks {
         {
             /* Ανασύρει απο την μνήμη της πληροφορίες στόχευσης για τον συγκέκριμμένος
 			 * αντίπαλο. */
-            info = enemies.get(attack._shootingRobot.name);
+            info = enemies.get(attack.shootingRobot.name);
         }
         if (info == null) {
             /* Αν δε βρεθούν στατιστικά στοιχεία για τον αντίπαλο τότε το robot
@@ -92,9 +92,9 @@ public class WaveSurfer extends LearningMove implements MultipleAttacks {
             // TODO Όταν η επίθεση του αντιπάλου δεν είναι επιτυχημένη.
             return;
         }
-        AttackLog shooterLog = attack._shooterLog;
-        AttackLog targetLog = attack._targetLog;
-        AttackLog hitTargetLog = attack._hitTargetLog;
+        AttackLog shooterLog = attack.shooterLog;
+        AttackLog targetLog = attack.targetLog;
+        AttackLog hitTargetLog = attack.hitTargetLog;
         int factorIndex;
         {
             /* Υπολογίζει το segment απόκλισης απο την ευθεία. */
@@ -103,17 +103,17 @@ public class WaveSurfer extends LearningMove implements MultipleAttacks {
             final double offsetAngle = shooterLog.robotPoint
                     .getAngleTo(hitTargetLog.robotPoint) - directAngle;
             final double factor = Utils.normalRelativeAngle(offsetAngle)
-                    / shooterLog.robotPoint.getMaxEscapeAngle(attack._velocity)
+                    / shooterLog.robotPoint.getMaxEscapeAngle(attack.velocity)
                     * shooterLog.robotPoint.getLateralDirection(targetLog.robotPoint);
             factorIndex = (int) limit(0,
                     factor * ((EnemyStatisticalInfo.BINS - 1) / 2)
                     + ((EnemyStatisticalInfo.BINS - 1) / 2),
                     EnemyStatisticalInfo.BINS - 1);
         }
-        EnemyStatisticalInfo info = enemies.get(attack._targetRobot.name);
+        EnemyStatisticalInfo info = enemies.get(attack.targetRobot.name);
         if (info == null) {
             info = new EnemyStatisticalInfo();
-            enemies.put(attack._targetRobot.name, info);
+            enemies.put(attack.targetRobot.name, info);
         }
         {
             for (int offsetCount = 0; offsetCount < EnemyStatisticalInfo.BINS; offsetCount++) {

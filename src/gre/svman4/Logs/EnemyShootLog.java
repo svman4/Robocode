@@ -83,16 +83,16 @@ public class EnemyShootLog extends EnemyLog {
 			}
 		}
 		FieldPoint temp1 = attack.fireLocation
-				.project(attack.distanceTraveled - attack._velocity, getShootingAngle(0,
-						attack._velocity, attack.lateralDirection, attack.directAngle));
+				.project(attack.distanceTraveled - attack.velocity, getShootingAngle(0,
+						attack.velocity, attack.lateralDirection, attack.directAngle));
 		FieldPoint temp0 = attack.fireLocation
-				.project(attack.distanceTraveled - attack._velocity, attack.directAngle);
+				.project(attack.distanceTraveled - attack.velocity, attack.directAngle);
 		paint.setStroke(new BasicStroke((float) 2));
 		for (int j = 1; j < BINS; j++) {
 			temp0.setLocation(temp1);
 			temp1.setLocation(attack.fireLocation.project(
-					attack.distanceTraveled - attack._velocity, getShootingAngle(j,
-							attack._velocity, attack.lateralDirection, attack.directAngle)));
+					attack.distanceTraveled - attack.velocity, getShootingAngle(j,
+							attack.velocity, attack.lateralDirection, attack.directAngle)));
 			paint.setColor(getColor(min, _bins[j], max));
 			paint.drawLine((int) temp0.x, (int) temp0.y, (int) temp1.x,
 					(int) temp1.y);
@@ -106,9 +106,9 @@ public class EnemyShootLog extends EnemyLog {
 		// number here
 		Attack surfWave = null;
 		for (Attack attack : attacks) {
-			double distance =  _mineRobot.distance(attack._shootingRobot)
-					- attack._coverDistance;
-			if (distance > attack._velocity && distance < closestDistance) {
+			double distance =  _mineRobot.distance(attack.shootingRobot)
+					- attack.coverDistance;
+			if (distance > attack.velocity && distance < closestDistance) {
 				surfWave = attack;
 				closestDistance = distance;
 			}
@@ -127,11 +127,11 @@ public class EnemyShootLog extends EnemyLog {
 
 	@Override
 	public void onEnemyAttackHit(Attack attack, FieldPoint hitPoint) {
-		double desiredDirection = Math.atan2(hitPoint.x - attack._shootingRobot.x,
-				hitPoint.y - attack._shootingRobot.y);
+		double desiredDirection = Math.atan2(hitPoint.x - attack.shootingRobot.x,
+				hitPoint.y - attack.shootingRobot.y);
 		double angleOffset = Utils
-				.normalRelativeAngle(desiredDirection - (attack._shootingRobot.getAngleTo(attack._targetRobot)));
-		double maxEscapeAngle = _enemy.getMaxEscapeAngle(attack._velocity);
+				.normalRelativeAngle(desiredDirection - (attack.shootingRobot.getAngleTo(attack.targetRobot)));
+		double maxEscapeAngle = _enemy.getMaxEscapeAngle(attack.velocity);
 		double guessFactor = Math.max(-1, Math.min(1, angleOffset / maxEscapeAngle))
 				* 1;//attack.lateralDirection;
 		int index = (int) Math.round((BINS - 1) / 2 * (guessFactor + 1));
@@ -182,8 +182,8 @@ public class EnemyShootLog extends EnemyLog {
 		attack.fireLocation = new FieldPoint(_enemy);
 		attack.lateralDirection = (int) _enemy.lateralDirectionArray
 				.getBeforeLastValue();
-		attack._velocity = Rules.getBulletSpeed(BulletPower);
-		attack.distanceTraveled = attack._velocity;
+		attack.velocity = Rules.getBulletSpeed(BulletPower);
+		attack.distanceTraveled = attack.velocity;
 		attacks.add(attack);
 		return;
 	} // end of onNewAttack(double,double)
@@ -217,7 +217,7 @@ public class EnemyShootLog extends EnemyLog {
 		Iterator<EnemyGunGuessAttack> it = this.attacks.iterator();
 		while (it.hasNext()) {
 			EnemyGunGuessAttack attack = it.next();
-			attack.distanceTraveled += attack._velocity;
+			attack.distanceTraveled += attack.velocity;
 			if (attack.distanceTraveled >= (attack.fireLocation.distance(_mineRobot)
 					+ 50)) {
 				it.remove();

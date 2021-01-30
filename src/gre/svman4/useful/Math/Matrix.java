@@ -16,7 +16,7 @@ public class Matrix {
 	 * @return
 	 */
 	public static Matrix fromArray(double[] input) {
-		Matrix temp = new Matrix(input.length, 1);
+		Matrix temp = new Matrix(input.length, 1,false);
 		for (int i = 0; i < input.length; i++) {
 			temp.data[i][0] = input[i];
 		}
@@ -29,7 +29,7 @@ public class Matrix {
 	 * @return
 	 */
 	public static Matrix multiply(Matrix a, Matrix b) {
-		Matrix temp = new Matrix(a.rows, b.cols);
+		Matrix temp = new Matrix(a.rows, b.cols,false);
 		for (int i = 0; i < temp.rows; i++) {
 			for (int j = 0; j < temp.cols; j++) {
 				double sum = 0;
@@ -43,7 +43,7 @@ public class Matrix {
 	} // end of multiply(Matrix,Matrix)
 	
 	public static Matrix subtract(Matrix a, Matrix b) {
-		Matrix temp = new Matrix(a.rows, a.cols);
+		Matrix temp = new Matrix(a.rows, a.cols,false);
 		for (int i = 0; i < a.rows; i++) {
 			for (int j = 0; j < a.cols; j++) {
 				temp.data[i][j] = a.data[i][j] - b.data[i][j];
@@ -52,7 +52,7 @@ public class Matrix {
 		return temp;
 	}
 	public static Matrix transpose(Matrix a) {
-		Matrix temp = new Matrix(a.cols, a.rows);
+		Matrix temp = new Matrix(a.cols, a.rows,false);
 		for (int i = 0; i < a.rows; i++) {
 			for (int j = 0; j < a.cols; j++) {
 				temp.data[j][i] = a.data[i][j];
@@ -65,15 +65,19 @@ public class Matrix {
 
 	int			rows ,cols;
 
-	public Matrix(int rows, int cols ) {
+	public Matrix(int rows, int cols, boolean insertRandomData ) {
 		data = new double[rows][cols];
 		this.rows = rows;
 		this.cols = cols;
-		for (int i = 0; i < rows; i++) {
-			for (int j = 0; j < cols; j++) {
-				data[i][j] = Math.random() * 2 - 1;
+		if (insertRandomData) {
+			for (int i = 0; i < rows; i++) {
+				for (int j = 0; j < cols; j++) {
+	data[i][j] = Math.random() * 2 - 1;
+//					data[i][j] = 0.5;
 			}
 		}
+		}
+		return;
 	} // end of constructor(int,int)
 
 	/**
@@ -93,7 +97,7 @@ public class Matrix {
 	} // end of add(Matrix)
 
 	public Matrix dsigmoid() {
-		Matrix temp = new Matrix(rows, cols);
+		Matrix temp = new Matrix(rows, cols,false);
 		for (int i = 0; i < rows; i++) {
 			for (int j = 0; j < cols; j++)
 				temp.data[i][j] = this.data[i][j] * (1 - this.data[i][j]);
