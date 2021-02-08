@@ -41,10 +41,11 @@ public class VirtualAttackController implements IOnNewTurnListener {
 		this(new CalculateBulletPower());
 	} // end of constructor()
 
-	public void createNewVirtualAttack(long time, RobotState me, Enemy target) {
+	public void createNewVirtualAttack(long time, RobotState me, Enemy target, boolean realAttack) {
 		final Attack attack = new Attack(time, me, target);
 		double bulletPower = bulletPowerCalculator.calculate(me, target);
 		attack.velocity = Rules.getBulletSpeed(bulletPower);
+		attack.isReal(realAttack);
 		if (new Random().nextDouble() <= 0.05) {
 			attack._isPainted = true;
 		}
