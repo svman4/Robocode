@@ -2,19 +2,33 @@
 <career>
 	<robots>
 		<robot name="morfeas">
+			<Version value="1.4.3">
+				<publicDate>19/01/2020</publicDate>
+				<grade participants="1vs1">
+					<date>01/03/2020</date>
+					<place>158</place>
+					<APS>70.44</APS>
+					<PWIN>82.56</PWIN>
+					<ANPP>73.45</ANPP>
+					<Vote>0.0</Vote>
+					<Survival>79.56</Survival>
+					<Pairings>1181</Pairings>
+					<battles>32853</battles>
+				</grade>
+			</Version>
 			<Version value="1.4.2">
 				<publicDate>02/01/2019</publicDate>
 				<grade participants="1vs1">
-               <date>04/01/2020</date>
-               <place>157</place>
-               <APS>70.43</APS>
-               <PWIN>82.54</PWIN>
-               <ANPP>73.43</ANPP>
-               <Vote>0.0</Vote>
-               <Survival>79.55</Survival>
-               <Pairings>1180</Pairings>
-               <battles>32694</battles>
-            </grade>
+					<date>04/01/2020</date>
+					<place>157</place>
+					<APS>70.43</APS>
+					<PWIN>82.54</PWIN>
+					<ANPP>73.43</ANPP>
+					<Vote>0.0</Vote>
+					<Survival>79.55</Survival>
+					<Pairings>1180</Pairings>
+					<battles>32694</battles>
+				</grade>
 				<grade participants="melee">
 					<date>01/01/2020</date>
 					<place>202</place>
@@ -352,6 +366,17 @@
 		<robot name="Leonidas">
 			<Version value="1.3.2">
 				<publicDate>31/12/2020</publicDate>
+				<grade participants="1vs1">
+					<date>01/03/2021</date>
+					<place>967</place>
+					<APS>33.54</APS>
+					<PWIN>23.88</PWIN>
+					<ANPP>34.72</ANPP>
+					<Vote>0.0</Vote>
+					<Survival>35.77</Survival>
+					<Pairings>1181</Pairings>
+					<battles>32843</battles>
+				</grade>
 				<grade participants="melee">
 					<date>23/01/2021</date>
 					<place>112</place>
