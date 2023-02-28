@@ -10,12 +10,20 @@ package gre.svman4.useful.kTree;
  */
 public class Point {
 	/**
-	 * Η θέση στο χώρο.
+	 * Η θέση στο χώρο του kTree.
 	 */
-	public double		place[];
-	public UserData	info;
-	public Point() {
-		place = new double[2];
-	}
+	public double place[];
+	/**
+	 * Οι πληροφορίες που θέλουμε να επιστρέφονται.
+	 */
+	public Object info;
 
-}
+	public String toString() {
+		StringBuilder string = new StringBuilder();
+		string.append("\n");
+		for (double d : place) {
+			string.append(d + " ");
+		}
+		return string.toString();
+	} // end of toString
+} // end of class

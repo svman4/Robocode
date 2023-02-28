@@ -1,0 +1,28 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Launch Current File",
+            "request": "launch",
+            "mainClass": "Robocode.main"
+        },
+        {
+            "type": "java",
+            "name": "Launch NeuralNetworkTester",
+            "request": "launch",
+            "mainClass": "NeuralNetworkTester",
+            "projectName": "Robocode"
+        },
+        {
+            "type": "java",
+            "name": "Launch KTreeDemoMain",
+            "request": "launch",
+            "mainClass": "gre.svman4.useful.kTree.KTreeDemoMain",
+            "projectName": "Robocode"
+        }
+    ]
+}

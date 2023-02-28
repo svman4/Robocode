@@ -7,7 +7,6 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashMap;
 import gre.svman4.enemies.Enemy;
-import gre.svman4.guns.CalculateBulletPower;
 import gre.svman4.guns.Gun;
 import gre.svman4.guns.GunInformation;
 import gre.svman4.guns.INewAttackLaunchListener;
@@ -16,13 +15,13 @@ import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.guns.NoGun;
 import gre.svman4.guns.TargetSelector;
 import gre.svman4.guns.LearningGuns.VirtualAttackController;
-import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
+import gre.svman4.guns.LearningGuns.ktreeGun.KTreeGun;
 import gre.svman4.guns.OneVsOne.LinearTargetingGun;
 import gre.svman4.guns.mellee.AreaTargetingGun;
 import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.NoMove;
-import gre.svman4.moves.MeleeMove.AntigravityMovement;
+import gre.svman4.moves.MeleeMove.ExtendedMinimumRiskMovement;
 import gre.svman4.moves.oneVsOneMove.RamMove;
 import gre.svman4.radars.MeleeRadar;
 import gre.svman4.radars.OneVsOneRadar;
@@ -244,81 +243,81 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	/**
 	 * Το πεδίο δράσης
 	 */
-	private static Rectangle2D.Double									_battleField;
+	private static Rectangle2D.Double _battleField;
 
 	/**
 	 * Περιέχει όλους τους αντιπάλους που υπάρχουν στο χώρο. Σε λειτουργία ή όχι.
 	 */
-	private static final HashMap<String, Enemy>				_enemies								= new HashMap<String, Enemy>();
-	private static Gun																_guns[];
+	private static final HashMap<String, Enemy> _enemies = new HashMap<String, Enemy>();
+	private static Gun _guns[];
 
 	/**
 	 * Περιέχει πληροφορίες σχετικές με το robot.
 	 */
 
-	private static final RobotState										_me											= new RobotState();
+	private static final RobotState _me = new RobotState();
 
-	private static Move[]															_moves;
+	private static Move[] _moves;
 
-	private static Radar[]														_radars;
+	private static Radar[] _radars;
 
 	/**
 	 * Χρησιμοποιείται στα γραφικά, για να εμφανίζεται ή όχι το πεδίο μάχης.
 	 */
-	private static boolean														_showBattleField				= false;
+	private static boolean _showBattleField = false;
 
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες στόχευσης στο πεδίο μάχης.
 	 */
-	private static boolean														_showGun								= true;
+	private static boolean _showGun = true;
 
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες κίνησης στο πεδίο μάχης.
 	 */
-	private static boolean														_showMovement						= false;
+	private static boolean _showMovement = false;
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες εντοπισμού στο πεδίο
 	 * μάχης.
 	 */
-	private static boolean														_showRadar							= false;
+	private static boolean _showRadar = false;
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται πληροφορίες σχετικές με τον αντίπαλο-
 	 * target.
 	 */
-	private static boolean														_showTarget							= false;
+	private static boolean _showTarget = false;
 
-	private static boolean														_showVirtualAttack			= false;
+	private static boolean _showVirtualAttack = false;
 	/** Ο στόχος του robot */
-	private static Enemy															_target									= new Enemy(
+	private static Enemy _target = new Enemy(
 			"", _me);
 
-	private static TargetSelector											targetSelector;
-	private static VirtualAttackController						virtualAttackController	= new VirtualAttackController();
+	private static TargetSelector targetSelector;
+	private static VirtualAttackController virtualAttackController = new VirtualAttackController();
 
 	/**
 	 * Το όπλο που χρησιμοποιεί τώρα το robot.
 	 */
-	private Gun																				_gun;
+	private Gun _gun;
 
 	/**
 	 * Ο ελεγκτής κίνησης που χρησιμοποιείται τώρα.
 	 */
-	private Move																			_move;
+	private Move _move;
 
 	/**
 	 * Ο ελεγκτής radar που χρησιμοποιείται τώρα.
 	 */
-	private Radar																			_radar;
+	private Radar _radar;
 
-	private Strategy																	_strategy								= Strategy.Nothing;
+	private Strategy _strategy = Strategy.Nothing;
 	/**
 	 * Ενεργοποιείται όταν θέλουμε να εξελίξουμε το robot με αλγορίθμους. Εξάγει
 	 * αποτελέσματα και εισάγει παραμέτρους από αρχείο.
 	 */
-	private boolean																		genetic_development			= false;
-	private static ArrayList<IStrategyChangeListener>	strategyChangeListener	= new ArrayList<>();
-	private static ArrayList<IOnNewTurnListener>			newTurnListeners				= new ArrayList<>();
-	private static ArrayList<IOnRoundEndListener>			onRoundEndListeners			= new ArrayList<>();
+	private boolean genetic_development = false;
+	private static ArrayList<IStrategyChangeListener> strategyChangeListener = new ArrayList<>();
+	private static ArrayList<IOnNewTurnListener> newTurnListeners = new ArrayList<>();
+	private static ArrayList<IOnRoundEndListener> onRoundEndListeners = new ArrayList<>();
 
 	private void doJobsOnBattleStart() {
 
@@ -350,10 +349,11 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	 * <b>goAngle</b>.
 	 *
 	 * @param goAngle
-	 *          Η γωνία στην οποία θέλουμε να κινηθεί το robot. Ως προς την αρχή
-	 *          των αξόνων. Σε radians.
+	 *                 Η γωνία στην οποία θέλουμε να κινηθεί το robot. Ως προς την
+	 *                 αρχή
+	 *                 των αξόνων. Σε radians.
 	 * @param distance
-	 *          Η απόσταση που θέλουμε να καλύψει το robot.
+	 *                 Η απόσταση που θέλουμε να καλύψει το robot.
 	 */
 	protected void goTo(double goAngle, double distance) {
 		final double angle = Utils.normalRelativeAngle(goAngle - _me.heading);
@@ -626,8 +626,8 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		// Ελέγχει και επιλέγει νέο στόχο.
 		targetSelector.onScannedRobot(event);
 
-		/* Δημιουργεί μια νέα εικονική επίθεση. */
-		virtualAttackController.createNewVirtualAttack(_me.updateTime, _me, _target,
+//		/* Δημιουργεί μια νέα εικονική επίθεση. */
+				virtualAttackController.createNewVirtualAttack(_me.updateTime, _me, _target,
 				false);
 
 	} // end of onScannedRobot(ScannedRobotEvent)
@@ -699,7 +699,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 			/* Ελέγχει για την κατάσταση του radar */
 			radar();
 			/* Ελέγχει την κίνηση του robot */
-			move();
+	//		move();
 			/* Ελέγχει το όπλο του robot */
 			gun();
 			execute();
@@ -727,12 +727,16 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 			tempStrategy = Strategy.Nothing;
 		} else if (getOthers() == 1) {
 			if (_target.energy <= LeonidasInfo.ENEMY_ENERGY_TO_RAM) {
-				/* Εάν υπάρχει ένας αντίπαλος και η ενέργεια του είναι πολύ χαμήλη τότε
-				 * εκτελείται η στρατηγική RAM. */
+				/*
+				 * Εάν υπάρχει ένας αντίπαλος και η ενέργεια του είναι πολύ χαμήλη τότε
+				 * εκτελείται η στρατηγική RAM.
+				 */
 				tempStrategy = Strategy.RAM;
 			} else {
-				/* Εάν υπάρχει μόνο ένας αντίπαλος τότε εκτελείται η στρατηγική
-				 * OneVsOne. */
+				/*
+				 * Εάν υπάρχει μόνο ένας αντίπαλος τότε εκτελείται η στρατηγική
+				 * OneVsOne.
+				 */
 				tempStrategy = Strategy.OneVsOne;
 			}
 		} else if (getOthers() >= LeonidasInfo.MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN) {
@@ -774,14 +778,18 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		_guns[Strategy.Nothing.ordinal()] = new NoGun(_me);
 
 		// Ρύθμιση όπλου για την στρατηγική OneVsOne
-		GuessFactorGun guessFactorGun = new GuessFactorGun(_me,
-				new CalculateBulletPower());
-		targetSelector.addNewTargetListener(guessFactorGun);
-		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
-		guessFactorGun.setBattleField(_battleField);
+//		GuessFactorGun guessFactorGun = new GuessFactorGun(_me,
+//				new CalculateBulletPower());
+//		targetSelector.addNewTargetListener(guessFactorGun);
+//		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
+//		guessFactorGun.setBattleField(_battleField);
+//
+//		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
 
-		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
-
+		KTreeGun kTreeGun=new KTreeGun(_me,_battleField);
+		targetSelector.addNewTargetListener(kTreeGun);
+		virtualAttackController.addNewLearningAttackListener(kTreeGun);
+		_guns[Strategy.OneVsOne.ordinal()]=kTreeGun;
 		// NeuralNetworkGun neuralNetworkGun = new NeuralNetworkGun(_me,
 		// new CalculateBulletPower());
 		// neuralNetworkGun.setBattleField(_battleField);
@@ -807,25 +815,24 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	private void setMoves() {
 		_moves = new Move[5];
 		// Set move for melee
-		// ExtendedMinimumRiskMovement extendedMinimumRiskMovement = new
-		// ExtendedMinimumRiskMovement(
-		// _me);
-		// extendedMinimumRiskMovement.setEnemies(_enemies);
-		// extendedMinimumRiskMovement.setMovingArea(_battleField);
-		//
-		// extendedMinimumRiskMovement.setEnemyEvaluateFactor(
-		// LeonidasInfo.ExtendedMinimumRiskMovenent_EnemyEvaluateFactor);
-		// extendedMinimumRiskMovement.setClosestCornerEvaluateFactor(
-		// LeonidasInfo.ExtendedMinimumRiskMovement_ClosestCornerEvaluateFactor);
-		// extendedMinimumRiskMovement.setLastPositionEvaluateFactor(
-		// LeonidasInfo.ExtendedMinimumRiskMovement_lastPositionEvaluateFactor);
-		//
-		// _moves[Strategy.Melee.ordinal()] = extendedMinimumRiskMovement;
+		ExtendedMinimumRiskMovement extendedMinimumRiskMovement = new ExtendedMinimumRiskMovement(
+				_me);
+		extendedMinimumRiskMovement.setEnemies(_enemies);
+		extendedMinimumRiskMovement.setMovingArea(_battleField);
 
-		AntigravityMovement antigravity = new AntigravityMovement(_me);
-		antigravity.setMovingArea(_battleField);
-		antigravity.setEnemies(_enemies);
-		_moves[Strategy.Melee.ordinal()] = antigravity;
+		extendedMinimumRiskMovement.setEnemyEvaluateFactor(
+				LeonidasInfo.ExtendedMinimumRiskMovenent_EnemyEvaluateFactor);
+		extendedMinimumRiskMovement.setClosestCornerEvaluateFactor(
+				LeonidasInfo.ExtendedMinimumRiskMovement_ClosestCornerEvaluateFactor);
+		extendedMinimumRiskMovement.setLastPositionEvaluateFactor(
+				LeonidasInfo.ExtendedMinimumRiskMovement_lastPositionEvaluateFactor);
+
+		_moves[Strategy.Melee.ordinal()] = extendedMinimumRiskMovement;
+
+		// AntigravityMovement antigravity = new AntigravityMovement(_me);
+		// antigravity.setMovingArea(_battleField);
+		// antigravity.setEnemies(_enemies);
+		// _moves[Strategy.Melee.ordinal()] = antigravity;
 
 		// set move for melee with
 		// LeonidasInfo.MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN enemies or higher.

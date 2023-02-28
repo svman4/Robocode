@@ -18,12 +18,17 @@ import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.RobotState;
 import gre.svman4.useful.kTree.KTree;
 import gre.svman4.useful.kTree.Point;
-import gre.svman4.useful.kTree.UserData;
 import robocode.Rules;
 
 /**
  * @author Manos Gerakianakis
  *
+ *         Αν ο αντίπαλος είναι νεκρός ή δεν υπάρχει τότε επιστρέφει null. Αν ο
+ *         αντίπαλος είναι ακίνητος τότε επιστρέφει μια σφαίρα
+ *         
+ *         
+ *         TODO Να υπολογίζει στη στόχευση το πραγματικό heading. 
+ *         
  */
 public class KTreeGun extends LearningGun {
 
@@ -34,7 +39,11 @@ public class KTreeGun extends LearningGun {
 	private HashMap<String, KTree>	enemies;
 	private Double									battleField;
 	private FieldPoint							shootingPoint;
-	private ArrayList<UserData>			data					= new ArrayList<>();
+	// private ArrayList<UserData> data = new ArrayList<>();
+	ArrayList<FieldPoint>						pointTarget		= new ArrayList<FieldPoint>();
+	private FieldPoint _startRobotPoint=new FieldPoint(0,0);
+	private FieldPoint _hitRobotPoint=new FieldPoint(0,0);
+	private FieldPoint _shooterRobotPoint=new FieldPoint(0,0);
 
 	@Override
 	public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
@@ -50,11 +59,46 @@ public class KTreeGun extends LearningGun {
 
 	@Override
 	public void onPaint(Graphics2D paint) {
-		paint.setColor(Color.pink);
-		data.forEach((point) -> {
-			paint.fillOval((int) point.x - 2, (int) point.y - 2, (int) 4, (int) 4);
+//		paint.setColor(Color.yellow);
+//		paint.fillOval((int) _target.x - 2, (int) _target.y - 2, (int) 4, (int) 4);
+//		
+//		
+//		paint.setColor(Color.GREEN);
+//		paint.drawLine((int)this._shooterRobotPoint.x, (int)this._shooterRobotPoint.y,(int) this._startRobotPoint.x,(int) this._startRobotPoint.y);
+//		paint.setColor(Color.gray);
+//		paint.drawLine((int) this._startRobotPoint.x,(int) this._startRobotPoint.y,(int)_hitRobotPoint.x,(int)_hitRobotPoint.y);
+//		
+//	// Υπολογισμός γωνίας αντιπάλου από την αρχή της επίθεσης μέχρι την λήξη της
+//			// επίθεσης.
+//			double targetMovingAngle = _startRobotPoint.getAngleTo(_hitRobotPoint);
+//
+//			// υπολογισμός γωνίας από τον επιτιθέμενο έως τον στόχο στην αρχή της
+//			// επίθεσης.
+//			double shooterToTargetAngle = _shooterRobotPoint.getAngleTo(_startRobotPoint);
+//
+//			// Υπολογισμός της απόστασης που διένυσε ο στόχος από την αρχή έως την λήξη
+//			// της
+//			// επίθεσης.
+//			double targetMovingDistance = _startRobotPoint.distance(_hitRobotPoint);
+//			double info[] = { targetMovingDistance,
+//				targetMovingAngle - shooterToTargetAngle };
+//			
+//			FieldPoint tempPoint = new FieldPoint();
+//			tempPoint = _startRobotPoint.project(info[0],
+//					info[1] + _shooterRobotPoint.getAngleTo(_startRobotPoint));
+//			paint.fillOval((int) tempPoint.x - 2, (int) tempPoint.y - 2, (int) 4, (int) 4);
+//			
+//			
+//		
+//		
+//		
+		
+
+		paint.setColor(Color.green);
+		pointTarget.forEach((point) -> {
+			paint.drawLine((int)_target.x,(int) _target.y, (int)point.x, (int)point.y);
+			//paint.fillOval((int) point.x - 2, (int) point.y - 2, (int) 4, (int) 4);
 		});
-		data.clear();
 		if (shootingPoint != null) {
 			paint.setColor(Color.RED);
 			paint.fillOval((int) shootingPoint.x - 2, (int) shootingPoint.y - 2,
@@ -83,30 +127,41 @@ public class KTreeGun extends LearningGun {
 			tree = enemies.get(targetName);
 		}
 
-		double distance = attack.shooterLog.robotPoint
-				.distance(attack.targetLog.robotPoint);
-		double velocity = 8 + attack.targetLog.robotPoint.velocity;
+		_startRobotPoint=attack.targetLog.robotPoint;
+		_hitRobotPoint=attack.hitTargetLog.robotPoint;
+		_shooterRobotPoint=attack.shooterLog.robotPoint;
+
+		double distance = _shooterRobotPoint.distance(_startRobotPoint);
+
+		double velocity = attack.targetLog.robotPoint.velocity;
 		Point point = new Point();
-		point.place[0] = velocity;
-		point.place[1] = distance;
-		double targetMovingAngle = attack.targetLog.robotPoint
-				.getAngleTo(attack.hitTargetLog.robotPoint);
-		double targetMovingDistance = attack.targetLog.robotPoint
-				.distance(attack.hitTargetLog.robotPoint);
-		UserData data = new UserData(targetMovingAngle, targetMovingDistance);
-		data.time = _mineRobot.updateTime;
-		data.velocity = attack.targetLog.robotPoint.velocity;
-		data.x = attack.targetLog.robotPoint.x;
-		data.y = attack.targetLog.robotPoint.y;
-		point.info = data;
+		point.place = new double[3];
+		point.place[0] = distance;
+		point.place[1] = velocity;
+		point.place[2] = attack.targetLog.literalVelocity;
+		// Υπολογισμός γωνίας αντιπάλου από την αρχή της επίθεσης μέχρι την λήξη της
+		// επίθεσης.
+		double targetMovingAngle = _startRobotPoint.getAngleTo(_hitRobotPoint);
+
+		// υπολογισμός γωνίας από τον επιτιθέμενο έως τον στόχο στην αρχή της
+		// επίθεσης.
+		double shooterToTargetAngle =attack.targetRobot.heading;//_shooterRobotPoint.getAngleTo(_startRobotPoint);
+
+		// Υπολογισμός της απόστασης που διένυσε ο στόχος από την αρχή έως την λήξη
+		// της
+		// επίθεσης.
+		double targetMovingDistance = _startRobotPoint.distance(_hitRobotPoint);
+		double info[] = { targetMovingDistance,
+			targetMovingAngle - shooterToTargetAngle };
+
+		point.info = info;
 
 		try {
 			tree.insert(point);
 		} catch (Exception exc) {
 			System.err.println(exc.getMessage());
-
 		}
-
+		
 	} // end of onNewLearningAttackFound(Attack)
 
 	/**
@@ -121,98 +176,137 @@ public class KTreeGun extends LearningGun {
 	 */
 	private KTree createNewkTree() {
 
-		double[] size = new double[2];
-		size[0] = Rules.MAX_VELOCITY * 2;
-		size[1] = MAX_DISTANCE;// max distance
+		double size[][] = new double[3][2];
+		// distance between mine robot and target.
+		size[0][0] = 0;
+		size[0][1] = MAX_DISTANCE;
+		// velocity of target
+		size[1][0] = -Rules.MAX_VELOCITY;
+		size[1][1] = Rules.MAX_VELOCITY;
+		// lateral velocity of target
+		size[2][0] = -Rules.MAX_VELOCITY;
+		size[2][1] = Rules.MAX_VELOCITY;
 		return new KTree(size, 4);
 
 	} // end of CreateNewkTree()
 
 	@Override
 	public GunInformation getFiringInformation() {
+		pointTarget.clear();
+		shootingPoint = null;
 		if (_target == null || _target.alive == false) {
 			// Αν ο στόχος είναι νεκρός ή δεν έχει ορισθεί ακόμη επιστρέφει χωρίς
 			// αποτέλεσμα.
 			return null;
 		}
 		GunInformation info = new GunInformation();
-		if (_target.velocity == 0) {
-
-			info.bulletPower = 0.1;
-			info.shootingAngle = _mineRobot.getAngleTo(_target);
-			return info;
-		}
+	
 		KTree tree = enemies.get(_target.name);
 		// Υπολογίζει την απόσταση ως τον στόχο.
+
 		double distance = _mineRobot.distance(_target);
-		double velocity = 8 + _target.velocity;
-		double place[][] = new double[2][2];
-		place[0][0] = Math.max(0, velocity - 2);
-		place[0][1] = Math.min(Rules.MAX_VELOCITY * 2, velocity + 2);
-		place[1][0] = Math.max(0, distance - 25);
-		place[1][1] = Math.min(MAX_DISTANCE, distance + 25);
+
+		double velocity = _target.velocity;
+		double lateralVelocity = _mineRobot.getLateralVelocity(_target);
+		double place[][] = new double[3][2];
+		place[0][0] = Math.max(0, distance - MAX_DISTANCE / 40);
+		place[0][1] = Math.min(MAX_DISTANCE, distance + MAX_DISTANCE / 40);
+		place[1][0] = Math.max(-Rules.MAX_VELOCITY, velocity - 2);
+		place[1][1] = Math.min(Rules.MAX_VELOCITY, velocity + 2);
+		place[2][0] = Math.max(-Rules.MAX_VELOCITY, lateralVelocity - 5);
+		place[2][1] = Math.min(Rules.MAX_VELOCITY, lateralVelocity + 5);
 
 		ArrayList<Point> points = new ArrayList<>();
-		tree.query(place, points);
+
+		 tree.query(place, points);
+		//tree.getAll(points);
 		if (points.isEmpty()) {
-			info.bulletPower = 0.1;
-			info.shootingAngle = _mineRobot.getAngleTo(_target);
-			return info;
+			shootingPoint = new FieldPoint(_target);
+			//TODO Να στοχεύει σύμφωνα με το linearTargetingGun
 		}
-		FieldPoint point;
-		double sumDist = 0;
-		double sumAngle = 0;
-		int counter = 0;
-		data.clear();
-		for (Point treePoint : points) {
-			UserData dat = treePoint.info;
-			point = _target.project(dat.distance, dat.angle);
+		if (shootingPoint == null) {
+			double sumDist = 0;
+			double sumAngle = 0;
+			int counter = 0;
 
-			if (battleField.contains(point)) {
-				counter++;
-				data.add(dat);
-				// Μόνο τα πεδία που υπάρχουν στο πεδίο υπολογίζονται.
-				sumDist += dat.distance;
-				sumAngle += dat.angle;
+			for (Point treePoint : points) {
+				double data[] = (double[]) treePoint.info;
+				// UserData dat = treePoint.info;
+				// data[0], Η απόσταση που διένυσε ο αντίπαλος κατά την διάρκεια της
+				// επίθεσης.
+				// data[1], Η γωνία κίνησης του αντιπάλου από την αρχή της επίθεσης έως
+				// το τέλος
+				// ως προς το robot μας.
+				FieldPoint tempPoint = new FieldPoint();
+				tempPoint = _target.project(data[0],
+						data[1] +_target.heading);// _mineRobot.getAngleTo(_target));
+
+				if (battleField.contains(tempPoint)) {
+					counter++;
+					pointTarget.add(tempPoint);
+					// Μόνο τα πεδία που υπάρχουν στο πεδίο υπολογίζονται.
+					sumDist += data[0];
+					sumAngle += data[1];
+				}
 			}
-		}
-		data.sort(new Comparator<UserData>() {
-			@Override
-			public int compare(UserData o1, UserData o2) {
-				if (o1.distance() < o2.distance()) {
-					return -1;
-				} else
-					return 1;
+			
+			if (counter == 0) {
+				// info.bulletPower = 1;
+				// info.shootingAngle = _mineRobot.getAngleTo(_target);
+				shootingPoint = new FieldPoint(_target);
+				// return info;
+			} else {
+				// Ταξινομούμε τα σημεία που βρίσκονται εντός χώρου.
+				pointTarget.sort(new Comparator<FieldPoint>() {
+					@Override
+					public int compare(FieldPoint o1, FieldPoint o2) {
+						if (_target.getAngleTo(o1)<_target.getAngleTo(o2)) {
+							return 1;
+						}
+						else return 0;
+					}
+				});
+				FieldPoint point=pointTarget.get(counter/2);
+				double angle=_target.getAngleTo(point);
+				info.shootingAngle = _mineRobot.getAngleTo(_target)
+						- _target.velocity * Math.sin(_mineRobot.getAngleTo(_target) - angle)
+								/ Rules.getBulletSpeed(1);
+				
+				
+				
+				
+				
+				shootingPoint=_mineRobot.project(100, info.shootingAngle);
+//				shootingPoint = _target.project(sumDist / counter,
+//						sumAngle / counter + _mineRobot.getAngleTo(_target));
 			}
-		});
-		if (counter == 0) {
 
-			info.bulletPower = 1;
-			info.shootingAngle = _mineRobot.getAngleTo(_target);
-			return info;
 		}
-
-		// TODO Εύρεση καλύτερου στόχευσης.
-
-		// TODO Εύρεση τρόπου αφαίρεσης παλιών πληροφοριών.
-		distance = sumDist / counter;
-		double angle = sumAngle / counter;
-		shootingPoint = _target.project(distance, angle);
-
-		double bulletDistance = _mineRobot.distance(shootingPoint);
-		double bulletSpeed;
-		// Ο χρόνος που θα χρειαστεί ο αντίπαλος για να φτάσει εκεί.
-		// Η διαίρεση με το 0 ελέγχεται στν αρχή της μεθόδου.
-		double time = distance / _target.velocity;
-		bulletSpeed = bulletDistance / time;
-
-		info.bulletPower = geBulletPower(bulletSpeed);
+		info.bulletPower = 1;
 		info.shootingAngle = _mineRobot.getAngleTo(shootingPoint);
 		return info;
+		// // TODO Εύρεση καλύτερου στόχευσης.
+
+		// // TODO Εύρεση τρόπου αφαίρεσης παλιών πληροφοριών.
+		// distance = sumDist / counter;
+		// double angle = sumAngle / counter;
+		// shootingPoint = _target.project(distance, angle);
+
+		// double bulletDistance = _mineRobot.distance(shootingPoint);
+		// double bulletSpeed;
+		// // Ο χρόνος που θα χρειαστεί ο αντίπαλος για να φτάσει εκεί.
+		// // Η διαίρεση με το 0 ελέγχεται στν αρχή της μεθόδου.
+		// double time = distance / _target.velocity;
+		// bulletSpeed = bulletDistance / time;
+
+		// info.bulletPower = geBulletPower(bulletSpeed);
+		// info.shootingAngle = _mineRobot.getAngleTo(shootingPoint);
+		// return info;
 	} // end of getFiringInformation()
 
 	@Override
 	public String getName() {
 		return "KTreeGun";
 	} // end of getName()
+
 } // end of class KTreeGun()
