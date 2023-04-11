@@ -9,7 +9,7 @@ import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
+
 import gre.svman4.INewLearningAttackFoundListener;
 import gre.svman4.attack.Attack;
 import gre.svman4.enemies.Enemy;
@@ -46,7 +46,7 @@ public class VirtualAttackController implements IOnNewTurnListener {
 		double bulletPower = bulletPowerCalculator.calculate(me, target);
 		attack.velocity = Rules.getBulletSpeed(bulletPower);
 		attack.isReal(realAttack);
-		if (new Random().nextDouble() <= 0.05) {
+		if (realAttack ) {//new Random().nextDouble() <= 0.05) {
 			attack._isPainted = true;
 		}
 		_mineVirtualattacks.add(attack);

@@ -2,7 +2,7 @@
  * 30 Ιαν 2021 - 7:42:20 μ.μ.
  * 
  */
-package gre.svman4.useful.kTree;
+package gre.svman4.useful.tree;
 
 /**
  * @author Manos Gerakianakis

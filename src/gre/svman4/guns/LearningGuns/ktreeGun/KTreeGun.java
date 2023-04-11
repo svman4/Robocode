@@ -16,9 +16,9 @@ import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.guns.LearningGuns.LearningGun;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.RobotState;
-import gre.svman4.useful.kTree.KTree;
-import gre.svman4.useful.kTree.Point;
-import gre.svman4.useful.kTree.UserData;
+import gre.svman4.useful.tree.UserData;
+import gre.svman4.useful.tree.kdtree.KDTree;
+import gre.svman4.useful.tree.kdtree.Point;
 import robocode.Rules;
 
 /**
@@ -30,11 +30,11 @@ public class KTreeGun extends LearningGun {
 	/**
 	 * 
 	 */
-	private static final int				MAX_DISTANCE	= 1000;
-	private HashMap<String, KTree>	enemies;
-	private Double									battleField;
-	private FieldPoint							shootingPoint;
-	private ArrayList<UserData>			data					= new ArrayList<>();
+	private static final int MAX_DISTANCE = 1000;
+	private HashMap<String, KDTree> enemies;
+	private Double battleField;
+	private FieldPoint shootingPoint;
+	private ArrayList<UserData> data = new ArrayList<>();
 
 	@Override
 	public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
@@ -42,7 +42,7 @@ public class KTreeGun extends LearningGun {
 		if (_target == null) {
 			return;
 		}
-		KTree tree = enemies.get(_target.name);
+		KDTree tree = enemies.get(_target.name);
 		if (tree == null) {
 			insertEnemy(_target.name);
 		}
@@ -57,8 +57,7 @@ public class KTreeGun extends LearningGun {
 		data.clear();
 		if (shootingPoint != null) {
 			paint.setColor(Color.RED);
-			paint.fillOval((int) shootingPoint.x - 2, (int) shootingPoint.y - 2,
-					(int) 4, (int) 4);
+			paint.fillOval((int) shootingPoint.x - 2, (int) shootingPoint.y - 2, (int) 4, (int) 4);
 		}
 		return;
 	}
@@ -67,7 +66,7 @@ public class KTreeGun extends LearningGun {
 	 * @param mineRobot
 	 * @param _battleField
 	 */
-	public KTreeGun(RobotState mineRobot, Double _battleField ) {
+	public KTreeGun(RobotState mineRobot, Double _battleField) {
 		super(mineRobot);
 		enemies = new HashMap<>();
 		this.battleField = _battleField;
@@ -77,22 +76,19 @@ public class KTreeGun extends LearningGun {
 	public void onNewLearningAttackFound(Attack attack) {
 		String targetName = attack.targetRobot.name;
 
-		KTree tree = enemies.get(targetName);
+		KDTree tree = enemies.get(targetName);
 		if (tree == null) {
 			insertEnemy(targetName);
 			tree = enemies.get(targetName);
 		}
 
-		double distance = attack.shooterLog.robotPoint
-				.distance(attack.targetLog.robotPoint);
+		double distance = attack.shooterLog.robotPoint.distance(attack.targetLog.robotPoint);
 		double velocity = 8 + attack.targetLog.robotPoint.velocity;
 		Point point = new Point();
 		point.place[0] = velocity;
 		point.place[1] = distance;
-		double targetMovingAngle = attack.targetLog.robotPoint
-				.getAngleTo(attack.hitTargetLog.robotPoint);
-		double targetMovingDistance = attack.targetLog.robotPoint
-				.distance(attack.hitTargetLog.robotPoint);
+		double targetMovingAngle = attack.targetLog.robotPoint.getAngleTo(attack.hitTargetLog.robotPoint);
+		double targetMovingDistance = attack.targetLog.robotPoint.distance(attack.hitTargetLog.robotPoint);
 		UserData data = new UserData(targetMovingAngle, targetMovingDistance);
 		data.time = _mineRobot.updateTime;
 		data.velocity = attack.targetLog.robotPoint.velocity;
@@ -119,12 +115,12 @@ public class KTreeGun extends LearningGun {
 	/**
 	 * @return
 	 */
-	private KTree createNewkTree() {
+	private KDTree createNewkTree() {
 
-		double[] size = new double[2];
-		size[0] = Rules.MAX_VELOCITY * 2;
-		size[1] = MAX_DISTANCE;// max distance
-		return new KTree(size, 4);
+		double[][] size = new double[2][2];
+		size[0] = new double[] { 0, Rules.MAX_VELOCITY * 2 };
+		size[1] = new double[] { 0, MAX_DISTANCE };// max distance
+		return new KDTree(size, 4);
 
 	} // end of CreateNewkTree()
 
@@ -142,7 +138,7 @@ public class KTreeGun extends LearningGun {
 			info.shootingAngle = _mineRobot.getAngleTo(_target);
 			return info;
 		}
-		KTree tree = enemies.get(_target.name);
+		KDTree tree = enemies.get(_target.name);
 		// Υπολογίζει την απόσταση ως τον στόχο.
 		double distance = _mineRobot.distance(_target);
 		double velocity = 8 + _target.velocity;
