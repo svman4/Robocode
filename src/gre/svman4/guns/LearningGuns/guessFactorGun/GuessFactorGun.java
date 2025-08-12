@@ -192,33 +192,33 @@ public class GuessFactorGun extends LearningGun {
 
 	@Override
 	public GunInformation getFiringInformation() {
-		if (_target == null || _target.alive == false) {
+		if (this.target == null || target.alive == false) {
 			// Αν ο στόχος είναι νεκρός ή δεν έχει ορισθεί ακόμη επιστρέφει χωρίς
 			// αποτέλεσμα.
 			return null;
 		}
 		// Επιστρέφει τις πληροφορίες που υπάρχουν για το στόχο.
-		EnemyInfo info = enemies.get(_target.name);
+		EnemyInfo info = enemies.get(target.name);
 
 		if (info == null) {
 			// Αν δεν υπάρχει ο αντίπαλος, τότε τον εισάγει και επιστρέφει τις
 			// πληροφορίες.
 			// Προστασία σε περίπτωση που δεν έχει εισαχθεί ο στόχος με την
 			// insertEnemy
-			insertEnemy(_target);
-			info = enemies.get(_target.name);
+			insertEnemy(target);
+			info = enemies.get(target.name);
 
 		}
 		GunInformation shootingInfo = new GunInformation();
 		// Υπολογίζει την δύναμη της σφαίρας
 		shootingInfo.bulletPower = bulletPowerCalculator.calculate(_mineRobot,
-				_target);
+				target);
 		// shootingInfo.bulletPower = CalculateBulletPower.calculate(_mineRobot,
 		// _target);
 
 		// Απο τις πληροφορίες που έχουμε, επιστρέφει ένα πίνακα με τις τιμές για
 		// την τρέχον κατάσταση.
-		double[] factors = getFactors(_target, info);
+		double[] factors = getFactors(target, info);
 		// Θεωρούμε το μεσαίο πιο σημαντικό, μέχρι να βρεθεί το σημαντικότερο.
 		// Σημαντικότερο είναι αυτό με την μεγαλύτερη αξία, μιας και σε αυτή τη
 		// γωνία έχει εμφανιστεί περισσότερες φορές ο στόχος.
@@ -248,12 +248,12 @@ public class GuessFactorGun extends LearningGun {
 	 * @return Η γωνία στόχευσης σε rad.
 	 */
 	private double getShootingAngle(int mostVisitedBin, double bulletPower) {
-		double directAngle = _mineRobot.getAngleTo(_target);
+		double directAngle = _mineRobot.getAngleTo(target);
 
-		double binWidth = _target.getMaxEscapeAngle(Rules.getBulletSpeed(1))
+		double binWidth = target.getMaxEscapeAngle(Rules.getBulletSpeed(1))
 				/ (double) ((IEnemyInfo.BINS - 1) / 2);
 
-		double angle = _mineRobot.getLateralDirection(_target) * binWidth
+		double angle = _mineRobot.getLateralDirection(target) * binWidth
 				* (mostVisitedBin - ((IEnemyInfo.BINS - 1) / 2));
 
 		double shootingAngle = directAngle + angle;
@@ -385,27 +385,27 @@ public class GuessFactorGun extends LearningGun {
 
 	@Override
 	public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
-		_target = newTargetEvent.getTarget();
-		if (_target == null) {
+		target = newTargetEvent.getTarget();
+		if (target == null) {
 			return;
 		}
-		EnemyInfo test = enemies.get(_target.name);
+		EnemyInfo test = enemies.get(target.name);
 		if (test == null) {
-			insertEnemy(_target);
+			insertEnemy(target);
 		}
 	} // end of onNewTargetEvent(NewTargetEvent)
 
 	@Override
 	public void onPaint(Graphics2D paint) {
-		if (_target == null || _target.alive == false) {
+		if (target == null || target.alive == false) {
 			return;
 		}
 
-		double distanceToTarget = _mineRobot.distance(_target) - 20;
+		double distanceToTarget = _mineRobot.distance(target) - 20;
 
-		EnemyInfo info = enemies.get(_target.name);
+		EnemyInfo info = enemies.get(target.name);
 
-		double bins[] = getFactors(_target, info);
+		double bins[] = getFactors(target, info);
 		assert bins != null;
 		assert bins.length > 0;
 

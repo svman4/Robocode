@@ -54,6 +54,7 @@ import robocode.util.Utils;
  * @date 27 Ιουν 2015
  *
  * @author svman4
+ * @deprecated
  */
 public class NeuralNetworkGun extends LearningGun {
 	/**
@@ -88,32 +89,32 @@ public class NeuralNetworkGun extends LearningGun {
 
 	@Override
 	public GunInformation getFiringInformation() {
-		if (_target == null || _target.alive == false) {
+		if (target == null || target.alive == false) {
 			// Αν ο στόχος είναι νεκρός ή δεν έχει ορισθεί ακόμη επιστρέφει χωρίς
 			// αποτέλεσμα.
 			return null;
 		}
 		double mapMineX = map(0, 600, _mineRobot.x, -1, 1);
 		double mapMineY = map(0, 600, _mineRobot.y, -1, 1);
-		double mapTargetX = map(0, 600, _target.x, -1, 1);
-		double mapTargetY = map(0, 600, _target.y, -1, 1);
+		double mapTargetX = map(0, 600, target.x, -1, 1);
+		double mapTargetY = map(0, 600, target.y, -1, 1);
 
-		double distanceToTarget = _mineRobot.distance(_target);
+		double distanceToTarget = _mineRobot.distance(target);
 		@SuppressWarnings("unused")
 		double mapDistance = map(0, 1000, distanceToTarget, NeuralNetwork.MIN_VALUE,
 				NeuralNetwork.MAX_VALUE);
 
-		double targetEnergy = map(0, 150, _target.energy, NeuralNetwork.MIN_VALUE,
+		double targetEnergy = map(0, 150, target.energy, NeuralNetwork.MIN_VALUE,
 				NeuralNetwork.MAX_VALUE);
 
-		double literalSpeed = _mineRobot.getLateralVelocity(_target);
+		double literalSpeed = _mineRobot.getLateralVelocity(target);
 		double targetLiteralSpeed = map(0, 8, literalSpeed, NeuralNetwork.MIN_VALUE,
 				NeuralNetwork.MAX_VALUE);
 
-		double advanceSpeed = _mineRobot.getAdvancingVelocity(_target);
+		double advanceSpeed = _mineRobot.getAdvancingVelocity(target);
 		double targetAdvanceSpeed = map(0, 8, advanceSpeed, NeuralNetwork.MIN_VALUE,
 				NeuralNetwork.MAX_VALUE);
-		double targetVelocity = map(0, 8, _target.velocity, NeuralNetwork.MIN_VALUE,
+		double targetVelocity = map(0, 8, target.velocity, NeuralNetwork.MIN_VALUE,
 				NeuralNetwork.MAX_VALUE);
 		// double inputs[] = { mapDistance, targetVelocity, targetEnergy,
 		// targetLiteralSpeed, targetAdvanceSpeed };
@@ -136,7 +137,7 @@ public class NeuralNetworkGun extends LearningGun {
 		}
 
 		GunInformation answer = new GunInformation();
-		answer.bulletPower = bulletPowerCalculator.calculate(_mineRobot, _target);
+		answer.bulletPower = bulletPowerCalculator.calculate(_mineRobot, target);
 
 		answer.shootingAngle = getShootingAngle(mostVisitedBin, answer.bulletPower);
 		paintAngle = answer.shootingAngle;
@@ -155,12 +156,12 @@ public class NeuralNetworkGun extends LearningGun {
 	 * @return Η γωνία στόχευσης σε rad.
 	 */
 	private double getShootingAngle(int mostVisitedBin, double bulletPower) {
-		double directAngle = _mineRobot.getAngleTo(_target);
+		double directAngle = _mineRobot.getAngleTo(target);
 
-		double binWidth = _target.getMaxEscapeAngle(Rules.getBulletSpeed(1))
+		double binWidth = target.getMaxEscapeAngle(Rules.getBulletSpeed(1))
 				/ (double) ((OUTPUT_NUMBER - 1) / 2);
 
-		double angle = _mineRobot.getLateralDirection(_target) * binWidth
+		double angle = _mineRobot.getLateralDirection(target) * binWidth
 				* (mostVisitedBin - ((OUTPUT_NUMBER - 1) / 2));
 
 		double shootingAngle = directAngle + angle;
@@ -243,31 +244,31 @@ public class NeuralNetworkGun extends LearningGun {
 
 	@Override
 	public void onPaint(Graphics2D paint) {
-		if (_target == null || _target.alive == false) {
+		if (target == null || target.alive == false) {
 			return;
 		}
 
 		double mapMineX = map(0, 600, _mineRobot.x, -1, 1);
 		double mapMineY = map(0, 600, _mineRobot.y, -1, 1);
-		double mapTargetX = map(0, 600, _target.x, -1, 1);
-		double mapTargetY = map(0, 600, _target.y, -1, 1);
+		double mapTargetX = map(0, 600, target.x, -1, 1);
+		double mapTargetY = map(0, 600, target.y, -1, 1);
 
-		double distanceToTarget = _mineRobot.distance(_target);
+		double distanceToTarget = _mineRobot.distance(target);
 		@SuppressWarnings("unused")
 		double mapDistance = map(0, 1000, distanceToTarget, NeuralNetwork.MIN_VALUE,
 				NeuralNetwork.MAX_VALUE);
 
-		double targetEnergy = map(0, 150, _target.energy, NeuralNetwork.MIN_VALUE,
+		double targetEnergy = map(0, 150, target.energy, NeuralNetwork.MIN_VALUE,
 				NeuralNetwork.MAX_VALUE);
 
-		double literalSpeed = _mineRobot.getLateralVelocity(_target);
+		double literalSpeed = _mineRobot.getLateralVelocity(target);
 		double targetLiteralSpeed = map(0, 8, literalSpeed, NeuralNetwork.MIN_VALUE,
 				NeuralNetwork.MAX_VALUE);
 
-		double advanceSpeed = _mineRobot.getAdvancingVelocity(_target);
+		double advanceSpeed = _mineRobot.getAdvancingVelocity(target);
 		double targetAdvanceSpeed = map(0, 8, advanceSpeed, NeuralNetwork.MIN_VALUE,
 				NeuralNetwork.MAX_VALUE);
-		double targetVelocity = map(0, 8, _target.velocity, NeuralNetwork.MIN_VALUE,
+		double targetVelocity = map(0, 8, target.velocity, NeuralNetwork.MIN_VALUE,
 				NeuralNetwork.MAX_VALUE);
 		// double inputs[] = { mapDistance, targetVelocity, targetEnergy,
 		// targetLiteralSpeed, targetAdvanceSpeed };

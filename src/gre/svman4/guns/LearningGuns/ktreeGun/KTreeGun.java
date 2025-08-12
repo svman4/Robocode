@@ -38,13 +38,13 @@ public class KTreeGun extends LearningGun {
 
 	@Override
 	public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
-		_target = newTargetEvent.getTarget();
-		if (_target == null) {
+		target = newTargetEvent.getTarget();
+		if (target == null) {
 			return;
 		}
-		KTree tree = enemies.get(_target.name);
+		KTree tree = enemies.get(target.name);
 		if (tree == null) {
-			insertEnemy(_target.name);
+			insertEnemy(target.name);
 		}
 	} // end of onNewTargetEvent(NewTargetEvent)
 
@@ -130,22 +130,22 @@ public class KTreeGun extends LearningGun {
 
 	@Override
 	public GunInformation getFiringInformation() {
-		if (_target == null || _target.alive == false) {
+		if (target == null || target.alive == false) {
 			// Αν ο στόχος είναι νεκρός ή δεν έχει ορισθεί ακόμη επιστρέφει χωρίς
 			// αποτέλεσμα.
 			return null;
 		}
 		GunInformation info = new GunInformation();
-		if (_target.velocity == 0) {
+		if (target.velocity == 0) {
 
 			info.bulletPower = 0.1;
-			info.shootingAngle = _mineRobot.getAngleTo(_target);
+			info.shootingAngle = _mineRobot.getAngleTo(target);
 			return info;
 		}
-		KTree tree = enemies.get(_target.name);
+		KTree tree = enemies.get(target.name);
 		// Υπολογίζει την απόσταση ως τον στόχο.
-		double distance = _mineRobot.distance(_target);
-		double velocity = 8 + _target.velocity;
+		double distance = _mineRobot.distance(target);
+		double velocity = 8 + target.velocity;
 		double place[][] = new double[2][2];
 		place[0][0] = Math.max(0, velocity - 2);
 		place[0][1] = Math.min(Rules.MAX_VELOCITY * 2, velocity + 2);
@@ -156,7 +156,7 @@ public class KTreeGun extends LearningGun {
 		tree.query(place, points);
 		if (points.isEmpty()) {
 			info.bulletPower = 0.1;
-			info.shootingAngle = _mineRobot.getAngleTo(_target);
+			info.shootingAngle = _mineRobot.getAngleTo(target);
 			return info;
 		}
 		FieldPoint point;
@@ -166,7 +166,7 @@ public class KTreeGun extends LearningGun {
 		data.clear();
 		for (Point treePoint : points) {
 			UserData dat = treePoint.info;
-			point = _target.project(dat.distance, dat.angle);
+			point = target.project(dat.distance, dat.angle);
 
 			if (battleField.contains(point)) {
 				counter++;
@@ -188,7 +188,7 @@ public class KTreeGun extends LearningGun {
 		if (counter == 0) {
 
 			info.bulletPower = 1;
-			info.shootingAngle = _mineRobot.getAngleTo(_target);
+			info.shootingAngle = _mineRobot.getAngleTo(target);
 			return info;
 		}
 
@@ -197,13 +197,13 @@ public class KTreeGun extends LearningGun {
 		// TODO Εύρεση τρόπου αφαίρεσης παλιών πληροφοριών.
 		distance = sumDist / counter;
 		double angle = sumAngle / counter;
-		shootingPoint = _target.project(distance, angle);
+		shootingPoint = target.project(distance, angle);
 
 		double bulletDistance = _mineRobot.distance(shootingPoint);
 		double bulletSpeed;
 		// Ο χρόνος που θα χρειαστεί ο αντίπαλος για να φτάσει εκεί.
 		// Η διαίρεση με το 0 ελέγχεται στν αρχή της μεθόδου.
-		double time = distance / _target.velocity;
+		double time = distance / target.velocity;
 		bulletSpeed = bulletDistance / time;
 
 		info.bulletPower = geBulletPower(bulletSpeed);

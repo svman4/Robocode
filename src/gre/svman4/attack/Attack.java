@@ -166,4 +166,14 @@ public class Attack {
 	public void isReal(boolean real) {
 		this.isReal = real;
 	} // end of isReal(boolean)
+
+	public long getStartTime() {
+		return startTime;
+	}
+	public boolean hasHit() {
+		if(this.hitTargetLog != null) {
+			return true;
+		}
+		return false;
+	}
 } // end of private class VirtualAttack

@@ -15,6 +15,7 @@ import gre.svman4.guns.INewTargetListener;
 import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.guns.NoGun;
 import gre.svman4.guns.TargetSelector;
+import gre.svman4.guns.LearningGuns.DeepQLearningGun;
 import gre.svman4.guns.LearningGuns.VirtualAttackController;
 import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
 import gre.svman4.guns.OneVsOne.LinearTargetingGun;
@@ -457,6 +458,10 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 			LeonidasInfo.endOfBattle(this, event);
 		}
 
+		for (Gun gun:_guns) {
+			gun.onBattleEnded(event);
+		}
+
 	} // end of onBattleEnded(BattleEndedEvent)
 
 	@Override
@@ -597,11 +602,13 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		en.alive = false;
 	} // end of onRobotDeath(RobotDeathEvent)
 
+
 	@Override
 	public void onRoundEnded(RoundEndedEvent event) {
 		_enemies.values().forEach((enemy) -> {
 			enemy.onRoundEnd(event); // Ανανεώνει τις πληροφορίες του αντιπάλου.
 		});
+
 		virtualAttackController.onRoundEnded(event);
 
 		onRoundEndListeners.forEach((listener) -> {
@@ -779,20 +786,18 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		targetSelector.addNewTargetListener(guessFactorGun);
 		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
 		guessFactorGun.setBattleField(_battleField);
-
 		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
 
-		// NeuralNetworkGun neuralNetworkGun = new NeuralNetworkGun(_me,
-		// new CalculateBulletPower());
-		// neuralNetworkGun.setBattleField(_battleField);
-		// targetSelector.addNewTargetListener(neuralNetworkGun);
-		// virtualAttackController.addNewLearningAttackListener(neuralNetworkGun);
-		// _guns[Strategy.OneVsOne.ordinal()] = neuralNetworkGun;
+		DeepQLearningGun DQLGun = new DeepQLearningGun(_me, this);
+		targetSelector.addNewTargetListener(DQLGun);
+		virtualAttackController.addNewLearningAttackListener(DQLGun);
+		onRoundEndListeners.add(DQLGun);
 
-		// KTreeGun ktreeGun = new KTreeGun(_me, _battleField);
-		// targetSelector.addNewTargetListener(ktreeGun);
-		// virtualAttackController.addNewLearningAttackListener(ktreeGun);
-		// _guns[Strategy.OneVsOne.ordinal()] = ktreeGun;
+
+		_guns[Strategy.OneVsOne.ordinal()] = DQLGun;
+
+
+
 
 		// Ρύθμιση όπλου για την στρατηγική RAM
 		// guns[Strategy.RAM.ordinal()] = guns[Strategy.Nothing.ordinal()];
