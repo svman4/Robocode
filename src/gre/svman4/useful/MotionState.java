@@ -47,7 +47,7 @@ public class MotionState extends FieldPoint {
      * @return
      */
     public double getMaxEscapeAngle(double velocity) {
-        double temp = Math.asin(Rules.MAX_VELOCITY / velocity);
+        double temp = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, velocity);
         return temp;
     } // end of maxEscapeAngle(double)
 

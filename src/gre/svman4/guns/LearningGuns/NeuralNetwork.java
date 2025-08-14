@@ -12,7 +12,7 @@ import java.util.Random;
  * A simple Multi-Layer Perceptron (MLP) implementation for Q-learning.
  * It has one hidden layer and uses the ReLU activation function.
  */
-class NeuralNetwork implements Serializable {
+public class NeuralNetwork implements Serializable {
     private static final long serialVersionUID = 1L; // For serialization
     private final int inputSize;
     private final int hiddenSize;
@@ -101,8 +101,9 @@ class NeuralNetwork implements Serializable {
         double[] delta_o = new double[outputSize];
         for (int i = 0; i < outputSize; i++) {
             delta_o[i] = predictedQValues[i] - targetQValues[i];
+//            System.out.printf("%1.3f ",delta_o[i]);
         }
-
+  //      System.out.println();
         // 2. Calculate hidden layer error (delta_h)
         double[] delta_h = new double[hiddenSize];
         for (int i = 0; i < hiddenSize; i++) {

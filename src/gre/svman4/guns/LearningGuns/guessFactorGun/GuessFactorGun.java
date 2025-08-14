@@ -312,16 +312,10 @@ public class GuessFactorGun extends LearningGun {
 	public void onNewLearningAttackFound(Attack attack) {
 		AttackLog shooterLog = attack.shooterLog;
 		AttackLog targetLog = attack.targetLog;
-		AttackLog hitTargetLog = attack.hitTargetLog;
 
 		int factorIndex;
 
-		/* Υπολογίζει το segment απόκλισης απο την ευθεία. */
-		final double directAngle = shooterLog.robotPoint
-				.getAngleTo(targetLog.robotPoint);
-
-		final double offsetAngle = shooterLog.robotPoint
-				.getAngleTo(hitTargetLog.robotPoint) - directAngle;
+		final double offsetAngle = attack.getAttackingDiffAngle();
 
 		final double factor = Utils.normalRelativeAngle(offsetAngle)
 				/ shooterLog.robotPoint.getMaxEscapeAngle(attack.velocity)
@@ -397,52 +391,91 @@ public class GuessFactorGun extends LearningGun {
 
 	@Override
 	public void onPaint(Graphics2D paint) {
-		if (target == null || target.alive == false) {
-			return;
-		}
+	    if (target == null || !target.alive) {
+	        return;
+	    }
 
-		double distanceToTarget = _mineRobot.distance(target) - 20;
+	    // Αποθήκευση αρχικών ρυθμίσεων για επαναφορά
+	    java.awt.Stroke originalStroke = paint.getStroke();
+	    java.awt.Color originalColor = paint.getColor();
 
-		EnemyInfo info = enemies.get(target.name);
+	    double distanceToTarget = _mineRobot.distance(target) - 20;
+	    EnemyInfo info = enemies.get(target.name);
+	    double[] bins = getFactors(target, info);
+	    assert bins != null && bins.length > 0;
 
-		double bins[] = getFactors(target, info);
-		assert bins != null;
-		assert bins.length > 0;
+	    // Υπολογισμός ελάχιστης και μέγιστης τιμής για κανονικοποίηση χρωμάτων
+	    double maxValueBins = bins[0];
+	    double minValueBins = bins[0];
+	    for (int j = 1; j < bins.length; j++) {
+	        if (bins[j] < minValueBins) {
+	            minValueBins = bins[j];
+	        } else if (bins[j] > maxValueBins) {
+	            maxValueBins = bins[j];
+	        }
+	    }
 
-		// Υπολογίζει την μικρότερη και μεγαλύτερη τιμή που έχει ο πίνακας.
-		// Χρησιμοποιείται για την επιλογή του χρώματος.
-		double maxValueBins = bins[0];
-		double minValueBins = bins[0];
-		for (int j = 1; j < bins.length; j++) {
-			if (bins[j] < minValueBins) {
-				minValueBins = bins[j];
-			} else if (bins[j] > maxValueBins) {
-				maxValueBins = bins[j];
-			}
-		}
+	    // Σχεδίαση των bins ως κύκλους με βαθμωτό χρώμα και μέγεθος
+	    FieldPoint temp1 = new FieldPoint();
+	    for (int j = 0; j < bins.length; j++) {
+	        double angle = getShootingAngle(j, 3);
+	        temp1.setLocation(_mineRobot.project(distanceToTarget, angle));
 
-		FieldPoint temp1 = new FieldPoint();
-		for (int j = 0; j < bins.length; j++) {
-			// Για κάθε κελί που υπάρχει στο φάκελο σχεδιάζει μια κουκκίδα. Όσο πιο
-			// πράσινη τόσο πιο πιθανό να είναι εκεί ο αντίπαλος.
-			double angle = getShootingAngle(j, 3);
-			temp1.setLocation(_mineRobot.project(distanceToTarget, angle));
-			paint.setStroke(getStroke(minValueBins, bins[j], maxValueBins));
-			paint.setColor(getColor(minValueBins, bins[j], maxValueBins));
-			paint.fillOval((int) temp1.x - 2, (int) temp1.y - 2, 4, 4);
-		}
+	        // Χρώμα από πράσινο (υψηλή πιθανότητα) έως κόκκινο (χαμηλή πιθανότητα)
+	        float hue = (float) ((bins[j] - minValueBins) / (maxValueBins - minValueBins) * 0.4f);
+	        paint.setColor(Color.getHSBColor(hue, 1.0f, 1.0f));
 
-		// Σχεδιάζει μια γραμμή για να δείξει που υπέδειξε να γίνει η στόχευση την
-		// τελευταία φορά που ζητήθηκε.
+	        // Μέγεθος κύκλου ανάλογο με την πιθανότητα
+	        int size = 4 + (int) (6 * (bins[j] - minValueBins) / (maxValueBins - minValueBins));
+	        paint.fillOval((int) temp1.x - size/2, (int) temp1.y - size/2, size, size);
+	    }
 
-		temp1 = _mineRobot.project(distanceToTarget - 20, paintShootingAngle);
+	    // Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
+	    FieldPoint startPoint = _mineRobot.project(distanceToTarget + 20, paintShootingAngle);
+	    FieldPoint endPoint = _mineRobot.project(distanceToTarget - 20, paintShootingAngle);
+	    
+	    paint.setColor(Color.RED);
+	    paint.setStroke(new java.awt.BasicStroke(2));
+	    paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) endPoint.x, (int) endPoint.y);
+	    
+	    // Προσθήκη κεφαλίδας βέλους
+	    drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
 
-		FieldPoint temp0 = _mineRobot.project(distanceToTarget + 20,
-				paintShootingAngle);
-		paint.setColor(Color.RED);
-		paint.drawLine((int) temp1.x, (int) temp1.y, (int) temp0.x, (int) temp0.y);
+	    // Σχεδίαση της τρέχουσας θέσης του στόχου (κίτρινος κύκλος)
+	    paint.setColor(Color.YELLOW);
+	    paint.setStroke(new java.awt.BasicStroke(2));
+	    paint.drawOval((int) target.x - 15, (int) target.y - 15, 30, 30);
 
-	} // end of onPaint(Graphics2D)
+	    // Επαναφορά αρχικών ρυθμίσεων
+	    paint.setStroke(originalStroke);
+	    paint.setColor(originalColor);
+	}
+
+	/**
+	 * Σχεδιάζει την κεφαλίδα ενός βέλους.
+	 * 
+	 * @param g      Το αντικείμενο Graphics2D.
+	 * @param x1     Η x συντεταγμένη της αρχής του βέλους.
+	 * @param y1     Η y συντεταγμένη της αρχής του βέλους.
+	 * @param x2     Η x συντεταγμένη του τέλους του βέλους.
+	 * @param y2     Η y συντεταγμένη του τέλους του βέλους.
+	 * @param width  Το πλάτος της κεφαλίδας.
+	 * @param height Το ύψος της κεφαλίδας.
+	 */
+	private void drawArrowHead(Graphics2D g, double x1, double y1, double x2, double y2, int width, int height) {
+	    double dx = x2 - x1;
+	    double dy = y2 - y1;
+	    double angle = Math.atan2(dy, dx);
+	    java.awt.geom.AffineTransform at = java.awt.geom.AffineTransform.getTranslateInstance(x2, y2);
+	    at.rotate(angle - Math.PI / 2);
+	    
+	    java.awt.Polygon arrowHead = new java.awt.Polygon();
+	    arrowHead.addPoint(0, 0);
+	    arrowHead.addPoint(-width / 2, -height);
+	    arrowHead.addPoint(width / 2, -height);
+	    
+	    g.fill(at.createTransformedShape(arrowHead));
+	}
 
 	/**
 	 * Ενημερώνει το όπλο για τις διαστάσεις του πεδίου μάχης.

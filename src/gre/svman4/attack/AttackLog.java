@@ -9,45 +9,67 @@ import gre.svman4.useful.MotionState;
 import gre.svman4.useful.RobotState;
 
 /**
- * Αποθηκεύει χρήσιμες πληροφορίες σχετικά με την κατάσταση του robot που
- * δίνεται.
+ * Αντιπροσωπεύει ένα "στιγμιότυπο" (snapshot) της κατάστασης ενός ρομπότ σε μια
+ * συγκεκριμένη χρονική στιγμή. Χρησιμοποιείται για να καταγράψει τις συνθήκες
+ * είτε κατά τη στιγμή της βολής, είτε κατά τη στιγμή της πρόσκρουσης μιας
+ * σφαίρας.
  *
  * @author Manos Gerakianakis
  *
  */
 public class AttackLog {
-	/** Η ενέργεια του robot. */
-	public double				robotEnergy;
+	/** Η ενέργεια του ρομπότ κατά τη στιγμή της καταγραφής. */
+	public double robotEnergy;
 	/**
-	 * Το ιστορικό κίνησης.
+	 * Το ιστορικό των πρόσφατων πλευρικών κινήσεων του ρομπότ. Χρήσιμο για την
+	 * πρόβλεψη της μελλοντικής του κίνησης.
 	 */
-	public Buffer				robotLiteralDirection;
-	/** Η θέση του robot. */
-	public MotionState	robotPoint;
+	public Buffer robotLiteralDirection;
 	/**
-	 * Η παράλληλη κίνηση του αντιπάλου. Αν ο αντίπαλος κινείται παράλληλα με εμάς
-	 * τότε είναι μέγιστη.
-	 * 
+	 * Η πλήρης κινητική κατάσταση του ρομπότ (θέση, κατεύθυνση, ταχύτητα) τη
+	 * στιγμή της καταγραφής.
 	 */
-	public double				literalVelocity;
+	public MotionState robotPoint;
 	/**
-	 * Η ταχύτητα του στόχου προς το δικό μας σημείο. Αν ο στόχος κινείται
-	 * παράλληλα με εμάς τότε είναι 0.
+	 * Η πλευρική ταχύτητα του ρομπότ σε σχέση με έναν παρατηρητή (π.χ. το δικό
+	 * μας ρομπότ). Μια θετική τιμή συνήθως σημαίνει δεξιόστροφη κίνηση γύρω από
+	 * τον παρατηρητή, ενώ μια αρνητική σημαίνει αριστερόστροφη.
 	 */
-	public double				advancingVelocity;
+	public double literalVelocity;
+	/**
+	 * Η ταχύτητα με την οποία το ρομπότ πλησιάζει ή απομακρύνεται από έναν
+	 * παρατηρητή. Μια θετική τιμή σημαίνει ότι πλησιάζει, ενώ μια αρνητική
+	 * σημαίνει ότι απομακρύνεται.
+	 */
+	public double advancingVelocity;
 
-	public AttackLog(RobotState robot ) {
+	/**
+	 * Δημιουργεί ένα νέο αρχείο καταγραφής (Log) αντιγράφοντας την τρέχουσα
+	 * κατάσταση από ένα αντικείμενο RobotState.
+	 *
+	 * @param robot Το αντικείμενο κατάστασης του ρομπότ από το οποίο θα
+	 *              αντληθούν οι πληροφορίες.
+	 */
+	public AttackLog(RobotState robot) {
 		robotPoint = new MotionState(robot);
 		robotEnergy = robot.energy;
-		// TODO πιθανόν να αλλάζει διαρκώς και να μη παραμένει σταθερό.
+		// TODO: Κρίσιμη Σημείωση! Το buffer αντιγράφεται δια της αναφοράς (by
+		// reference), όχι δια της τιμής (by value). Αυτό σημαίνει ότι αν το
+		// αρχικό buffer στο αντικείμενο 'robot' αλλάξει στο μέλλον, θα αλλάξει
+		// και το 'robotLiteralDirection' εδώ. Για ένα πραγματικό, αμετάβλητο
+		// "στιγμιότυπο", θα χρειαζόταν 'deep copy' του buffer.
 		robotLiteralDirection = robot.lateralDirectionArray;
 	} // end of // constructor(RobotState)
 
+	/**
+	 * Επιστρέφει μια συνοπτική αναπαράσταση του Log σε μορφή String, χρήσιμη
+	 * για αποσφαλμάτωση (debugging) ή καταγραφή σε αρχείο.
+	 */
 	@Override
 	public String toString() {
 		String text;
-		text = robotPoint.toString() + "," + robotEnergy + ","
-				+ robotLiteralDirection.toString() + "";
+		text = robotPoint.toString() + "," + robotEnergy + "," + robotLiteralDirection.toString() + "";
 		return text;
-	}
+	} // end of toString
+
 } // end of class AttackLog
