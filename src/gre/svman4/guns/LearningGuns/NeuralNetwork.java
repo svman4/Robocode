@@ -24,7 +24,11 @@ public class NeuralNetwork implements Serializable {
     private final double[] bias_o;       // Output layer bias
 
 
-    private static final double LEARNING_RATE = 0.001;
+    private static final double LEARNING_RATE = 0.1;
+    private double learningRate=LEARNING_RATE;
+    public void setLearningRate(double rate) { 
+    	learningRate=rate;
+    }
     public int getInputSize() {
     	return inputSize;
     }
@@ -126,16 +130,16 @@ public class NeuralNetwork implements Serializable {
         // 3. Update weights and biases
         for (int j = 0; j < outputSize; j++) {
             for (int i = 0; i < hiddenSize; i++) {
-            	weights_ho[i][j] -= LEARNING_RATE * delta_o[j] * hidden_activated[i];
+            	weights_ho[i][j] -= learningRate * delta_o[j] * hidden_activated[i];
             	
             }
-            bias_o[j] -= LEARNING_RATE * delta_o[j];
+            bias_o[j] -= learningRate * delta_o[j];
         }
         for (int j = 0; j < hiddenSize; j++) {
             for (int i = 0; i < inputSize; i++) {
-                weights_ih[i][j] -= LEARNING_RATE * delta_h[j] * state[i];
+                weights_ih[i][j] -= learningRate * delta_h[j] * state[i];
             }
-            bias_h[j] -= LEARNING_RATE * delta_h[j];
+            bias_h[j] -= learningRate * delta_h[j];
         }
     }
 

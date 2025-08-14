@@ -753,9 +753,10 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 //		guessFactorGun.setBattleField(_battleField);
 //		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
 
-		DeepQLearningGun DQLGun = new DeepQLearningGun(_me, this);
+		DeepQLearningGun DQLGun = new DeepQLearningGun(_me, this,new CalculateBulletPower());
 		targetSelector.addNewTargetListener(DQLGun);
 		virtualAttackController.addNewLearningAttackListener(DQLGun);
+		
 		DQLGun.setbattleField(_battleField);
 		onRoundEndListeners.add(DQLGun);
 		_guns[Strategy.OneVsOne.ordinal()] = DQLGun;
