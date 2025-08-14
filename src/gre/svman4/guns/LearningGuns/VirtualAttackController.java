@@ -47,7 +47,7 @@ public class VirtualAttackController implements IOnNewTurnListener {
 		double bulletPower = bulletPowerCalculator.calculate(me, target);
 		attack.velocity = Rules.getBulletSpeed(bulletPower);
 		attack.isReal(realAttack);
-		if (new Random().nextDouble() <= 0.20) {
+		if (new Random().nextDouble() <= 0.05) {
 			attack._isPainted = true;
 		}
 		_mineVirtualattacks.add(attack);

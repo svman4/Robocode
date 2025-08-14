@@ -800,7 +800,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		// Set move for OneVsOne Strategy
 
 		_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
-		_moves[Strategy.OneVsOne.ordinal()] = new NoMove(_me);
+		
 		// Set move for Nothing strategy
 		_moves[Strategy.Nothing.ordinal()] = new NoMove(_me);
 

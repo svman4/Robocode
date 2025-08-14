@@ -24,7 +24,16 @@ public class NeuralNetwork implements Serializable {
     private final double[] bias_o;       // Output layer bias
 
 
-    private static final double LEARNING_RATE = 0.01;
+    private static final double LEARNING_RATE = 0.001;
+    public int getInputSize() {
+    	return inputSize;
+    }
+    public int getHiddenSize() {
+    	return hiddenSize;
+    }
+    public int getOutputSize() {
+    	return outputSize;
+    }
     
     public NeuralNetwork(int inputSize, int hiddenSize, int outputSize) {
         this.inputSize = inputSize;
@@ -150,5 +159,21 @@ public class NeuralNetwork implements Serializable {
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filename))) {
             return (NeuralNetwork) ois.readObject();
         }
-    }
+    } // end of load
+
+	@Override
+	public boolean equals(Object otherNN) {
+		NeuralNetwork nn=(NeuralNetwork) otherNN;
+		if (getInputSize()!=nn.getInputSize()) {
+			return false;
+		}
+		if (getHiddenSize()!=nn.getHiddenSize()) {
+			return false;
+		}
+		if (getOutputSize()!=nn.getOutputSize()) {
+			return false;
+		}
+		return true;
+	} // end of equals
+  
 } // end of class NeuralNetwork

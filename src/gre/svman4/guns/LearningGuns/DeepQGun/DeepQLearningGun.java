@@ -13,18 +13,19 @@ import gre.svman4.guns.GunInformation;
 import gre.svman4.guns.LearningGuns.LearningGun;
 import gre.svman4.guns.LearningGuns.NeuralNetwork;
 import gre.svman4.useful.RobotState;
+import gre.svman4.useful.SuccessRateBuffer;
 import robocode.AdvancedRobot;
 import robocode.RobocodeFileOutputStream;
 import robocode.RoundEndedEvent;
 import robocode.Rules;
 
 public class DeepQLearningGun extends LearningGun {
-	private static final int NUM_INPUTS = 2;
-	private static final int NUM_ACTIONS = 31; // -15 to +15 degrees converted to radian equivalents
-	private static final double MAX_ANGLE = 2 * Math.toRadians(30); // Maximum angle in radians
-	private static NeuralNetwork nn = new NeuralNetwork(NUM_INPUTS, 50, NUM_ACTIONS);
+	private static final int NUM_INPUTS = 4;
+	private static final int NUM_ACTIONS = 60; // -15 to +15 degrees converted to radian equivalents
+	private static final double MAX_ANGLE = 2 * Math.toRadians(20); // Maximum angle in radians
+	private static NeuralNetwork nn = new NeuralNetwork(NUM_INPUTS, 200, NUM_ACTIONS);
 	private static double explorationRate = 0.1;
-
+	private SuccessRateBuffer successRateMonitor = new SuccessRateBuffer(50);
 	private AdvancedRobot advancedRobot;
 
 	// Variables for onPaint visualization
@@ -48,6 +49,7 @@ public class DeepQLearningGun extends LearningGun {
 		save();
 	}
 
+
 	@Override
 	public void onNewLearningAttackFound(Attack attack) {
 		if (attack == null || attack.targetLog == null || attack.shooterLog == null) {
@@ -60,35 +62,41 @@ public class DeepQLearningGun extends LearningGun {
 		 * Η γωνία που θα έπρεπε να έχει επιλέξει το robot.
 		 */
 		double offsetAngle = attack.getAttackingDiffAngle();
-
+		int currectAction = getActionFromAngle(offsetAngle);
 		// Κατασκευή της αρχικής κατάστασης (state) από την επίθεση
 		double[] initialState = new double[NUM_INPUTS];
 		double distance = attack.shooterLog.robotPoint.distance(attack.targetLog.robotPoint);
 		double velocity = attack.targetLog.robotPoint.velocity;
+		double heading = attack.targetLog.robotPoint.heading;
+		double advancingVelocity = attack.targetLog.advancingVelocity;
 
 		// Το αρχικό state
-		initialState[0] = distance / maxDistance; // Normalize distance
-		initialState[1] = (velocity + Rules.MAX_VELOCITY) / (2 * Rules.MAX_VELOCITY); // Normalize velocity
+		initialState = getState(distance, velocity, heading, advancingVelocity);
+
 		int action = selectAction(initialState);
 		/**
 		 * Η γωνία που υπολογίζει το όπλο πως θα έπρεπε να ρίξει.
 		 */
-		double hitAngle = getAngleFromAction(action);
+		// double hitAngle = getAngleFromAction(action);
 		/**
 		 * Το σφάλμα σε μοίρες που έχει το όπλο.
 		 */
-		double hitAnglediff = offsetAngle - hitAngle;
-		// Υπολογισμός της ανταμοιβής (reward) βάσει του αν η σφαίρα πήγαινε προς τον
-		// στόχο
-		double reward = 0;
-		if (Math.abs(hitAnglediff) < 0.001)
-			reward = 1;
-		else
-			reward = -1;
+		// double hitAnglediff = offsetAngle - hitAngle;
 
+		double reward = 0;
+		if (action == currectAction) {
+			reward = 1;
+			this.successRateMonitor.insertRate(true);
+
+		} else {
+			this.successRateMonitor.insertRate(false);
+			reward = -1;
+		}
+		System.out.printf("success rate %.3f%%\n",successRateMonitor.getSuccess()*100);
 		// Κατασκευή της νέας κατάστασης (nextState) από την επίθεση
 		double[] nextState = getState(attack.shooterLog.robotPoint.distance(attack.hitTargetLog.robotPoint),
-				attack.hitTargetLog.robotPoint.velocity);
+				attack.hitTargetLog.robotPoint.velocity, attack.hitTargetLog.robotPoint.heading,
+				attack.hitTargetLog.advancingVelocity);
 		// Υπολογισμός του μέγιστου Q-value για την nextState
 		double[] nextQValues = nn.predict(nextState);
 		double maxNextQ = Double.NEGATIVE_INFINITY;
@@ -107,11 +115,13 @@ public class DeepQLearningGun extends LearningGun {
 
 	} // end of onNewLearningAttackFound
 
-	private double[] getState(double distance, double velocity) {
+	private double[] getState(double distance, double velocity, double heading, double advancingVelocity) {
 		double[] nextState = new double[NUM_INPUTS];
 
 		nextState[0] = distance / maxDistance;
 		nextState[1] = (velocity + Rules.MAX_VELOCITY) / (2 * Rules.MAX_VELOCITY);
+		nextState[2] = heading / (2 * Math.PI);
+		nextState[3] = (advancingVelocity + Rules.MAX_VELOCITY) / (2 * Rules.MAX_VELOCITY);
 		return nextState;
 	} // end of getState
 
@@ -134,26 +144,52 @@ public class DeepQLearningGun extends LearningGun {
 		double distance = target.distance(_mineRobot);
 		double velocity = target.velocity;
 
-		return getState(distance,velocity);
+		return getState(distance, velocity, target.heading, target.getAdvancingVelocity(_mineRobot));
 	}
 
 	private double MAX_DISTANCE = 1000;
 	private double maxDistance = MAX_DISTANCE;
 
 	private void save() {
-		try (RobocodeFileOutputStream rfos = new RobocodeFileOutputStream(advancedRobot.getDataFile("deepq.dat"));
-				ObjectOutputStream oos = new ObjectOutputStream(rfos)) {
+
+		RobocodeFileOutputStream rfos = null;
+		ObjectOutputStream oos = null;
+		try {
+			rfos = new RobocodeFileOutputStream(advancedRobot.getDataFile("deepq.dat"));
+			oos = new ObjectOutputStream(rfos);
 			oos.writeObject(nn);
 			System.out.println("saving nn");
 		} catch (IOException e) {
 			advancedRobot.out.println("Error saving neural network: " + e);
+		} finally {
+			if (oos != null)
+				try {
+					oos.close();
+				} catch (IOException e) {
+				}
+			if (rfos != null)
+				try {
+					rfos.close();
+				} catch (IOException e) {
+				}
+
 		}
-	}
+	} // end of save
 
 	private void load() {
 		try (FileInputStream rfis = new FileInputStream(advancedRobot.getDataFile("deepq.dat"));
 				ObjectInputStream ois = new ObjectInputStream(rfis)) {
-			nn = (NeuralNetwork) ois.readObject();
+
+			NeuralNetwork loadNN = (NeuralNetwork) ois.readObject();
+			if (loadNN.equals(nn) == true) {
+				// Διαβάζει το αρχείο μόνο αν τα δύο νευρωνικά είναι τα ίδια(input,hidden,output
+				// number)
+				nn = loadNN;
+				System.out.println("Read nn");
+			} else {
+				System.out.println("no identical nn. Ignore loaded nn");
+			}
+
 		} catch (IOException | ClassNotFoundException e) {
 			// File not found or error, start with a new network
 			advancedRobot.out.println("No saved neural network found, starting fresh.");
@@ -206,7 +242,8 @@ public class DeepQLearningGun extends LearningGun {
 		}
 
 		// Draw the chosen action in bright green
-		double chosenAngle = getAngleFromAction(lastChosenAction);//((lastChosenAction - NUM_ACTIONS / 2.0) / (NUM_ACTIONS / 2.0)) * MAX_ANGLE;
+		double chosenAngle = getAngleFromAction(lastChosenAction);// ((lastChosenAction - NUM_ACTIONS / 2.0) /
+																	// (NUM_ACTIONS / 2.0)) * MAX_ANGLE;
 		double absoluteChosenAngle = _mineRobot.getAngleTo(target) + chosenAngle;
 		g.setColor(new Color(0, 255, 0, 200));
 		g.setStroke(new BasicStroke(2)); // Make it thicker
@@ -219,6 +256,11 @@ public class DeepQLearningGun extends LearningGun {
 
 		// Reset stroke
 		g.setStroke(new BasicStroke(1));
+
+		// Display success rate
+		g.setColor(Color.WHITE);
+		String successText = String.format("Success Rate: %.1f%%", successRateMonitor.getSuccess() * 100);
+		g.drawString(successText, 10, 15);
 	}
 
 	@Override
@@ -226,6 +268,7 @@ public class DeepQLearningGun extends LearningGun {
 		if (target == null) {
 			return null;
 		}
+		nn.predict(getCurrentState());
 		int action = selectAction(getCurrentState());
 
 		// Calculate angle in radians (-MAX_ANGLE to +MAX_ANGLE)
@@ -234,15 +277,20 @@ public class DeepQLearningGun extends LearningGun {
 		return new GunInformation(angle, BULLET_POWER);
 	} // end of getFiringInformation
 
+	private int getActionFromAngle(double angle) {
+		int action = (int) ((NUM_ACTIONS / 2) * ((angle / MAX_ANGLE) + 1));
+		return action;
+	}
+
 	private double getAngleFromAction(int action) {
 		// Calculate angle in radians (-MAX_ANGLE to +MAX_ANGLE)
-		double angleOffset = ((action - (NUM_ACTIONS / 2.0)) / (NUM_ACTIONS)) * MAX_ANGLE;
+		double angleOffset = ((action - (NUM_ACTIONS / 2.0)) / (NUM_ACTIONS / 2)) * MAX_ANGLE;
 		return angleOffset;
 	}
 
 	private static final double BULLET_POWER = 1;
 
 	public void setbattleField(java.awt.geom.Rectangle2D.Double _battleField) {
-		maxDistance=Math.sqrt(Math.pow(_battleField.width,2)+Math.pow(_battleField.height,2));
+		maxDistance = Math.sqrt(Math.pow(_battleField.width, 2) + Math.pow(_battleField.height, 2));
 	} // end of setbattleField
 } // end of class
