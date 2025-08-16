@@ -92,15 +92,6 @@ public abstract class Gun {
 	 */
 	public abstract String getName();
 
-	protected Color getColor(double lower, double val, double higher) {
-		final double range = higher - lower;
-		final double value = Math.min(range, Math.max(val - lower, 0));
-		final double H = (value) / (range) * 0.4; // Hue (note 0.4 = Green, see
-		// huge
-		final double S = 0.9; // Saturation
-		final double B = 0.9; // Brightness
-		return Color.getHSBColor((float) H, (float) S, (float) B);
-	} // end of getColor(double,double,double)
 
 	protected Stroke getStroke(double min, double d, double max) {
 		final double range = max - min;
@@ -116,7 +107,26 @@ public abstract class Gun {
 	 * @param bulletSpeed
 	 * @return
 	 */
-	protected double geBulletPower(double bulletSpeed) {
+	protected double getBulletPower(double bulletSpeed) {
 		return  (20 - bulletSpeed) / 3;
 	}
+	/**
+	 * Επιστρέφει ένα χρώμα ανάλογα με την αξία του σημείου. Όσο πιο πρασινό είναι
+	 * το χρώμα που επιστρέφει τόσο καλύτερο είναι το σημείο.
+	 *
+	 * @param lower
+	 * @param val
+	 * @param higher
+	 * @return
+	 */
+	public Color getColor(double lower, double val, double higher) {
+		final double range = higher - lower;
+		final double value = Math.min(range, Math.max(val - lower, 0));
+		final double H = (range - value) / range * 0.4; // Hue (note 0.4 = Green,
+		// see
+		// huge
+		final double S = 0.9; // Saturation
+		final double B = 0.9; // Brightness
+		return Color.getHSBColor((float) H, (float) S, (float) B);
+	} // end of getColor(double,double,double)
 } // end of Gun

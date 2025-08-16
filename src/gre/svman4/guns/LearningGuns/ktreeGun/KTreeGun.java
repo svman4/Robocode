@@ -206,7 +206,7 @@ public class KTreeGun extends LearningGun {
 		double time = distance / target.velocity;
 		bulletSpeed = bulletDistance / time;
 
-		info.bulletPower = geBulletPower(bulletSpeed);
+		info.bulletPower = getBulletPower(bulletSpeed);
 		info.shootingAngle = _mineRobot.getAngleTo(shootingPoint);
 		return info;
 	} // end of getFiringInformation()

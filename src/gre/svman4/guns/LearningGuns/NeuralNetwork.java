@@ -24,7 +24,7 @@ public class NeuralNetwork implements Serializable {
     private final double[] bias_o;       // Output layer bias
 
 
-    private static final double LEARNING_RATE = 0.1;
+    private static final double LEARNING_RATE = 0.01;
     private double learningRate=LEARNING_RATE;
     public void setLearningRate(double rate) { 
     	learningRate=rate;
