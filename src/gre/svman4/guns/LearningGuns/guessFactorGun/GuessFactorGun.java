@@ -435,14 +435,14 @@ public class GuessFactorGun extends LearningGun {
 		// Σχεδιάζει μια γραμμή για να δείξει που υπέδειξε να γίνει η στόχευση την
 		// τελευταία φορά που ζητήθηκε.
 
-<<<<<<< Updated upstream
+
 		temp1 = _mineRobot.project(distanceToTarget - 20, paintShootingAngle);
 
 		FieldPoint temp0 = _mineRobot.project(distanceToTarget + 20,
 				paintShootingAngle);
 		paint.setColor(Color.RED);
 		paint.drawLine((int) temp1.x, (int) temp1.y, (int) temp0.x, (int) temp0.y);
-=======
+
 	    // Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
 	    FieldPoint startPoint = _mineRobot.project(distanceToTarget - 40, paintShootingAngle);
 	    FieldPoint endPoint = _mineRobot.project(distanceToTarget - 10, paintShootingAngle);
@@ -458,10 +458,7 @@ public class GuessFactorGun extends LearningGun {
 //	    paint.setColor(Color.YELLOW);
 //	    paint.setStroke(new java.awt.BasicStroke(2));
 //	    paint.drawOval((int) target.x - 15, (int) target.y - 15, 30, 30);
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
+
 
 	} // end of onPaint(Graphics2D)
 
