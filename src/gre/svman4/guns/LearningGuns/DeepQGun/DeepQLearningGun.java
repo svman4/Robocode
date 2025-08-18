@@ -23,10 +23,11 @@ import robocode.Rules;
 
 public class DeepQLearningGun extends LearningGun {
 	private static final int NUM_INPUTS = 5;
-	private static final int NUM_ACTIONS = 60; // -15 to +15 degrees converted to radian equivalents
+	private static final int NUM_ACTIONS = 40; // -15 to +15 degrees converted to radian equivalents
 	private static final double MAX_ANGLE = 2 * Math.toRadians(20); // Maximum angle in radians
 	private static NeuralNetwork nn = new NeuralNetwork(NUM_INPUTS, 60, NUM_ACTIONS);
-	private static double explorationRate = 0.01;
+
+	private static double explorationRate = 0.00;
 	private SuccessRateBuffer successRateMonitor = new SuccessRateBuffer(100);
 	private AdvancedRobot advancedRobot;
 
@@ -41,7 +42,6 @@ public class DeepQLearningGun extends LearningGun {
 		bulletPowerCalculator = calculateBulletPower;
 
 		load();
-		nn.setLearningRate(0.01);
 	}
 
 	@Override
@@ -54,8 +54,6 @@ public class DeepQLearningGun extends LearningGun {
 
 		save();
 	}
-
-	
 
 	@Override
 	public void onNewLearningAttackFound(Attack attack) {
@@ -77,7 +75,7 @@ public class DeepQLearningGun extends LearningGun {
 		// Το αρχικό state
 		initialState = getState(distance, velocity, heading, advancingVelocity, bulletPower);
 
-		int action = selectAction(initialState,true);
+		int action = selectAction(initialState, true);
 		/**
 		 * Η γωνία που υπολογίζει το όπλο πως θα έπρεπε να ρίξει.
 		 */
@@ -86,10 +84,10 @@ public class DeepQLearningGun extends LearningGun {
 		 * Το σφάλμα σε μοίρες που έχει το όπλο.
 		 */
 		// double hitAnglediff = offsetAngle - hitAngle;
-		boolean isHit=action==currectAction;
-		double reward=getRewards(attack.isReal(),isHit);
-		
-		
+		boolean isHit = action == currectAction;
+		double reward = getRewards(attack.isReal(), isHit);
+
+		successRateMonitor.insertRate(isHit);
 		// Κατασκευή της νέας κατάστασης (nextState) από την επίθεση
 		double[] nextState = getState(attack.shooterLog.robotPoint.distance(attack.hitTargetLog.robotPoint),
 				attack.hitTargetLog.robotPoint.velocity, attack.hitTargetLog.robotPoint.heading,
@@ -102,32 +100,44 @@ public class DeepQLearningGun extends LearningGun {
 				maxNextQ = q;
 			}
 		}
-		// Υπολογισμός του target Q-value
-		double[] targetQ = nn.predict(initialState);
-
-		targetQ[action] = reward + 0.9 * maxNextQ; // Discount factor 0.9
-
-		// Εκπαίδευση του νευρωνικού δικτύου με backpropagation
-		nn.backpropagate(initialState, targetQ);
+//		// Υπολογισμός του target Q-value
+		// Get current Q values
+	    double[] targetQ = nn.predict(initialState);
+	    
+	    // Spread reward to neighboring actions with Gaussian distribution
+	    double sigma = NUM_ACTIONS / 8.0; // Controls how far the reward spreads
+	    for (int offsetAction = 0; offsetAction < targetQ.length; offsetAction++) {
+	        double distanceToCorrect = Math.abs(offsetAction - action);
+	        double weight = Math.exp(-(distanceToCorrect * distanceToCorrect) / (2 * sigma * sigma));
+	        double adjustedReward = weight * reward;
+	        
+	        // Update target Q value for this action
+	        targetQ[offsetAction] = adjustedReward + 0.9 * maxNextQ; // Discount factor 0.9
+	    }
+	    
+	    // Train the neural network
+	    nn.backpropagate(initialState, targetQ);
 
 	} // end of onNewLearningAttackFound
-	private double getRewards(boolean isReal,boolean isHit) {
-		if (isReal && isHit==true) {
-			//Η επίθεση ήταν αληθινή και το robot βρήκε το στόχο.
+
+	private double getRewards(boolean isReal, boolean isHit) {
+		if (isReal && isHit == true) {
+			// Η επίθεση ήταν αληθινή και το robot βρήκε το στόχο.
 			return 1;
-			
-		} else if (isReal==true && isHit==false) {
+
+		} else if (isReal == true && isHit == false) {
 			// Η επίθεση ήταν αληθινή και το robot αστόχησε
 			return -0.8;
-		}else if (isReal==false && isHit==true) {
+		} else if (isReal == false && isHit == true) {
 			// η επίθεση ήταν εικονική, το robot βρήκε το στόχο.
 			return 0.6;
-		}else if (isReal==false && isHit==false) {
+		} else if (isReal == false && isHit == false) {
 			// Η επίθεση ήταν εικονική το robot αστόχησε.
 			return -0.1;
 		}
 		return 0;
 	} // end of getRewards
+
 	private double[] getState(double distance, double velocity, double heading, double advancingVelocity,
 			double bulletPower) {
 		double[] nextState = new double[NUM_INPUTS];
@@ -141,9 +151,9 @@ public class DeepQLearningGun extends LearningGun {
 	} // end of getState
 
 	private int selectAction(double[] state, boolean isTraining) {
-		
-			lastQValues = nn.predict(state);
-		
+
+		lastQValues = nn.predict(state);
+
 		if (Math.random() < explorationRate) {
 			lastChosenAction = (int) (Math.random() * NUM_ACTIONS);
 		} else {
@@ -219,10 +229,6 @@ public class DeepQLearningGun extends LearningGun {
 		if (lastQValues == null) {
 			return;
 		}
-		double bulletPower = bulletPowerCalculator.calculate(_mineRobot, target);
-		
-		selectAction(getCurrentState(bulletPower),false);
-		
 		// Find min and max Q-values for color normalization
 		double minQ = 60;
 		double maxQ = -60;
@@ -239,68 +245,56 @@ public class DeepQLearningGun extends LearningGun {
 		if (qRange == 0) {
 			qRange = 1; // Avoid division by zero
 		}
-
+		double gunHeading = _mineRobot.getAngleTo(target);
+		double distance = 200;
 		// Draw a line for each possible action
 		for (int i = 0; i < NUM_ACTIONS; i++) {
 			// Calculate angle in radians (-MAX_ANGLE to +MAX_ANGLE)
 			double angle = ((i - NUM_ACTIONS / 2.0) / (NUM_ACTIONS / 2.0)) * MAX_ANGLE;
-			double gunHeading = _mineRobot.getAngleTo(target);
-			double absoluteAngle = gunHeading + angle;
-			double Q=lastQValues[i];
 
+			double absoluteAngle = gunHeading + angle;
+			double Q = lastQValues[i];
 
 			// 4. Ορισμός χρώματος και πάχους
-			//g.setColor(new Color(r, green, b, alpha));
-			g.setColor(getColor(minQ, Q, maxQ));
+			// g.setColor(new Color(r, green, b, alpha));
+			if (lastChosenAction == i) {
+				g.setColor(new Color(0, 255, 0, 200));
+				distance = 250;
+			} else {
+				g.setColor(getColor(minQ, Q, maxQ));
+				distance = 200;
+			}
 			// Draw the line
 			double startX = _mineRobot.getX();
 			double startY = _mineRobot.getY();
-			double endX = startX + Math.sin(absoluteAngle) * 200; // Line length 200
-			double endY = startY + Math.cos(absoluteAngle) * 200;
+			double endX = startX + Math.sin(absoluteAngle) * distance; // Line length 200
+			double endY = startY + Math.cos(absoluteAngle) * distance;
 			g.drawLine((int) startX, (int) startY, (int) endX, (int) endY);
 		}
 
-		// Draw the chosen action in bright green
-		double chosenAngle = getAngleFromAction(lastChosenAction);// ((lastChosenAction - NUM_ACTIONS / 2.0) /
-																	// (NUM_ACTIONS / 2.0)) * MAX_ANGLE;
-		double absoluteChosenAngle = _mineRobot.getAngleTo(target) + chosenAngle;
-		g.setColor(new Color(0, 255, 0, 200));
-		g.setStroke(new BasicStroke(2)); // Make it thicker
-
-		double startX = _mineRobot.getX();
-		double startY = _mineRobot.getY();
-		double endX = startX + Math.sin(absoluteChosenAngle) * 250; // Make it longer
-		double endY = startY + Math.cos(absoluteChosenAngle) * 250;
-		g.drawLine((int) startX, (int) startY, (int) endX, (int) endY);
 
 		// Reset stroke
 		g.setStroke(new BasicStroke(1));
 
-		// 4. Πληροφορίες επιδόσεων (με σκίαση για αναγνωσιμότητα)
-		String successText = String.format("Success: %.1f%%", successRateMonitor.getSuccess() * 100);
-		String exploreText = String.format("Explore: %.1f%%", explorationRate * 100);
-		String confidenceText = String.format("Confidence: %.1f%%",
-				((lastQValues[lastChosenAction] - minQ) / qRange) * 100);
+//		// 4. Πληροφορίες επιδόσεων (με σκίαση για αναγνωσιμότητα)
+//		String successText = String.format("Success: %.1f%%", successRateMonitor.getSuccess() * 100);
+//		String exploreText = String.format("Explore: %.1f%%", explorationRate * 100);
+//		String confidenceText = String.format("Confidence: %.1f%%",
+//				((lastQValues[lastChosenAction] - minQ) / qRange) * 100);
+//		g.setColor(Color.WHITE);
+//		g.drawString(successText, 10, 15);
+		//g.drawString(confidenceText, 10, 35);
+//		drawTextWithShadow(g, successText, 10, 15);
 
-		drawTextWithShadow(g, successText, 10, 15);
-		drawTextWithShadow(g, exploreText, 10, 35);
-		drawTextWithShadow(g, confidenceText, 10, 55); 
-		
+//		drawTextWithShadow(g, confidenceText, 10, 55); 
+
 		// Εμφανίζει τα QValues στην οθόνη
-		StringBuffer builder=new StringBuffer();
-		for (double q : lastQValues ) {
-			String info=String.format("%.2f ", q);
-			builder.append(info);
-		}
-		drawTextWithShadow(g, builder.toString(), 10, 75);
-	}
-
-	// Βοηθητική μέθοδος για κείμενο με σκίαση
-	private void drawTextWithShadow(Graphics2D g, String text, int x, int y) {
-		g.setColor(Color.BLACK);
-		g.drawString(text, x + 1, y + 1);
-		g.setColor(Color.WHITE);
-		g.drawString(text, x, y);
+//		StringBuffer builder=new StringBuffer();
+//		for (double q : lastQValues ) {
+//			String info=String.format("%.2f ", q);
+//			builder.append(info);
+//		}
+//		drawTextWithShadow(g, builder.toString(), 10, 75);
 	}
 
 	@Override
@@ -310,7 +304,7 @@ public class DeepQLearningGun extends LearningGun {
 		}
 
 		double bulletPower = bulletPowerCalculator.calculate(_mineRobot, target);
-		int action = selectAction(getCurrentState(bulletPower),false);
+		int action = selectAction(getCurrentState(bulletPower), false);
 
 		// Calculate angle in radians (-MAX_ANGLE to +MAX_ANGLE)
 		double angleOffset = getAngleFromAction(action);
