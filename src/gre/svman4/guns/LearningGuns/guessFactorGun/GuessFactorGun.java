@@ -432,16 +432,6 @@ public class GuessFactorGun extends LearningGun {
 			paint.fillOval((int) temp1.x - 2, (int) temp1.y - 2, 4, 4);
 		}
 
-		// Σχεδιάζει μια γραμμή για να δείξει που υπέδειξε να γίνει η στόχευση την
-		// τελευταία φορά που ζητήθηκε.
-
-
-		temp1 = _mineRobot.project(distanceToTarget - 20, paintShootingAngle);
-
-		FieldPoint temp0 = _mineRobot.project(distanceToTarget + 20,
-				paintShootingAngle);
-		paint.setColor(Color.RED);
-		paint.drawLine((int) temp1.x, (int) temp1.y, (int) temp0.x, (int) temp0.y);
 
 	    // Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
 	    FieldPoint startPoint = _mineRobot.project(distanceToTarget - 40, paintShootingAngle);
@@ -454,14 +444,32 @@ public class GuessFactorGun extends LearningGun {
 	    // Προσθήκη κεφαλίδας βέλους
 	    drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
 
-	    // Σχεδίαση της τρέχουσας θέσης του στόχου (κίτρινος κύκλος)
-//	    paint.setColor(Color.YELLOW);
-//	    paint.setStroke(new java.awt.BasicStroke(2));
-//	    paint.drawOval((int) target.x - 15, (int) target.y - 15, 30, 30);
-
-
 	} // end of onPaint(Graphics2D)
+	/**
+	 * Σχεδιάζει την κεφαλίδα ενός βέλους.
+	 * 
+	 * @param g      Το αντικείμενο Graphics2D.
+	 * @param x1     Η x συντεταγμένη της αρχής του βέλους.
+	 * @param y1     Η y συντεταγμένη της αρχής του βέλους.
+	 * @param x2     Η x συντεταγμένη του τέλους του βέλους.
+	 * @param y2     Η y συντεταγμένη του τέλους του βέλους.
+	 * @param width  Το πλάτος της κεφαλίδας.
+	 * @param height Το ύψος της κεφαλίδας.
+	 */
+	private void drawArrowHead(Graphics2D g, double x1, double y1, double x2, double y2, int width, int height) {
+	    double dx = x2 - x1;
+	    double dy = y2 - y1;
+	    double angle = Math.atan2(dy, dx);
+	    java.awt.geom.AffineTransform at = java.awt.geom.AffineTransform.getTranslateInstance(x2, y2);
+	    at.rotate(angle - Math.PI / 2);
 
+	    java.awt.Polygon arrowHead = new java.awt.Polygon();
+	    arrowHead.addPoint(0, 0);
+	    arrowHead.addPoint(-width / 2, -height);
+	    arrowHead.addPoint(width / 2, -height);
+
+	    g.fill(at.createTransformedShape(arrowHead));
+	}
 	/**
 	 * Ενημερώνει το όπλο για τις διαστάσεις του πεδίου μάχης.
 	 *
