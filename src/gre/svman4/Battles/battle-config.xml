@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<battleConfig>
+    <!-- Αριθμός γύρων για κάθε αγώνα -->
+	<rounds>5</rounds>
+	<myRobot>gre.svman4.Leonidas</myRobot>
+    <!-- Λίστα με τα πλήρη ονόματα των αντίπαλων robots -->
+    <opponents>
+        <opponent>sample.RamFire</opponent>
+        <opponent>sample.Tracker</opponent>
+        <opponent>sample.Walls</opponent>
+        <opponent>sample.Crazy</opponent>
+    </opponents>
+</battleConfig>
