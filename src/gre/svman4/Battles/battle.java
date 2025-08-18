@@ -64,6 +64,11 @@ public class battle {
         engine.addBattleListener(new BattleObserver());
         engine.setVisible(true);
 
+        RobotSpecification[] repo = engine.getLocalRepository();
+        for (RobotSpecification rep:repo) {
+        	System.out.println(rep.getName());
+        }
+
         BattlefieldSpecification battlefield = new BattlefieldSpecification(800, 600);
         
         // Use the robot from the config file (add wildcard for repository search)

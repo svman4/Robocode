@@ -477,6 +477,7 @@ public class GuessFactorGun extends LearningGun {
 	    g.fill(at.createTransformedShape(arrowHead));
 	}
 
+
 	/**
 	 * Ενημερώνει το όπλο για τις διαστάσεις του πεδίου μάχης.
 	 *
