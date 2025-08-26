@@ -40,18 +40,18 @@ import robocode.Rules;
  *
  * @author svman4
  */
-public class AntigravityMovement extends MelleeMove   {
-	private WallForce				wallForce				= new WallForce();
-	private EnemyForce			enemyForce			= new EnemyForce();
-	private LastPointForce	lastPointForce=null;
+public class AntigravityMovement extends MelleeMove {
+	private WallForce wallForce = new WallForce();
+	private EnemyForce enemyForce = new EnemyForce();
+	private LastPointForce lastPointForce = null;
 	private double wallMargin;
 
-
-	public AntigravityMovement(RobotState _robot, IAntigravityMovementInfo props ) {
+	public AntigravityMovement(RobotState _robot, IAntigravityMovementInfo props) {
 		super(_robot);
-		lastPointForce= new LastPointForce(props);
-		wallMargin=props.getWallMargin();
+		lastPointForce = new LastPointForce(props);
+		wallMargin = props.getWallMargin();
 	}
+
 	@Override
 	public String getName() {
 		return "AntigravityMovement";
@@ -65,18 +65,16 @@ public class AntigravityMovement extends MelleeMove   {
 
 		// Calculate force from the walls
 
-		double wallForceVector[] = wallForce.calculate(_mineRobot, _movingArea,
-				Force.SAVE_INFO);
+		double wallForceVector[] = wallForce.calculate(_mineRobot, _movingArea, Force.SAVE_INFO);
 
 		// Calculate force from enemies
-		double enemyForceVector[] = enemyForce.calculate(_enemies, _mineRobot,
-				Force.SAVE_INFO);
+		double enemyForceVector[] = enemyForce.calculate(_enemies, _mineRobot, Force.SAVE_INFO);
 		// calculate force from lastPosition
-		double lastPositionForceVector[]={0.0,0.0};
-		if(lastPositionHolder!=null) {
-			lastPositionForceVector= lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
-				Force.SAVE_INFO);
-		} 
+		double lastPositionForceVector[] = { 0.0, 0.0 };
+		if (lastPositionHolder != null) {
+			lastPositionForceVector = lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
+					Force.SAVE_INFO);
+		}
 
 		// Connecting and calculate the movingAngle.
 
@@ -95,45 +93,110 @@ public class AntigravityMovement extends MelleeMove   {
 		if (xForce == Double.NaN || yForce == Double.NaN)
 			System.out.println("NaN value on Forces");
 		double angle = Math.atan2(xForce, yForce);
-		_movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot,
-				angle, WallSmoothing.ORIENTATION_LEFT);
-
+		_movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot, angle, WallSmoothing.ORIENTATION_LEFT);
 
 		return new MovingOrder(_movingAngle, Rules.MAX_VELOCITY, 50);
 	} // end of getMovingInfo()
+
 	/** δείχνει την διεύθυνση που θα ακολουθήσει το robot */
 	private double _movingAngle = 0;
 
 	@Override
 	public void onPaint(Graphics2D paint) {
 		super.onPaint(paint);
-		// draw force
 
+		// Αποθήκευση αρχικών ρυθμίσεων γραφικών
+		java.awt.Stroke originalStroke = paint.getStroke();
+		java.awt.Color originalColor = paint.getColor();
+
+		// Υπολογισμός μέγιστης δύναμης για κανονικοποίηση
 		double max = Double.MIN_VALUE;
 		max = Double.max(max, wallForce.abs());
 		max = Double.max(max, lastPointForce.abs());
 		max = Double.max(max, enemyForce.abs());
 
+		// Σχεδίαση δυνάμεων με διαφορετικά χρώματα
 		wallForce.onPaint(_mineRobot, max, paint);
 		lastPointForce.onPaint(_mineRobot, max, paint);
 		enemyForce.onPaint(_mineRobot, max, paint);
 
-		// draw direction
-		FieldPoint point = _mineRobot.project(50, _movingAngle);
-		paint.drawLine((int) _mineRobot.x, (int) _mineRobot.y, (int) point.x,
-				(int) point.y);
+		// Σχεδίαση κατεύθυνσης κίνησης με έντονη γραμμή
+		paint.setStroke(new java.awt.BasicStroke(3));
+		paint.setColor(java.awt.Color.GREEN);
+		FieldPoint point = _mineRobot.project(80, _movingAngle);
+		paint.drawLine((int) _mineRobot.x, (int) _mineRobot.y, (int) point.x, (int) point.y);
 
-		// draw last point
-		LastPositionHolder.onPaint(paint);
+		// Προσθήκη βέλους στην κατεύθυνση
+		drawArrow(paint, _mineRobot.x, _mineRobot.y, point.x, point.y);
+
+		// Σχεδίαση τελευταίας θέσης με ειδικό δείκτη
+		if (lastPositionHolder != null) {
+			paint.setColor(java.awt.Color.ORANGE);
+			paint.setStroke(new java.awt.BasicStroke(2));
+			FieldPoint lastPos = lastPositionHolder.getLastPositions()[0];
+			if (lastPos != null) {
+				int markerSize = 12;
+				paint.drawOval((int) lastPos.x - markerSize / 2, (int) lastPos.y - markerSize / 2, markerSize,
+						markerSize);
+				paint.drawLine((int) lastPos.x - markerSize / 2, (int) lastPos.y - markerSize / 2,
+						(int) lastPos.x + markerSize / 2, (int) lastPos.y + markerSize / 2);
+				paint.drawLine((int) lastPos.x - markerSize / 2, (int) lastPos.y + markerSize / 2,
+						(int) lastPos.x + markerSize / 2, (int) lastPos.y - markerSize / 2);
+			}
+		}
+
+		// Προσθήκη κύκλου ασφαλείας γύρω από το ρομπότ
+		paint.setColor(new java.awt.Color(255, 255, 0, 70)); // Ημιδιάφανο κίτρινο
+		paint.fillOval((int) (_mineRobot.x - 20), (int) (_mineRobot.y - 20), (int) (20 * 2), (int) (20 * 2));
+		paint.setColor(java.awt.Color.YELLOW);
+		paint.setStroke(new java.awt.BasicStroke(1.5f, java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_BEVEL,
+				0, new float[] { 5 }, 0)); // Διακεκομμένη γραμμή
+		paint.drawOval((int) (_mineRobot.x - 20), (int) (_mineRobot.y - 20), (int) (20 * 2), (int) (20 * 2));
+
+		// Επαναφορά αρχικών ρυθμίσεων
+		paint.setStroke(originalStroke);
+		paint.setColor(originalColor);
+
+		// Σχεδίαση πληροφοριών κειμένου
+		paint.setColor(java.awt.Color.WHITE);
+		paint.drawString("Antigravity Movement", (int) _mineRobot.x + 20, (int) _mineRobot.y - 20);
+		paint.drawString(String.format("Angle: %.2f°", Math.toDegrees(_movingAngle)), (int) _mineRobot.x + 20,
+				(int) _mineRobot.y - 5);
+	}
+
+	// Βοηθητική μέθοδος για σχεδίαση βέλους
+	private void drawArrow(Graphics2D g, double x1, double y1, double x2, double y2) {
+		double dx = x2 - x1;
+		double dy = y2 - y1;
+		double angle = Math.atan2(dy, dx);
+		int len = (int) Math.sqrt(dx * dx + dy * dy);
+
+		java.awt.geom.AffineTransform oldTransform = g.getTransform();
+
+		g.translate(x1, y1);
+		g.rotate(angle);
+
+		// Σχεδίαση γραμμής βέλους
+		g.drawLine(0, 0, len, 0);
+
+		// Σχεδίαση κεφαλής βέλους
+		int arrowHeadSize = 10;
+		g.fillPolygon(new int[] { len, len - arrowHeadSize, len - arrowHeadSize, len },
+				new int[] { 0, -arrowHeadSize / 2, arrowHeadSize / 2, 0 }, 4);
+
+		g.setTransform(oldTransform);
 	}
 	// private final FieldPoint _lastPosition;
 
 	@Override
 	public void onRoundEnded(RoundEndedEvent event) {
-		lastPositionHolder.refresh(_mineRobot);	
-	} //end of onRoundEnded(RoundEndedEvent
+		if (lastPositionHolder != null) {
+			lastPositionHolder.refresh(_mineRobot);
+		}
+	} // end of onRoundEnded(RoundEndedEvent
+
 	public void setLastPositionHolder(LastPositionHolder _lastPositionHolder) {
-		lastPositionHolder=_lastPositionHolder;
+		lastPositionHolder = _lastPositionHolder;
 	}
 
 } // end of class AntigravityMovement
