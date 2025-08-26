@@ -6,32 +6,45 @@ package gre.svman4.useful;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import gre.svman4.LeonidasInfo;
+
+import gre.svman4.IPositionHolderInfo;
 import gre.svman4.moves.LastPosition;
+import robocode.RoundEndedEvent;
+import robocode.StatusEvent;
 
 /**
  * @author Manos Gerakianakis
  *
  */
-public class LastPositionHolder {
-	private static LastPosition	_lastPosition				= new LastPosition(0, 0);
-	private static LastPosition	_beforeLastPosition	= new LastPosition(0, 0);
+public class LastPositionHolder implements IOnRoundEndListener, IOnNewTurnListener {
+	private static LastPosition _lastPosition = new LastPosition(0, 0);
+	private static LastPosition _beforeLastPosition = new LastPosition(0, 0);
+	private double MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION;
+	private double MAX_TIME_FOR_SAVE_NEW_LAST_POSITION;
+	private RobotState myRobotState;
+
+	public LastPositionHolder(IPositionHolderInfo props, RobotState robot) {
+		MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION = (double) props.getMaxDistanceForSaveNewLastPosition();
+		MAX_TIME_FOR_SAVE_NEW_LAST_POSITION = (double) props.getMaxTimeForSaveNewLastPosition();
+		_lastPosition.setLocation(robot);
+		_beforeLastPosition.setLocation(robot);
+		myRobotState = robot;
+	}
+
 	/**
 	 * Ελέγχει και ανανεώνει την προηγούμενη θέση
 	 * 
 	 * @param mineRobot
 	 */
-	public static void refresh(RobotState mineRobot) {
+	public void refresh(RobotState mineRobot) {
 
 		// True αν η απόσταση του robot από την προηγούμενη θέση είναι μεγαλύτερη
 		// από LeonidasInfo.MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION.
-		boolean distanceFlag = _lastPosition.distance(
-				mineRobot) > LeonidasInfo.MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION;
+		boolean distanceFlag = _lastPosition.distance(mineRobot) > MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION;
 
 		// true Αν ο χρόνος από την προηγούμενη αποθήκευση είναι μεγαλύτερος από
 		// LeonidasInfo.MAX_TIME_FOR_SAVE_NEW_LAST_POSITION
-		boolean timeFlag = mineRobot.updateTime - _lastPosition
-				.getLastUpdate() >= LeonidasInfo.MAX_TIME_FOR_SAVE_NEW_LAST_POSITION;
+		boolean timeFlag = mineRobot.updateTime - _lastPosition.getLastUpdate() >= MAX_TIME_FOR_SAVE_NEW_LAST_POSITION;
 
 		if (distanceFlag || timeFlag) {
 			_beforeLastPosition.setLocation(_lastPosition);
@@ -47,23 +60,25 @@ public class LastPositionHolder {
 	public static void onPaint(Graphics2D paint) {
 		paint.setColor(Color.RED);
 		paint.drawOval((int) _lastPosition.x - 2, (int) _lastPosition.y - 2, 4, 4);
-		paint.drawOval((int) _beforeLastPosition.x - 2,
-				(int) _beforeLastPosition.y - 2, 4, 4);
+		paint.drawOval((int) _beforeLastPosition.x - 2, (int) _beforeLastPosition.y - 2, 4, 4);
 	}
 
 	/**
 	 * @return
 	 */
-	public static FieldPoint[] getLastPositions() {
+	public FieldPoint[] getLastPositions() {
 		return new FieldPoint[] { _lastPosition, _beforeLastPosition };
 	}
 
-	/**
-	 * 
-	 */
-	public static void init(RobotState robot) {
-		_lastPosition.setLocation(robot);
-		_beforeLastPosition.setLocation(robot);
+	@Override
+	public void onRoundEnded(RoundEndedEvent event) {
+		
+	}
+
+	@Override
+	public void onNewTurnEvent(StatusEvent event) {
+		refresh(myRobotState);
+
 		
 	}
 

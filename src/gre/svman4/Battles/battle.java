@@ -20,13 +20,14 @@ import robocode.control.events.BattleCompletedEvent;
 import robocode.control.events.BattleErrorEvent;
 
 public class battle {
-
+	final static boolean ROBOCODE_VISIBLE = true;
     public static void main(String[] args) {
 
         // --- Battle Configuration --- //
         int numberOfRounds = 5; // Default value
         String myRobotName = ""; // To be loaded from XML
         List<String> opponents = new ArrayList<>();
+        
 
         try {
             File configFile = new File("C:/svman4/Robocode/src/gre/svman4/Battles/battle-config.xml");
@@ -62,7 +63,8 @@ public class battle {
         
         RobocodeEngine engine = new RobocodeEngine(new java.io.File("C:/Robocode"));
         engine.addBattleListener(new BattleObserver());
-        engine.setVisible(true);
+        
+		engine.setVisible(ROBOCODE_VISIBLE);
 
         RobotSpecification[] repo = engine.getLocalRepository();
         for (RobotSpecification rep:repo) {

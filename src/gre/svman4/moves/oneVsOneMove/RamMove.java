@@ -9,6 +9,7 @@ import java.awt.Graphics2D;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.RobotState;
+import robocode.RoundEndedEvent;
 
 /**
  * Δίνει εντολές στο robot να κατευθυνθεί απευθείας προς το αντίπαλο robot.
@@ -65,4 +66,10 @@ public class RamMove extends OneVsOneMove {
 		order.movingAngle = (_mineRobot.getAngleTo(_target));
 		return order;
 	} // end of run(RobotState)
+
+	@Override
+	public void onRoundEnded(RoundEndedEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
 } // end of class RamMove

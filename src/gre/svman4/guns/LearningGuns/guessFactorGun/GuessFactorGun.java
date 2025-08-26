@@ -8,6 +8,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 import java.util.HashMap;
+
 import gre.svman4.attack.Attack;
 import gre.svman4.attack.AttackLog;
 import gre.svman4.guns.GunInformation;
@@ -162,10 +163,12 @@ public class GuessFactorGun extends LearningGun {
 	 * Υπολογίζει τη δύναμη της σφαίρας.
 	 */
 	private ICalculateBulletPower										bulletPowerCalculator;
+	private IGuessFactorGunInfo guessFactorInfo;
 
-	public GuessFactorGun(RobotState mineRobot,
+	public GuessFactorGun(IGuessFactorGunInfo info, RobotState mineRobot,
 			ICalculateBulletPower calculateBulletPower ) {
 		super(mineRobot);
+		guessFactorInfo=info;
 		_mineRobot = mineRobot;
 		this.bulletPowerCalculator = calculateBulletPower;
 	} // end of constructor(Robotstate,CalculateBulletPower)
@@ -303,7 +306,7 @@ public class GuessFactorGun extends LearningGun {
 	} // end of getName()
 
 	private void insertEnemy(RobotState enemy) {
-		EnemyInfo info = new EnemyInfo();
+		EnemyInfo info = new EnemyInfo(guessFactorInfo);
 
 		enemies.put(enemy.name, info);
 	} // end of insertEnemy(AdvancedRobot,RobotState)
@@ -349,7 +352,7 @@ public class GuessFactorGun extends LearningGun {
 		if (info == null) {
 			// Αν δεν υπάρχει λίστα με στοιχεία γι αυτόν τον αντίπαλο δημιουργεί
 			// καινούργια.
-			info = new EnemyInfo();
+			info = new EnemyInfo(this.guessFactorInfo);
 			enemies.put(attack.targetRobot.name, info);
 		}
 		double attackLearningWeight;

@@ -4,9 +4,6 @@
  */
 package gre.svman4.radars;
 
-import gre.svman4.guns.INewTargetListener;
-import gre.svman4.guns.NewTargetEvent;
-import gre.svman4.useful.RobotState;
 import robocode.AdvancedRobot;
 import robocode.Rules;
 import robocode.ScannedRobotEvent;
@@ -16,7 +13,7 @@ import robocode.util.Utils;
  * @author Manos Gerakianakis
  *
  */
-public class OneVsOneRadar extends Radar implements INewTargetListener {
+public class OneVsOneRadar extends Radar  {
 
 	public OneVsOneRadar(AdvancedRobot robot ) {
 		super(robot);
@@ -38,16 +35,10 @@ public class OneVsOneRadar extends Radar implements INewTargetListener {
 		return;
 	} // end of onScannedRobot(ScannedRobotEvent)
 
-	/* (non-Javadoc)
-	 * @see gre.svman4.radars.Radar#getName() */
 	@Override
 	public String getName() {
 		return "OneVsOne radar";
 	} // end of getName()
-	protected RobotState _target;
 
-	@Override
-	public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
-		_target = newTargetEvent.getTarget();
-	}
+	
 } // end of class OneVsOneRadar

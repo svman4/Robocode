@@ -9,6 +9,7 @@ import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.WallSmoothing;
 import gre.svman4.moves.LearningMove.LearningMove;
 import gre.svman4.useful.RobotState;
+import robocode.RoundEndedEvent;
 import robocode.util.Utils;
 
 public class WaveSurfer extends LearningMove implements MultipleAttacks {
@@ -23,9 +24,11 @@ public class WaveSurfer extends LearningMove implements MultipleAttacks {
      * Οι ενεργές επιθέσεις των αντιπάλων, πιθανών προς το robot μας.
      */
     private ArrayList<Attack> attacks;
+	private double wallMargin;
 
-    public WaveSurfer(RobotState mineRobot) {
+    public WaveSurfer(RobotState mineRobot,IWaveSurferInfo props) {
         super(mineRobot);
+        wallMargin=props.getWallMargin();
     } // end of constructor(RobotState)
 
     @Override
@@ -71,14 +74,14 @@ public class WaveSurfer extends LearningMove implements MultipleAttacks {
             /* Αν δε βρεθούν στατιστικά στοιχεία για τον αντίπαλο τότε το robot
 			 * συνεχίζει την κίνηση ευθεία. */
             order = new MovingOrder(_mineRobot.heading, 8);
-            order.movingAngle = WallSmoothing.run(_movingArea,WALL_MARGIN, _mineRobot, order.movingAngle, WallSmoothing.ORIENTATION_LEFT);
+            order.movingAngle = WallSmoothing.run(_movingArea,wallMargin, _mineRobot, order.movingAngle, WallSmoothing.ORIENTATION_LEFT);
             return order;
         } else
         {
             // TODO Να βρίσκει τρόπο σύμφωνα με τα στατιστικά του αντιπάλου να την
             // αποφεύγει.
             order = new MovingOrder(_mineRobot.heading, 5);
-            order.movingAngle = WallSmoothing.run(_movingArea,WALL_MARGIN, _mineRobot, order.movingAngle, WallSmoothing.ORIENTATION_LEFT);
+            order.movingAngle = WallSmoothing.run(_movingArea,wallMargin, _mineRobot, order.movingAngle, WallSmoothing.ORIENTATION_LEFT);
         }
         return order;
     } // end of run()
@@ -144,4 +147,10 @@ public class WaveSurfer extends LearningMove implements MultipleAttacks {
     public void setAttacks(ArrayList<Attack> attacks) {
         this.attacks = attacks;
     } // end of setAttacks(ArrayList<Attack>)
+
+	@Override
+	public void onRoundEnded(RoundEndedEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
 } // end of class WaveSurfer

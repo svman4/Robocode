@@ -5,6 +5,7 @@
 package gre.svman4.moves;
 
 import gre.svman4.useful.RobotState;
+import robocode.RoundEndedEvent;
 
 /**
  * Έλεγχος κίνησης του robot. Σε αυτή την κίνηση του robot το robot παραμένει
@@ -30,5 +31,11 @@ public class NoMove extends Move {
 	public MovingOrder getMovingInfo() {
 		return null;
 	} // end of run()
+
+	@Override
+	public void onRoundEnded(RoundEndedEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
 
 } // end of class NoMove();
