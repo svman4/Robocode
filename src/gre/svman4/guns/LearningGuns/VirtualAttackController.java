@@ -16,7 +16,7 @@ import gre.svman4.enemies.Enemy;
 import gre.svman4.guns.CalculateBulletPower;
 import gre.svman4.guns.ICalculateBulletPower;
 import gre.svman4.useful.FieldPoint;
-import gre.svman4.useful.IOnNewTurnListener;
+import gre.svman4.useful.IBattleStatusListener;
 import gre.svman4.useful.RobotState;
 import robocode.BattleEndedEvent;
 import robocode.RoundEndedEvent;
@@ -27,7 +27,7 @@ import robocode.StatusEvent;
  * @author Manos Gerakianakis
  *
  */
-public class VirtualAttackController implements IOnNewTurnListener {
+public class VirtualAttackController implements IBattleStatusListener {
 	private ICalculateBulletPower	bulletPowerCalculator;
 	/**
 	 * Περιέχει όλες τις επιθέσεις απο το robot μας προς τους αντιπάλους.

@@ -5,15 +5,36 @@ import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 
 import gre.svman4.useful.FieldPoint;
-import gre.svman4.useful.IOnRoundEndListener;
+import gre.svman4.useful.IBattleStatusListener;
 import gre.svman4.useful.RobotState;
+import robocode.BattleEndedEvent;
+import robocode.RoundEndedEvent;
 import robocode.Rules;
+import robocode.StatusEvent;
 
-public abstract class Move implements IOnRoundEndListener{
+public abstract class Move implements IBattleStatusListener{
 	/**
 	 * Το πεδίο μάχης μέσα στον οποίο μπορεί να κινηθεί το robot.
 	 */
 	protected static Rectangle2D	_movingArea;
+
+		@Override
+	public void onNewTurnEvent(StatusEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRoundEnded(RoundEndedEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onBattleEnded(BattleEndedEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
 
 		public Move(RobotState mineRobot ) {
 		this._mineRobot = mineRobot;

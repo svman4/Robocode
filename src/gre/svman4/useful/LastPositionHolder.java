@@ -9,6 +9,7 @@ import java.awt.Graphics2D;
 
 import gre.svman4.IPositionHolderInfo;
 import gre.svman4.moves.LastPosition;
+import robocode.BattleEndedEvent;
 import robocode.RoundEndedEvent;
 import robocode.StatusEvent;
 
@@ -16,7 +17,7 @@ import robocode.StatusEvent;
  * @author Manos Gerakianakis
  *
  */
-public class LastPositionHolder implements IOnRoundEndListener, IOnNewTurnListener {
+public class LastPositionHolder implements IBattleStatusListener {
 	private static LastPosition _lastPosition = new LastPosition(0, 0);
 	private static LastPosition _beforeLastPosition = new LastPosition(0, 0);
 	private double MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION;
@@ -79,6 +80,12 @@ public class LastPositionHolder implements IOnRoundEndListener, IOnNewTurnListen
 	public void onNewTurnEvent(StatusEvent event) {
 		refresh(myRobotState);
 
+		
+	}
+
+	@Override
+	public void onBattleEnded(BattleEndedEvent event) {
+		// TODO Auto-generated method stub
 		
 	}
 
