@@ -329,6 +329,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		robotProps=new LeonidasInfo(this);
 		
 		minimumEnemiesForAreaTargetingGun= robotProps.getMinimumEnemiesForAreaTargetingGun();
+		maxEnemyEnergyToRam= robotProps.getEnemyEnergyToRam();
 		// Ανεξάρτητη κίνηση του όπλου απο το σώμα του robot.
 		setAdjustGunForRobotTurn(true);
 		// Ανεξάρτητη κίνηση του radar απο το όπλο.
