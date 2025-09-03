@@ -1,8 +1,6 @@
 package gre.svman4.geneticFitness;
 
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
+import java.io.File;
 import java.util.Properties;
 
 import gre.svman4.useful.IBattleStatusListener;
@@ -10,6 +8,7 @@ import robocode.AdvancedRobot;
 import robocode.BattleEndedEvent;
 import robocode.BulletHitEvent;
 import robocode.HitByBulletEvent;
+import robocode.RobocodeFileWriter;
 import robocode.RoundEndedEvent;
 import robocode.StatusEvent;
 
@@ -133,12 +132,15 @@ public class MetricsManager implements IBattleStatusListener {
         props.setProperty("damagePerBullet", String.valueOf(getDamagePerBullet()));
         props.setProperty("energyEfficiency", String.valueOf(getEnergyEfficiency()));
         props.setProperty("netScore", String.valueOf(getNetScore()));
+        try {
+        	RobocodeFileWriter writer=new RobocodeFileWriter(new File(STATS_FILE));
+        	props.store(writer,"");
+        } catch (Exception e) {
+        	System.out.println("Error on store fitness file");
+		} finally {
+			
+		}
         
-        try (OutputStream output = new FileOutputStream(STATS_FILE, true)) { // Append mode
-            props.store(output, "Battle statistics for genetic algorithm - " + new java.util.Date());
-        } catch (IOException io) {
-            myRobot.out.println("Error saving stats: " + io.getMessage());
-        }
     }
     
     private void printStats() {

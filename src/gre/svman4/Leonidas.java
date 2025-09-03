@@ -345,6 +345,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		if(robotProps.getOptimizingStatus()) {
 			MetricsManager fitness = new MetricsManager(this);
 			battleStatusListener.add(fitness);		
+			fitness.onBattleEnded(null);
 
 		}
 		gunTurnRemainingThreshold = robotProps.getGunTurnRemainingThreshold();
