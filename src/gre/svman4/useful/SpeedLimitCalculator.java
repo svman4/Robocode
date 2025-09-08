@@ -4,7 +4,6 @@
  */
 package gre.svman4.useful;
 
-import gre.svman4.LeonidasInfo;
 import robocode.AdvancedRobot;
 import robocode.Rules;
 
@@ -15,13 +14,14 @@ import robocode.Rules;
  */
 public class SpeedLimitCalculator {
 
-	public static double calculate(AdvancedRobot robot) {
+	public static double calculate(ISpeedLimitInfo robotProps, AdvancedRobot robot) {
 		/**
 		 * Η γωνία (σε rads) που πρέπει να στρίψει το robot.
 		 */
+		double minAngletoLowSpeed=robotProps.getMinangleToLowSpeed();
 		double remainingRadians = Math.abs(robot.getTurnRemainingRadians());
-		if (remainingRadians > LeonidasInfo.MIN_ANGLE_TO_LOW_SPEED) {
-			return LeonidasInfo.SPEED_ON_ROBOT_TURN;
+		if (remainingRadians > minAngletoLowSpeed) {
+			return robotProps.getSpeedOnRobotTurn();
 		}
 		return Rules.MAX_VELOCITY;
 	} // end of calculate(AdvancedRobot)

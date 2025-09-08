@@ -19,17 +19,15 @@ import java.awt.geom.Rectangle2D;
  */
 public class ExtendedMinimumRiskMovement extends MinimumRiskMovement {
 
-    public static final double CLOSEST_CORNER_EVAL_FACTOR = 0.5;
-
-    public static final int BETTER_DISTANCE_FROM_CLOSEST_CORNER = 250;
+   
     private FieldPoint _corners[];
     private FieldPoint _closestCorner;
     private double _distanceFromClosestCorners;
 
     private double _closestCornerEvaluateFactor;
-    private int _preferredDistanceFromClosestCorner = BETTER_DISTANCE_FROM_CLOSEST_CORNER;
+    private int _preferredDistanceFromClosestCorner;
 
-    /**
+	/**
      *
      * @param mineRobot Το robot μας
      * @param minDistanceForTestingPoint Η απόσταση απο το robot μας μέχρι τα
@@ -48,9 +46,11 @@ public class ExtendedMinimumRiskMovement extends MinimumRiskMovement {
 
     }
 
-    public ExtendedMinimumRiskMovement(RobotState mineRobot) {
+    public ExtendedMinimumRiskMovement(RobotState mineRobot,IExtendedMinimumRiskMovementInfo props) {
         super(mineRobot);
-        this._closestCornerEvaluateFactor = CLOSEST_CORNER_EVAL_FACTOR;
+        this._closestCornerEvaluateFactor = props.getClosestCornerEvalFactor();
+        _preferredDistanceFromClosestCorner=props.getBetterDistanceFromClosestCorner();
+        props.getWallMargin();
     } // end of constructor(HashMap<String,Enemy>,RobotState)
 
     @Override
@@ -58,9 +58,9 @@ public class ExtendedMinimumRiskMovement extends MinimumRiskMovement {
         return "ExtendedMinimunRisk";
     } // end of getName()
 
-    @Override
+    
     public void setMovingArea(Rectangle2D movingArea) {
-        super.setMovingArea(movingArea); //To change body of generated methods, choose Tools | Templates.
+        super.setMovingArea(movingArea,0); //To change body of generated methods, choose Tools | Templates.
         // Υπολογίζει τις θέσεις των γωνιών
         _corners = new FieldPoint[4];
         _corners[0] = new FieldPoint(0, 0); // Η γωνία κάτω αριστερά

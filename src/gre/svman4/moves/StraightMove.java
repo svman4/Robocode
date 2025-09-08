@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.RobotState;
+import robocode.RoundEndedEvent;
 
 /**
  * Οδηγεί το robot σε ευθεία γραμμή.
@@ -15,8 +16,10 @@ import gre.svman4.useful.RobotState;
  */
 public class StraightMove extends Move{
 
-	public StraightMove(RobotState mineRobot ) {
+	private double wallMargin=0;
+	public StraightMove(RobotState mineRobot ,IStraightMoveInfo props) {
 		super(mineRobot);
+		wallMargin=props.getWallMargin();
 		return;
 	} // end of StraightMove(RobotState)
 
@@ -41,7 +44,13 @@ public class StraightMove extends Move{
 	public MovingOrder getMovingInfo() {
 		final FieldPoint newPoint = _mineRobot.project(50, _mineRobot.heading);
 		MovingOrder order=goTo(newPoint);
-		order.movingAngle=WallSmoothing.run(_movingArea,WALL_MARGIN,_mineRobot, order.movingAngle,WallSmoothing.ORIENTATION_LEFT);
+		order.movingAngle=WallSmoothing.run(_movingArea,wallMargin,_mineRobot, order.movingAngle,WallSmoothing.ORIENTATION_LEFT);
 		return order;
 	} // end of run();
+
+	@Override
+	public void onRoundEnded(RoundEndedEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
 } // end of class StraightMove

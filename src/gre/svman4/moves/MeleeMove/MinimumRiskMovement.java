@@ -3,6 +3,8 @@ package gre.svman4.moves.MeleeMove;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.RobotState;
+import robocode.RoundEndedEvent;
+
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
@@ -289,4 +291,10 @@ public class MinimumRiskMovement extends MelleeMove {
          */
         public boolean isEnable;
     }
+
+	@Override
+	public void onRoundEnded(RoundEndedEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
 } // end of class MinimumRiskMovement

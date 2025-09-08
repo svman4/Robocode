@@ -8,6 +8,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 import java.util.HashMap;
+
 import gre.svman4.attack.Attack;
 import gre.svman4.attack.AttackLog;
 import gre.svman4.guns.GunInformation;
@@ -162,10 +163,12 @@ public class GuessFactorGun extends LearningGun {
 	 * Υπολογίζει τη δύναμη της σφαίρας.
 	 */
 	private ICalculateBulletPower										bulletPowerCalculator;
+	private IGuessFactorGunInfo guessFactorInfo;
 
-	public GuessFactorGun(RobotState mineRobot,
+	public GuessFactorGun(IGuessFactorGunInfo info, RobotState mineRobot,
 			ICalculateBulletPower calculateBulletPower ) {
 		super(mineRobot);
+		guessFactorInfo=info;
 		_mineRobot = mineRobot;
 		this.bulletPowerCalculator = calculateBulletPower;
 	} // end of constructor(Robotstate,CalculateBulletPower)
@@ -303,7 +306,7 @@ public class GuessFactorGun extends LearningGun {
 	} // end of getName()
 
 	private void insertEnemy(RobotState enemy) {
-		EnemyInfo info = new EnemyInfo();
+		EnemyInfo info = new EnemyInfo(guessFactorInfo);
 
 		enemies.put(enemy.name, info);
 	} // end of insertEnemy(AdvancedRobot,RobotState)
@@ -343,7 +346,7 @@ public class GuessFactorGun extends LearningGun {
 		if (info == null) {
 			// Αν δεν υπάρχει λίστα με στοιχεία γι αυτόν τον αντίπαλο δημιουργεί
 			// καινούργια.
-			info = new EnemyInfo();
+			info = new EnemyInfo(this.guessFactorInfo);
 			enemies.put(attack.targetRobot.name, info);
 		}
 		double attackLearningWeight;
@@ -425,10 +428,6 @@ public class GuessFactorGun extends LearningGun {
 	        float hue = (float) ((bins[j] - minValueBins) / (maxValueBins - minValueBins) * 0.4f);
 	        paint.setColor(Color.getHSBColor(hue, 1.0f, 1.0f));
 
-	        // Μέγεθος κύκλου ανάλογο με την πιθανότητα
-	        int size = 4 + (int) (6 * (bins[j] - minValueBins) / (maxValueBins - minValueBins));
-	        paint.fillOval((int) temp1.x - size/2, (int) temp1.y - size/2, size, size);
-	    }
 
 	    // Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
 	    FieldPoint startPoint = _mineRobot.project(distanceToTarget + 20, paintShootingAngle);
@@ -441,15 +440,7 @@ public class GuessFactorGun extends LearningGun {
 	    // Προσθήκη κεφαλίδας βέλους
 	    drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
 
-	    // Σχεδίαση της τρέχουσας θέσης του στόχου (κίτρινος κύκλος)
-	    paint.setColor(Color.YELLOW);
-	    paint.setStroke(new java.awt.BasicStroke(2));
-	    paint.drawOval((int) target.x - 15, (int) target.y - 15, 30, 30);
-
-	    // Επαναφορά αρχικών ρυθμίσεων
-	    paint.setStroke(originalStroke);
-	    paint.setColor(originalColor);
-	}
+	} // end of onPaint(Graphics2D)
 
 	/**
 	 * Σχεδιάζει την κεφαλίδα ενός βέλους.
@@ -468,16 +459,15 @@ public class GuessFactorGun extends LearningGun {
 	    double angle = Math.atan2(dy, dx);
 	    java.awt.geom.AffineTransform at = java.awt.geom.AffineTransform.getTranslateInstance(x2, y2);
 	    at.rotate(angle - Math.PI / 2);
-	    
+
+
 	    java.awt.Polygon arrowHead = new java.awt.Polygon();
 	    arrowHead.addPoint(0, 0);
 	    arrowHead.addPoint(-width / 2, -height);
 	    arrowHead.addPoint(width / 2, -height);
-	    
+
 	    g.fill(at.createTransformedShape(arrowHead));
 	}
-
-
 	/**
 	 * Ενημερώνει το όπλο για τις διαστάσεις του πεδίου μάχης.
 	 *

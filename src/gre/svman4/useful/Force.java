@@ -13,10 +13,11 @@ import java.awt.Graphics2D;
  */
 public abstract class Force {
 
-	public static final int			SAVE_INFO				= 1;
-	public static final int			_NO_SAVE				= 0;
-	private static final double	SAMPLE_DISTANCE	= 50;
-	double[]										force						= { 0, 0 };
+	public static final int SAVE_INFO = 1;
+	public static final int _NO_SAVE = 0;
+	private static final double SAMPLE_DISTANCE = 50;
+	double[] force = { 0, 0 };
+
 	public double getX() {
 		return force[0];
 	} // end of getX()
@@ -43,8 +44,7 @@ public abstract class Force {
 		paint.setColor(getColor());
 		double angle = Math.atan2(getX(), getY());
 		FieldPoint paintPoint = point.project(50, angle);
-		paint.drawLine((int) point.x, (int) point.y, (int) paintPoint.x,
-				(int) paintPoint.y);
+		paint.drawLine((int) point.x, (int) point.y, (int) paintPoint.x, (int) paintPoint.y);
 	} // end of onPaint(FieldPoint,Graphics2D)
 
 	/**
@@ -57,8 +57,7 @@ public abstract class Force {
 		double distance = SAMPLE_DISTANCE * (abs / maxSize);
 		double angle = Math.atan2(getX(), getY());
 		FieldPoint paintPoint = point.project(distance, angle);
-		paint.drawLine((int) point.x, (int) point.y, (int) paintPoint.x,
-				(int) paintPoint.y);
+		paint.drawLine((int) point.x, (int) point.y, (int) paintPoint.x, (int) paintPoint.y);
 
 	} // end of onPaint(FieldPoint,Graphics2D)
 
