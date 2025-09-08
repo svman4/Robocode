@@ -19,6 +19,7 @@ import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.MotionState;
 import gre.svman4.useful.RobotState;
 import robocode.Rules;
+import robocode.StatusEvent;
 import robocode.util.Utils;
 
 /**
@@ -150,32 +151,31 @@ import robocode.util.Utils;
 public class GuessFactorGun extends LearningGun {
 
 	/**
-	 * Περιέχονται όλες οι πληροφορίες στόχευσης για κάθε αντίπαλο που έχει. για
-	 * να υπάρχουν στοιχεία γι αυτόν τον αντίπαλο θα πρέπει το όπλο να έχει
-	 * εκπαιδευτεί τουλάχιστον μια φορά.
+	 * Περιέχονται όλες οι πληροφορίες στόχευσης για κάθε αντίπαλο που έχει. για να
+	 * υπάρχουν στοιχεία γι αυτόν τον αντίπαλο θα πρέπει το όπλο να έχει εκπαιδευτεί
+	 * τουλάχιστον μια φορά.
 	 */
-	private static final HashMap<String, EnemyInfo>	enemies	= new HashMap<String, EnemyInfo>();
+	private static final HashMap<String, EnemyInfo> enemies = new HashMap<String, EnemyInfo>();
 	/**
 	 * Το πεδίο μάχης.
 	 */
-	private Rectangle2D.Double											_battlefield;
+	private Rectangle2D.Double _battlefield;
 	/**
 	 * Υπολογίζει τη δύναμη της σφαίρας.
 	 */
-	private ICalculateBulletPower										bulletPowerCalculator;
+	private ICalculateBulletPower bulletPowerCalculator;
 	private IGuessFactorGunInfo guessFactorInfo;
 
-	public GuessFactorGun(IGuessFactorGunInfo info, RobotState mineRobot,
-			ICalculateBulletPower calculateBulletPower ) {
+	public GuessFactorGun(IGuessFactorGunInfo info, RobotState mineRobot, ICalculateBulletPower calculateBulletPower) {
 		super(mineRobot);
-		guessFactorInfo=info;
+		guessFactorInfo = info;
 		_mineRobot = mineRobot;
 		this.bulletPowerCalculator = calculateBulletPower;
 	} // end of constructor(Robotstate,CalculateBulletPower)
 
 	/**
-	 * Υπολογίζει την απόσταση από το σημείο σύγκρουσης του αντιπάλου στο τοίχο,
-	 * αν συνεχίσει την πορεία που έχει.
+	 * Υπολογίζει την απόσταση από το σημείο σύγκρουσης του αντιπάλου στο τοίχο, αν
+	 * συνεχίσει την πορεία που έχει.
 	 */
 	@SuppressWarnings("unused")
 	private double calculateTargetDistanceFromWall(MotionState target) {
@@ -214,8 +214,7 @@ public class GuessFactorGun extends LearningGun {
 		}
 		GunInformation shootingInfo = new GunInformation();
 		// Υπολογίζει την δύναμη της σφαίρας
-		shootingInfo.bulletPower = bulletPowerCalculator.calculate(_mineRobot,
-				target);
+		shootingInfo.bulletPower = bulletPowerCalculator.calculate(_mineRobot, target);
 		// shootingInfo.bulletPower = CalculateBulletPower.calculate(_mineRobot,
 		// _target);
 
@@ -236,8 +235,7 @@ public class GuessFactorGun extends LearningGun {
 			}
 		}
 
-		shootingInfo.shootingAngle = getShootingAngle(mostVisitedBin,
-				shootingInfo.bulletPower);
+		shootingInfo.shootingAngle = getShootingAngle(mostVisitedBin, shootingInfo.bulletPower);
 		paintShootingAngle = shootingInfo.shootingAngle;
 		return shootingInfo;
 	} // end of getFiringInformation
@@ -253,8 +251,7 @@ public class GuessFactorGun extends LearningGun {
 	private double getShootingAngle(int mostVisitedBin, double bulletPower) {
 		double directAngle = _mineRobot.getAngleTo(target);
 
-		double binWidth = target.getMaxEscapeAngle(Rules.getBulletSpeed(1))
-				/ (double) ((IEnemyInfo.BINS - 1) / 2);
+		double binWidth = target.getMaxEscapeAngle(Rules.getBulletSpeed(1)) / (double) ((IEnemyInfo.BINS - 1) / 2);
 
 		double angle = _mineRobot.getLateralDirection(target) * binWidth
 				* (mostVisitedBin - ((IEnemyInfo.BINS - 1) / 2));
@@ -264,20 +261,18 @@ public class GuessFactorGun extends LearningGun {
 	}
 
 	/**
-	 * Επιστρέφει τις πληροφορίες στόχευσης που έχουμε σύμφωνα με την κατάσταση
-	 * του στόχου.
+	 * Επιστρέφει τις πληροφορίες στόχευσης που έχουμε σύμφωνα με την κατάσταση του
+	 * στόχου.
 	 */
 	private double[] getFactors(RobotState _target, EnemyInfo info) {
 
-		final int lateralVelocityIndex = getIndex(
-				_mineRobot.getLateralVelocity(_target), 8,
+		final int lateralVelocityIndex = getIndex(_mineRobot.getLateralVelocity(_target), 8,
 				IEnemyInfo.LATERAL_VELOCITY_BINS);
 
-		final int distanceIndex = getIndex(_mineRobot.distance(_target),
-				IEnemyInfo.MAX_DISTANCE, IEnemyInfo.DINSTANCE_BINS);
+		final int distanceIndex = getIndex(_mineRobot.distance(_target), IEnemyInfo.MAX_DISTANCE,
+				IEnemyInfo.DINSTANCE_BINS);
 
-		final int velocityIndex = getIndex(_target.velocity, 8,
-				IEnemyInfo.VELOCITY_BINS);
+		final int velocityIndex = getIndex(_target.velocity, 8, IEnemyInfo.VELOCITY_BINS);
 		assert info.factors != null;
 		return info.factors[velocityIndex][lateralVelocityIndex][distanceIndex];
 	} // end of getFactors(Robotstate,EnemyInfo
@@ -285,12 +280,9 @@ public class GuessFactorGun extends LearningGun {
 	/**
 	 * Επιστρέφει το δείκτη που ανήκει ο αριθμός.
 	 * 
-	 * @param value
-	 *          Ο αριθμός που μας νοιάζει.
-	 * @param maxValue
-	 *          Ο μέγιστος αριθμός που μπορεί να πάρει.
-	 * @param bins
-	 *          Σε πόσα διαφορετικά εύρη τιμών μπορεί να χωριστεί.
+	 * @param value    Ο αριθμός που μας νοιάζει.
+	 * @param maxValue Ο μέγιστος αριθμός που μπορεί να πάρει.
+	 * @param bins     Σε πόσα διαφορετικά εύρη τιμών μπορεί να χωριστεί.
 	 * @return
 	 */
 	private int getIndex(double value, double maxValue, int bins) {
@@ -298,8 +290,11 @@ public class GuessFactorGun extends LearningGun {
 		return (int) Math.floor(limit(1, index, bins) - 1);
 	}
 
-	/* (non-Javadoc)
-	 * @see gre.svman4.guns.Gun#getName() */
+	/*
+	 * (non-Javadoc)
+	 * 
+	 * @see gre.svman4.guns.Gun#getName()
+	 */
 	@Override
 	public String getName() {
 		return "GuessFactorGun";
@@ -324,22 +319,18 @@ public class GuessFactorGun extends LearningGun {
 				/ shooterLog.robotPoint.getMaxEscapeAngle(attack.velocity)
 				* shooterLog.robotPoint.getLateralDirection(targetLog.robotPoint);
 
-		factorIndex = (int) limit(0,
-				factor * ((IEnemyInfo.BINS - 1) / 2) + ((IEnemyInfo.BINS - 1) / 2),
+		factorIndex = (int) limit(0, factor * ((IEnemyInfo.BINS - 1) / 2) + ((IEnemyInfo.BINS - 1) / 2),
 				IEnemyInfo.BINS - 1);
 
 		// Υπολογίζει το distanceSegment
-		int distanceIndex = getIndex(
-				shooterLog.robotPoint.distance(targetLog.robotPoint),
-				IEnemyInfo.MAX_DISTANCE, IEnemyInfo.DINSTANCE_BINS);
+		int distanceIndex = getIndex(shooterLog.robotPoint.distance(targetLog.robotPoint), IEnemyInfo.MAX_DISTANCE,
+				IEnemyInfo.DINSTANCE_BINS);
 
 		// Υπολογίζει το wallDistance segment
-		int lateralIndex = getIndex(attack.shooterLog.literalVelocity, 8,
-				IEnemyInfo.LATERAL_VELOCITY_BINS);
+		int lateralIndex = getIndex(attack.shooterLog.literalVelocity, 8, IEnemyInfo.LATERAL_VELOCITY_BINS);
 
 		// Υπολογιζεί το velocitySegment
-		int velocityIndex = (getIndex(Math.abs(targetLog.robotPoint.velocity), 8,
-				IEnemyInfo.VELOCITY_BINS));
+		int velocityIndex = (getIndex(Math.abs(targetLog.robotPoint.velocity), 8, IEnemyInfo.VELOCITY_BINS));
 
 		EnemyInfo info = enemies.get(attack.targetRobot.name);
 
@@ -351,25 +342,22 @@ public class GuessFactorGun extends LearningGun {
 		}
 		double attackLearningWeight;
 		if (attack.isReal()) {
-			attackLearningWeight = Math.min(info.rollingAverageCounter,
-					IEnemyInfo.REAL_ATTACK_LEARNING_HEIGHT_LIMIT);
+			attackLearningWeight = Math.min(info.rollingAverageCounter, IEnemyInfo.REAL_ATTACK_LEARNING_HEIGHT_LIMIT);
 		} else {
-			attackLearningWeight = Math.min(info.rollingAverageCounter,
-					IEnemyInfo.ROLLING_AVERAGE_COUNTER_LIMIT);
+			attackLearningWeight = Math.min(info.rollingAverageCounter, IEnemyInfo.ROLLING_AVERAGE_COUNTER_LIMIT);
 		}
 
 		for (int velocityCount = 0; velocityCount < IEnemyInfo.VELOCITY_BINS; velocityCount++) {
 			double velocityField = (Math.pow(velocityIndex - velocityCount, 2));
 			for (int lateralVelocityCount = 0; lateralVelocityCount < IEnemyInfo.LATERAL_VELOCITY_BINS; lateralVelocityCount++) {
-				double lateralField = (Math.pow(lateralIndex - lateralVelocityCount,
-						2));
+				double lateralField = (Math.pow(lateralIndex - lateralVelocityCount, 2));
 				for (int distanceCount = 0; distanceCount < IEnemyInfo.DINSTANCE_BINS; distanceCount++) {
 					double distanceField = (Math.pow(distanceIndex - distanceCount, 2));
 					for (int offsetCount = 0; offsetCount < IEnemyInfo.BINS; offsetCount++) {
 						double value = rollingAvg(
 								info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount],
-								1 / ((Math.pow(factorIndex - offsetCount, 2) + distanceField
-										+ velocityField + lateralField) + 1),
+								1 / ((Math.pow(factorIndex - offsetCount, 2) + distanceField + velocityField
+										+ lateralField) + 1),
 								attackLearningWeight, 1);
 						info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount] = value;
 					}
@@ -427,7 +415,7 @@ public class GuessFactorGun extends LearningGun {
 	        // Χρώμα από πράσινο (υψηλή πιθανότητα) έως κόκκινο (χαμηλή πιθανότητα)
 	        float hue = (float) ((bins[j] - minValueBins) / (maxValueBins - minValueBins) * 0.4f);
 	        paint.setColor(Color.getHSBColor(hue, 1.0f, 1.0f));
-
+	    }
 
 	    // Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
 	    FieldPoint startPoint = _mineRobot.project(distanceToTarget + 20, paintShootingAngle);
@@ -439,7 +427,8 @@ public class GuessFactorGun extends LearningGun {
 	    
 	    // Προσθήκη κεφαλίδας βέλους
 	    drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
-
+	    paint.setStroke(originalStroke);
+	    paint.setColor(originalColor);
 	} // end of onPaint(Graphics2D)
 
 	/**
@@ -454,20 +443,20 @@ public class GuessFactorGun extends LearningGun {
 	 * @param height Το ύψος της κεφαλίδας.
 	 */
 	private void drawArrowHead(Graphics2D g, double x1, double y1, double x2, double y2, int width, int height) {
-	    double dx = x2 - x1;
-	    double dy = y2 - y1;
-	    double angle = Math.atan2(dy, dx);
-	    java.awt.geom.AffineTransform at = java.awt.geom.AffineTransform.getTranslateInstance(x2, y2);
-	    at.rotate(angle - Math.PI / 2);
+		double dx = x2 - x1;
+		double dy = y2 - y1;
+		double angle = Math.atan2(dy, dx);
+		java.awt.geom.AffineTransform at = java.awt.geom.AffineTransform.getTranslateInstance(x2, y2);
+		at.rotate(angle - Math.PI / 2);
 
+		java.awt.Polygon arrowHead = new java.awt.Polygon();
+		arrowHead.addPoint(0, 0);
+		arrowHead.addPoint(-width / 2, -height);
+		arrowHead.addPoint(width / 2, -height);
 
-	    java.awt.Polygon arrowHead = new java.awt.Polygon();
-	    arrowHead.addPoint(0, 0);
-	    arrowHead.addPoint(-width / 2, -height);
-	    arrowHead.addPoint(width / 2, -height);
-
-	    g.fill(at.createTransformedShape(arrowHead));
+		g.fill(at.createTransformedShape(arrowHead));
 	}
+
 	/**
 	 * Ενημερώνει το όπλο για τις διαστάσεις του πεδίου μάχης.
 	 *
@@ -476,5 +465,10 @@ public class GuessFactorGun extends LearningGun {
 	public void setBattleField(Rectangle2D.Double _battleField) {
 		this._battlefield = _battleField;
 	} // end of setBattleField(Rectangle2D.Double)
+
+	@Override
+	public void onNewTurnEvent(StatusEvent event) {
+		return;
+	}
 
 } // end of class (GuessFactorGun

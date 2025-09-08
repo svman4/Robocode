@@ -28,7 +28,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	private static double ENERGY_LIMIT_TO_PREVENT_SHOOTING = 5;
 
 	private final static String FILENAME_FOR_READ = "info.dat";
-	private static final boolean GENNETIC_ALGORITHM_OPTIMIZING = true;
+	private static final boolean GENNETIC_ALGORITHM_OPTIMIZING = false;
 
 	/**
 	 * Το επιτρεπτό σφάλμα του όπλου για να εκτοξεύσει την σφαίρα. Αν η κατεύθυνση
