@@ -45,6 +45,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	public static int MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN = 9;
 
 	/**
+
 	 * Η ταχύτητα όταν το robot στρίβει.
 	 */
 	public static double SPEED_ON_ROBOT_TURN = 3;
@@ -53,6 +54,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	 * Η ελάχιστη απόσταση του robot απο το τοίχο.
 	 */
 	private static double WALL_MARGIN = 20;
+
 
 	public static void endOfBattle(AdvancedRobot robot, BattleEndedEvent event) {
 
@@ -205,6 +207,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	public void readFromFile(AdvancedRobot robot) {
 
+
 		try {
 			java.io.File file = robot.getDataFile(FILENAME_FOR_READ);
 			System.out.println(file.getAbsolutePath());
@@ -275,5 +278,6 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 		} catch (NumberFormatException e) {
 			robot.out.println("Error parsing number in " + FILENAME_FOR_READ + ": " + e.getMessage());
 		}
+
 	} // end of readFromFile();
 }

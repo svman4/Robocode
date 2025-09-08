@@ -60,7 +60,7 @@ public class battle {
 
         // Disable security manager
         System.setProperty("NOSECURITY", "true");
-        
+
         RobocodeEngine engine = new RobocodeEngine(new java.io.File("C:/Robocode"));
         engine.addBattleListener(new BattleObserver());
         
@@ -70,7 +70,7 @@ public class battle {
         for (RobotSpecification rep:repo) {
         	System.out.println(rep.getName());
         }
-        
+
         BattlefieldSpecification battlefield = new BattlefieldSpecification(800, 600);
         
         // Use the robot from the config file (add wildcard for repository search)

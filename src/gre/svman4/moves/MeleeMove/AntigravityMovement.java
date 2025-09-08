@@ -103,6 +103,7 @@ public class AntigravityMovement extends MelleeMove {
 
 	@Override
 	public void onPaint(Graphics2D paint) {
+
 		super.onPaint(paint);
 
 		// Αποθήκευση αρχικών ρυθμίσεων γραφικών
@@ -185,8 +186,8 @@ public class AntigravityMovement extends MelleeMove {
 				new int[] { 0, -arrowHeadSize / 2, arrowHeadSize / 2, 0 }, 4);
 
 		g.setTransform(oldTransform);
+
 	}
-	// private final FieldPoint _lastPosition;
 
 	@Override
 	public void onRoundEnded(RoundEndedEvent event) {

@@ -6,109 +6,148 @@ import java.awt.Graphics2D;
 import robocode.StatusEvent;
 
 /**
- * <center>
- * <h1>Κρατάει πληροφορίες για την επίθεση</h1></center> Μπορεί να
- * χρησιμοποιηθεί και για την δημιουργία εικονικών επιθέσεων ώστε να
- * δημιουργήθουν εικονικά στατιστικά για τους αντιπάλους αλλά ακόμα και για την
- * καταγραφή των επιθέσεων των αντιπάλων για να δημιουργηθούν στατιστικά
- * στόχευσης του. <br>
- * <h2>(07/12/2016) - Επεξεργασία κώδικα</h2> Πλέον δε χρειάζεται να καταγράφει
- * μόνο τις επιθέσεις του δικού μας robot.
- * <h2>(08/02/2021) - Εισαγωγή νέου κώδικα</h2> Εισαγωγή μεταβλητής isReal για
- * να ξέρουμε αν αυτή η επίθεση ήταν εικονική ή αν πραγματικά εξαπολύθηκε
- * επίθεση προς τον αντίπαλο
+ * <center><h1>Αντικείμενο Καταγραφής Επίθεσης</h1></center>
  * 
- * @date 30 Μαϊ 2015
+ * Αυτή η κλάση ενσωματώνει όλες τις πληροφορίες που σχετίζονται με ένα
+ * γεγονός βολής, από τη στιγμή της εκτόξευσης μέχρι την πρόσκρουση.
+ * <p>
+ * Είναι σχεδιασμένη για να είναι ευέλικτη, επιτρέποντας την καταγραφή:
+ * <ul>
+ *  <li><b>Πραγματικών επιθέσεων</b> του δικού μας ρομπότ.</li>
+ *  <li><b>Εικονικών (virtual) επιθέσεων</b> για προγνωστική ανάλυση και εκπαίδευση αλγορίθμων.</li>
+ *  <li><b>Επιθέσεων των αντιπάλων</b> για την ανάλυση της δικής τους συμπεριφοράς στόχευσης.</li>
+ * </ul>
+ * 
+ * @date 30 Μαΐ 2015
  * @author Manos Gerakianakis
- *
  */
 public class Attack {
 
+	/** 
+	 * Σημαία (flag) που καθορίζει αν η επίθεση θα σχεδιαστεί στην οθόνη. 
+	 * Χρήσιμο για debugging. 
+	 */
 	public boolean _isPainted = false;
-	/**
-	 * Η απόσταση που καλήφθηκε από την επίθεση. *
+	
+	/** 
+	 * Η τρέχουσα απόσταση που έχει διανύσει η σφαίρα από το σημείο εκκίνησης.
+	 * Ενημερώνεται συνεχώς με βάση τον χρόνο του παιχνιδιού και την ταχύτητα της σφαίρας.
 	 */
 	public long coverDistance;
-	/**
-	 * Αποθηκεύει στοιχεία του στόχου, όταν τον χτύπησε η επίθεση
+	
+	/** 
+	 * Το "αποτύπωμα" του στόχου <b>κατά τη στιγμή της πρόσκρουσης</b>.
+	 * <p>
+	 * Αυτό το πεδίο είναι ο πιο αξιόπιστος δείκτης για μια επιτυχημένη βολή.
 	 */
 	public AttackLog hitTargetLog;
-	/**
-	 * Αποθηκεύει στοιχεία του στόχου όταν άρχισε η επίθεση.
+	
+	/** 
+	 * Το "αποτύπωμα" του στόχου <b>κατά τη στιγμή της εκτόξευσης</b>.
+	 * <p>
+	 * Κρίσιμο για αλγόριθμους εκμάθησης, καθώς συνδέει την αρχική κατάσταση με το τελικό αποτέλεσμα.
 	 */
 	public AttackLog targetLog;
-	/**
-	 * Το robot στόχος
-	 *
+	
+	/** 
+	 * Αναφορά στην κατάσταση (RobotState) του ρομπότ που αποτελεί τον στόχο.
 	 */
 	public RobotState targetRobot;
-	/**
-	 * Αποθηκεύει στοιχεία του επιτιθέμενου όταν εξάπελυσε την επίθεση.
+	
+	/** 
+	 * Το "αποτύπωμα" του ρομπότ που εκτέλεσε τη βολή, <b>κατά τη στιγμή της εκτόξευσης</b>.
 	 */
-
 	public AttackLog shooterLog;
 
-	/**
-	 * Το robot που εξαπέλησε την επίθεση
+	/** 
+	 * Αναφορά στην κατάσταση (RobotState) του ρομπότ που εκτέλεσε τη βολή.
 	 */
 	public RobotState shootingRobot;
 
-	/**
-	 * Ο χρόνος που ξεκίνησε η επίθεση.
+	/** 
+	 * Ο χρόνος του παιχνιδιού (game time) κατά τον οποίο ξεκίνησε η επίθεση.
 	 */
 	public long startTime;
 
-	/**
-	 * Η ταχύτητα της σφαίρας.
+	/** 
+	 * Η ταχύτητα της σφαίρας, η οποία υπολογίζεται από την ισχύ της βολής (firepower).
 	 */
 	public double velocity;
-	/**
-	 * O χρόνος που χτύπησε η επίθεση.
-	 *
+	
+	/** 
+	 * Ο χρόνος του παιχνιδιού (game time) κατά τον οποίο η σφαίρα χτύπησε έναν στόχο.
 	 */
 	public long _hitTime;
-	/**
-	 * True αν αυτή η επίθεση είναι αληθινή.
+	
+	/** 
+	 * Σημαία που δείχνει αν η επίθεση αντιστοιχεί σε πραγματική σφαίρα (`true`) 
+	 * ή αν είναι εικονική για προσομοίωση (`false`).
 	 */
 	private boolean isReal;
 
+	/**
+	 * Προκαθορισμένος κατασκευαστής.
+	 */
 	public Attack() {
 
 	} // end of constructor()
 
+	/**
+	 * Κύριος κατασκευαστής για τη δημιουργία ενός νέου γεγονότος επίθεσης.
+	 * 
+	 * @param time Ο τρέχων χρόνος του παιχνιδιού (game time).
+	 * @param me Η κατάσταση του ρομπότ που επιτίθεται.
+	 * @param target Η κατάσταση του ρομπότ που στοχεύεται.
+	 */
 	public Attack(long time, RobotState me, RobotState target) {
 		this();
-		startTime = time;
-		shootingRobot = me;
-		// Αποθηκεύει τις πληροφορίες που χρειάζεται απο το shootingRobot.
-		shooterLog = new AttackLog(me);
-		targetRobot = target;
-		// Αποθηκεύει τις πληροφορίες που χρειάζεται απο το targetRobot.
-		targetLog = new AttackLog(target);
-		shooterLog.advancingVelocity = me.getAdvancingVelocity(target);
-		shooterLog.literalVelocity = me.getLateralVelocity(target);
-		targetLog.advancingVelocity = target.getAdvancingVelocity(me);
-		targetLog.literalVelocity = target.getLateralVelocity(me);
+		this.startTime = time;
+		this.shootingRobot = me;
+		this.shooterLog = new AttackLog(me); // Αποθηκεύει τις πληροφορίες που χρειάζεται απο το shootingRobot.
+		this.targetRobot = target;
+		this.targetLog = new AttackLog(target); // Αποθηκεύει τις πληροφορίες που χρειάζεται απο το targetRobot.
+		
+		// Υπολογισμός και αποθήκευση σχετικών ταχυτήτων
+		this.shooterLog.advancingVelocity = me.getAdvancingVelocity(target);
+		this.shooterLog.literalVelocity = me.getLateralVelocity(target);
+		this.targetLog.advancingVelocity = target.getAdvancingVelocity(me);
+		this.targetLog.literalVelocity = target.getLateralVelocity(me);
 	} // end of constructor (long,Enemy)
 
 	/**
-	 * Ελέγχει αν η επίθεση έφτασε το στόχο.
-	 *
-	 * @return true - Αν έφτασε στο στόχο(χωρίς να ελέχθει αν πέτυχε η επίθεση).<br>
-	 *         false - Αν δεν έφτασε.
+	 * Ελέγχει αν το "κύμα" της επίθεσης έχει φτάσει στη θέση του στόχου.
+	 * <p>
+	 * Δεν επιβεβαιώνει την πρόσκρουση, αλλά υποδεικνύει ότι η απόσταση που έχει
+	 * διανύσει η σφαίρα είναι μεγαλύτερη ή ίση από την απόσταση του στόχου.
+	 * 
+	 * @return true - Αν το κύμα έχει καλύψει την απόσταση μέχρι τον στόχο.<br>
+	 *         false - Αν δεν την έχει καλύψει ακόμα.
 	 */
 	public boolean goesToTarget() {
 		final double distanceToEnemy = shooterLog.robotPoint.distance(targetRobot);
 		return distanceToEnemy < (coverDistance - ERROR_DISTANCE_FOR_COVERDISTANCE);
 	} // end of hitOnTarget(RobotState,long)
 
+	/** Σταθερά για την ανοχή σφάλματος στον υπολογισμό της απόστασης. */
 	private static final int ERROR_DISTANCE_FOR_COVERDISTANCE = 18;
 
+	/**
+	 * Καταγράφει τις πληροφορίες του στόχου τη στιγμή της πρόσκρουσης.
+	 *  
+	 * @param time Ο χρόνος του παιχνιδιού (game time) κατά τον οποίο έγινε η πρόσκρουση.
+	 */
 	public void saveTargetInfo(long time) {
-		hitTargetLog = new AttackLog(targetRobot);
-		_hitTime = time;
+		this.hitTargetLog = new AttackLog(targetRobot);
+		this._hitTime = time;
 	} // end of saveTargetInfo
 
+	/**
+	 * Σχεδιάζει την οπτική αναπαράσταση της επίθεσης στην αρένα.
+	 * <p>
+	 * Συνήθως σχεδιάζει έναν επεκτεινόμενο κύκλο από το σημείο εκκίνησης της βολής.
+	 * 
+	 * @param paint Το αντικείμενο Graphics2D που χρησιμοποιείται για τη ζωγραφική.
+	 */
 	public void onPaint(Graphics2D paint) {
 		if (!_isPainted) {
 			return;
@@ -119,7 +158,7 @@ public class Attack {
 		paint.drawOval((int) (shooterLog.robotPoint.x - coverDistance), (int) (shooterLog.robotPoint.y - coverDistance),
 				(int) (2 * coverDistance), (int) (2 * coverDistance));
 
-		/* Σχεδιάζει το σημείο απ όπου ξεκίνησε η επίθεση. */
+		/* Σχεδιάζει το σημείο απ' όπου ξεκίνησε η επίθεση. */
 		paint.fillOval((int) (shooterLog.robotPoint.x - 2), (int) (shooterLog.robotPoint.y - 2), 4, 4);
 		// Σχεδιάζει το στόχο που έχει αυτή η επίθεση.
 		paint.fillOval((int) (targetRobot.x - 2), (int) (targetRobot.y - 2), 4, 4);
@@ -127,17 +166,20 @@ public class Attack {
 	} // end of onPaint(Graphics2D)
 
 	/**
-	 * Εκτελείται στο τέλος κάθε γύρου.
-	 *
-	 * @param event
+	 * Εκτελείται σε κάθε tick του παιχνιδιού για να ενημερώσει την κατάσταση της επίθεσης.
+	 * <p>
+	 * Κυρίως, ενημερώνει την απόσταση που έχει διανύσει η σφαίρα ({@link #coverDistance}).
+	 * 
+	 * @param event Το τρέχον γεγονός κατάστασης του Robocode.
 	 */
 	public void onStatus(StatusEvent event) {
 		coverDistance = (long) ((event.getTime() - startTime) * velocity);
 	} // end of onStatus(StatusEvent)
 
-//    public void timeNowIs(long timeNow) {
-//        coverDistance = (long) ((timeNow - startTime) * velocity);
-//    } // end of timeNowIs(long)
+	/**
+	 * Δημιουργεί μια συμβολοσειρά που αναπαριστά τα δεδομένα της επίθεσης,
+	 * συνήθως για αποθήκευση σε αρχείο ή για logging.
+	 */
 	@Override
 	public String toString() {
 		StringBuilder text = new StringBuilder(100);
@@ -153,17 +195,61 @@ public class Attack {
 	}
 
 	/**
-	 * Επιστρέφει true αν η επίθεση ειναι αληθινή, περιγράφει δηλαδή αν αυτή η
-	 * επίθεση δημιουργήθηκε όταν έφυγε και σφαίρα προς τον αντίπαλο.
+	 * Επιστρέφει true αν η επίθεση είναι πραγματική (δηλαδή, έχει εκτοξευθεί σφαίρα).
 	 * 
-	 * @return true - Αν η επίθεση είναι αληθινή<br>
-	 *         false - Αν δεν είναι.
+	 * @return true - Αν η επίθεση είναι αληθινή.<br>
+	 *         false - Αν είναι εικονική.
 	 */
 	public boolean isReal() {
 		return isReal;
 	} // end of isReal()
 
+	/**
+	 * Ορίζει αν η επίθεση είναι πραγματική ή εικονική.
+	 * @param real Η τιμή για τον ορισμό της σημαίας isReal.
+	 */
 	public void isReal(boolean real) {
 		this.isReal = real;
 	} // end of isReal(boolean)
-} // end of private class VirtualAttack
+
+	/**
+	 * Επιστρέφει τον χρόνο εκκίνησης της επίθεσης.
+	 * @return Ο χρόνος του παιχνιδιού (game time) κατά τον οποίο ξεκίνησε η επίθεση.
+	 */
+	public long getStartTime() {
+		return startTime;
+	}
+	/**
+	 * Υπολογίζει τη διαφορά γωνίας μεταξύ της αρχικής κατεύθυνσης στόχευσης και της πραγματικής κατεύθυνσης πρόσκρουσης.
+	 * <p>
+	 * Αυτή η μέθοδος είναι κρίσιμη για την αξιολόγηση της ακρίβειας ενός πυροβολισμού και την εκπαίδευση αλγορίθμων στόχευσης.
+	 * Μια τιμή κοντά στο 0 υποδηλώνει ακριβή βολή.
+	 *
+	 * @return Η διαφορά γωνίας σε ακτίνια (radians) μεταξύ της αρχικής γωνίας και της γωνίας πρόσκρουσης.
+	 *         Θετική τιμή υποδηλώνει απόκλιση προς τη μία πλευρά, αρνητική προς την άλλη.
+	 *         Επιστρέφει 0.0 αν το {@code hitTargetLog} είναι null (δηλαδή, αν η βολή δεν χτύπησε ποτέ).
+	 */
+	public double getAttackingDiffAngle() {
+		// Εάν η βολή δεν χτύπησε ποτέ, δεν υπάρχει διαφορά γωνίας πρόσκρουσης.
+		if (hitTargetLog == null) {
+			return 0.0;
+		}
+
+		/**
+		 * Η γωνία από το ρομπότ που πυροβόλησε προς τη θέση του στόχου
+		 * τη στιγμή που ξεκίνησε η επίθεση (εκτόξευση σφαίρας).
+		 * Αυτή είναι η γωνία που στόχευσε το ρομπότ.
+		 */
+		double startAngle = shooterLog.robotPoint.getAngleTo(this.targetLog.robotPoint);
+
+		/**
+		 * Η γωνία από το ρομπότ που πυροβόλησε προς τη θέση του στόχου
+		 * τη στιγμή που η σφαίρα έφτασε (ή θα έφτανε) στον στόχο.
+		 * Αυτή είναι η πραγματική γωνία πρόσκρουσης.
+		 */
+		double onEndAngle = shooterLog.robotPoint.getAngleTo(this.hitTargetLog.robotPoint);
+
+		// Υπολογισμός της διαφοράς γωνίας.
+		return onEndAngle - startAngle;
+	} // end of getAttackingDiffAngle
+} // end of class Attack

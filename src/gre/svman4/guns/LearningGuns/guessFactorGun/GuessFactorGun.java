@@ -195,33 +195,33 @@ public class GuessFactorGun extends LearningGun {
 
 	@Override
 	public GunInformation getFiringInformation() {
-		if (_target == null || _target.alive == false) {
+		if (this.target == null || target.alive == false) {
 			// Αν ο στόχος είναι νεκρός ή δεν έχει ορισθεί ακόμη επιστρέφει χωρίς
 			// αποτέλεσμα.
 			return null;
 		}
 		// Επιστρέφει τις πληροφορίες που υπάρχουν για το στόχο.
-		EnemyInfo info = enemies.get(_target.name);
+		EnemyInfo info = enemies.get(target.name);
 
 		if (info == null) {
 			// Αν δεν υπάρχει ο αντίπαλος, τότε τον εισάγει και επιστρέφει τις
 			// πληροφορίες.
 			// Προστασία σε περίπτωση που δεν έχει εισαχθεί ο στόχος με την
 			// insertEnemy
-			insertEnemy(_target);
-			info = enemies.get(_target.name);
+			insertEnemy(target);
+			info = enemies.get(target.name);
 
 		}
 		GunInformation shootingInfo = new GunInformation();
 		// Υπολογίζει την δύναμη της σφαίρας
 		shootingInfo.bulletPower = bulletPowerCalculator.calculate(_mineRobot,
-				_target);
+				target);
 		// shootingInfo.bulletPower = CalculateBulletPower.calculate(_mineRobot,
 		// _target);
 
 		// Απο τις πληροφορίες που έχουμε, επιστρέφει ένα πίνακα με τις τιμές για
 		// την τρέχον κατάσταση.
-		double[] factors = getFactors(_target, info);
+		double[] factors = getFactors(target, info);
 		// Θεωρούμε το μεσαίο πιο σημαντικό, μέχρι να βρεθεί το σημαντικότερο.
 		// Σημαντικότερο είναι αυτό με την μεγαλύτερη αξία, μιας και σε αυτή τη
 		// γωνία έχει εμφανιστεί περισσότερες φορές ο στόχος.
@@ -251,12 +251,12 @@ public class GuessFactorGun extends LearningGun {
 	 * @return Η γωνία στόχευσης σε rad.
 	 */
 	private double getShootingAngle(int mostVisitedBin, double bulletPower) {
-		double directAngle = _mineRobot.getAngleTo(_target);
+		double directAngle = _mineRobot.getAngleTo(target);
 
-		double binWidth = _target.getMaxEscapeAngle(Rules.getBulletSpeed(1))
+		double binWidth = target.getMaxEscapeAngle(Rules.getBulletSpeed(1))
 				/ (double) ((IEnemyInfo.BINS - 1) / 2);
 
-		double angle = _mineRobot.getLateralDirection(_target) * binWidth
+		double angle = _mineRobot.getLateralDirection(target) * binWidth
 				* (mostVisitedBin - ((IEnemyInfo.BINS - 1) / 2));
 
 		double shootingAngle = directAngle + angle;
@@ -315,16 +315,10 @@ public class GuessFactorGun extends LearningGun {
 	public void onNewLearningAttackFound(Attack attack) {
 		AttackLog shooterLog = attack.shooterLog;
 		AttackLog targetLog = attack.targetLog;
-		AttackLog hitTargetLog = attack.hitTargetLog;
 
 		int factorIndex;
 
-		/* Υπολογίζει το segment απόκλισης απο την ευθεία. */
-		final double directAngle = shooterLog.robotPoint
-				.getAngleTo(targetLog.robotPoint);
-
-		final double offsetAngle = shooterLog.robotPoint
-				.getAngleTo(hitTargetLog.robotPoint) - directAngle;
+		final double offsetAngle = attack.getAttackingDiffAngle();
 
 		final double factor = Utils.normalRelativeAngle(offsetAngle)
 				/ shooterLog.robotPoint.getMaxEscapeAngle(attack.velocity)
@@ -388,57 +382,56 @@ public class GuessFactorGun extends LearningGun {
 
 	@Override
 	public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
-		_target = newTargetEvent.getTarget();
-		if (_target == null) {
+		target = newTargetEvent.getTarget();
+		if (target == null) {
 			return;
 		}
-		EnemyInfo test = enemies.get(_target.name);
+		EnemyInfo test = enemies.get(target.name);
 		if (test == null) {
-			insertEnemy(_target);
+			insertEnemy(target);
 		}
 	} // end of onNewTargetEvent(NewTargetEvent)
 
 	@Override
 	public void onPaint(Graphics2D paint) {
-		if (_target == null || _target.alive == false) {
-			return;
-		}
+	    if (target == null || !target.alive) {
+	        return;
+	    }
 
-		double distanceToTarget = _mineRobot.distance(_target) - 20;
+	    // Αποθήκευση αρχικών ρυθμίσεων για επαναφορά
+	    java.awt.Stroke originalStroke = paint.getStroke();
+	    java.awt.Color originalColor = paint.getColor();
 
-		EnemyInfo info = enemies.get(_target.name);
+	    double distanceToTarget = _mineRobot.distance(target) - 20;
+	    EnemyInfo info = enemies.get(target.name);
+	    double[] bins = getFactors(target, info);
+	    assert bins != null && bins.length > 0;
 
-		double bins[] = getFactors(_target, info);
-		assert bins != null;
-		assert bins.length > 0;
+	    // Υπολογισμός ελάχιστης και μέγιστης τιμής για κανονικοποίηση χρωμάτων
+	    double maxValueBins = bins[0];
+	    double minValueBins = bins[0];
+	    for (int j = 1; j < bins.length; j++) {
+	        if (bins[j] < minValueBins) {
+	            minValueBins = bins[j];
+	        } else if (bins[j] > maxValueBins) {
+	            maxValueBins = bins[j];
+	        }
+	    }
 
-		// Υπολογίζει την μικρότερη και μεγαλύτερη τιμή που έχει ο πίνακας.
-		// Χρησιμοποιείται για την επιλογή του χρώματος.
-		double maxValueBins = bins[0];
-		double minValueBins = bins[0];
-		for (int j = 1; j < bins.length; j++) {
-			if (bins[j] < minValueBins) {
-				minValueBins = bins[j];
-			} else if (bins[j] > maxValueBins) {
-				maxValueBins = bins[j];
-			}
-		}
+	    // Σχεδίαση των bins ως κύκλους με βαθμωτό χρώμα και μέγεθος
+	    FieldPoint temp1 = new FieldPoint();
+	    for (int j = 0; j < bins.length; j++) {
+	        double angle = getShootingAngle(j, 3);
+	        temp1.setLocation(_mineRobot.project(distanceToTarget, angle));
 
-		FieldPoint temp1 = new FieldPoint();
-		for (int j = 0; j < bins.length; j++) {
-			// Για κάθε κελί που υπάρχει στο φάκελο σχεδιάζει μια κουκκίδα. Όσο πιο
-			// πράσινη τόσο πιο πιθανό να είναι εκεί ο αντίπαλος.
-			double angle = getShootingAngle(j, 3);
-			temp1.setLocation(_mineRobot.project(distanceToTarget, angle));
-			paint.setStroke(getStroke(minValueBins, bins[j], maxValueBins));
-			paint.setColor(getColor(minValueBins, bins[j], maxValueBins));
-			paint.fillOval((int) temp1.x - 2, (int) temp1.y - 2, 4, 4);
-		}
+	        // Χρώμα από πράσινο (υψηλή πιθανότητα) έως κόκκινο (χαμηλή πιθανότητα)
+	        float hue = (float) ((bins[j] - minValueBins) / (maxValueBins - minValueBins) * 0.4f);
+	        paint.setColor(Color.getHSBColor(hue, 1.0f, 1.0f));
 
 
 	    // Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
-	    FieldPoint startPoint = _mineRobot.project(distanceToTarget - 40, paintShootingAngle);
-	    FieldPoint endPoint = _mineRobot.project(distanceToTarget - 10, paintShootingAngle);
+	    FieldPoint startPoint = _mineRobot.project(distanceToTarget + 20, paintShootingAngle);
+	    FieldPoint endPoint = _mineRobot.project(distanceToTarget - 20, paintShootingAngle);
 	    
 	    paint.setColor(Color.RED);
 	    paint.setStroke(new java.awt.BasicStroke(2));
@@ -448,6 +441,7 @@ public class GuessFactorGun extends LearningGun {
 	    drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
 
 	} // end of onPaint(Graphics2D)
+
 	/**
 	 * Σχεδιάζει την κεφαλίδα ενός βέλους.
 	 * 
@@ -465,6 +459,7 @@ public class GuessFactorGun extends LearningGun {
 	    double angle = Math.atan2(dy, dx);
 	    java.awt.geom.AffineTransform at = java.awt.geom.AffineTransform.getTranslateInstance(x2, y2);
 	    at.rotate(angle - Math.PI / 2);
+
 
 	    java.awt.Polygon arrowHead = new java.awt.Polygon();
 	    arrowHead.addPoint(0, 0);

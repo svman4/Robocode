@@ -9,6 +9,8 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
+
+import robocode.BattleEndedEvent;
 import robocode.ScannedRobotEvent;
 
 /**
@@ -18,7 +20,9 @@ import robocode.ScannedRobotEvent;
 public abstract class Gun {
 
 	protected RobotState _mineRobot;
-
+	public void onBattleEnded(BattleEndedEvent event) {
+		
+	} // end of onBattleEnded
 	public Gun(RobotState mineRobot ) {
 		_mineRobot = mineRobot;
 	}
@@ -26,13 +30,13 @@ public abstract class Gun {
 	/**
 	 * 
 	 * @param value
-	 *          Η τρέχον τιμή
+	 *          Ξ— Ο„Ο�Ξ­Ο‡ΞΏΞ½ Ο„ΞΉΞΌΞ®
 	 * @param newEntry
-	 *          Η νέα τιμή που θα εισαχθεί
+	 *          Ξ— Ξ½Ξ­Ξ± Ο„ΞΉΞΌΞ® Ο€ΞΏΟ… ΞΈΞ± ΞµΞΉΟƒΞ±Ο‡ΞΈΞµΞ―
 	 * @param n
-	 *          το πλήθος των τιμών που υπάρχουν
+	 *          Ο„ΞΏ Ο€Ξ»Ξ®ΞΈΞΏΟ‚ Ο„Ο‰Ξ½ Ο„ΞΉΞΌΟ�Ξ½ Ο€ΞΏΟ… Ο…Ο€Ξ¬Ο�Ο‡ΞΏΟ…Ξ½
 	 * @param weighting
-	 *          Το βάρος κάθε νέας τιμής.
+	 *          Ξ¤ΞΏ Ξ²Ξ¬Ο�ΞΏΟ‚ ΞΊΞ¬ΞΈΞµ Ξ½Ξ­Ξ±Ο‚ Ο„ΞΉΞΌΞ®Ο‚.
 	 * @return
 	 */
 	public static double rollingAvg(double value, double newEntry, double n,
@@ -45,17 +49,17 @@ public abstract class Gun {
 	} // end of limit(double,double,double)
 
 	/**
-	 * Επιστρέφει πληροφορίες στόχευσης.
+	 * Ξ•Ο€ΞΉΟƒΟ„Ο�Ξ­Ο†ΞµΞΉ Ο€Ξ»Ξ·Ο�ΞΏΟ†ΞΏΟ�Ξ―ΞµΟ‚ ΟƒΟ„Ο�Ο‡ΞµΟ…ΟƒΞ·Ο‚.
 	 * 
 	 * @param enemy
-	 *          Ο εχθρός- στόχος. Παίρνει πληροφορίες σχετικές με την κίνηση του
-	 *          και ότι άλλο απαιτείται για την σωστή στόχευση.
+	 *          Ξ� ΞµΟ‡ΞΈΟ�Ο�Ο‚- ΟƒΟ„Ο�Ο‡ΞΏΟ‚. Ξ Ξ±Ξ―Ο�Ξ½ΞµΞΉ Ο€Ξ»Ξ·Ο�ΞΏΟ†ΞΏΟ�Ξ―ΞµΟ‚ ΟƒΟ‡ΞµΟ„ΞΉΞΊΞ­Ο‚ ΞΌΞµ Ο„Ξ·Ξ½ ΞΊΞ―Ξ½Ξ·ΟƒΞ· Ο„ΞΏΟ…
+	 *          ΞΊΞ±ΞΉ Ο�Ο„ΞΉ Ξ¬Ξ»Ξ»ΞΏ Ξ±Ο€Ξ±ΞΉΟ„ΞµΞ―Ο„Ξ±ΞΉ Ξ³ΞΉΞ± Ο„Ξ·Ξ½ ΟƒΟ‰ΟƒΟ„Ξ® ΟƒΟ„Ο�Ο‡ΞµΟ…ΟƒΞ·.
 	 * @return
 	 */
 	public abstract GunInformation getFiringInformation();
 
 	/**
-	 * Στο τέλος κάθε γύρου αποθηκεύει πληροφορίες απαραίτητες για την στόχευση.
+	 * Ξ£Ο„ΞΏ Ο„Ξ­Ξ»ΞΏΟ‚ ΞΊΞ¬ΞΈΞµ Ξ³Ο�Ο�ΞΏΟ… Ξ±Ο€ΞΏΞΈΞ·ΞΊΞµΟ�ΞµΞΉ Ο€Ξ»Ξ·Ο�ΞΏΟ†ΞΏΟ�Ξ―ΞµΟ‚ Ξ±Ο€Ξ±Ο�Ξ±Ξ―Ο„Ξ·Ο„ΞµΟ‚ Ξ³ΞΉΞ± Ο„Ξ·Ξ½ ΟƒΟ„Ο�Ο‡ΞµΟ…ΟƒΞ·.
 	 * 
 	 * @param event
 	 * @param me
@@ -64,11 +68,11 @@ public abstract class Gun {
 	};
 
 	/**
-	 * Αποθηκεύει χρήσιμες πληροφορίες που χρειάζεται για την στόχευση του, το
-	 * όπλο.
+	 * Ξ‘Ο€ΞΏΞΈΞ·ΞΊΞµΟ�ΞµΞΉ Ο‡Ο�Ξ®ΟƒΞΉΞΌΞµΟ‚ Ο€Ξ»Ξ·Ο�ΞΏΟ†ΞΏΟ�Ξ―ΞµΟ‚ Ο€ΞΏΟ… Ο‡Ο�ΞµΞΉΞ¬Ξ¶ΞµΟ„Ξ±ΞΉ Ξ³ΞΉΞ± Ο„Ξ·Ξ½ ΟƒΟ„Ο�Ο‡ΞµΟ…ΟƒΞ· Ο„ΞΏΟ…, Ο„ΞΏ
+	 * Ο�Ο€Ξ»ΞΏ.
 	 * 
 	 * @param event
-	 *          Οι πληροφορίες που δίνονται από το radar του _mineRobot.
+	 *          Ξ�ΞΉ Ο€Ξ»Ξ·Ο�ΞΏΟ†ΞΏΟ�Ξ―ΞµΟ‚ Ο€ΞΏΟ… Ξ΄Ξ―Ξ½ΞΏΞ½Ο„Ξ±ΞΉ Ξ±Ο€Ο� Ο„ΞΏ radar Ο„ΞΏΟ… _mineRobot.
 	 * 
 	 */
 	public void onScannedRobot(ScannedRobotEvent event) {
@@ -82,21 +86,12 @@ public abstract class Gun {
 	}
 
 	/**
-	 * Επιστρέφει το όνομα του όπλου.
+	 * Ξ•Ο€ΞΉΟƒΟ„Ο�Ξ­Ο†ΞµΞΉ Ο„ΞΏ Ο�Ξ½ΞΏΞΌΞ± Ο„ΞΏΟ… Ο�Ο€Ξ»ΞΏΟ….
 	 * 
 	 * @return
 	 */
 	public abstract String getName();
 
-	protected Color getColor(double lower, double val, double higher) {
-		final double range = higher - lower;
-		final double value = Math.min(range, Math.max(val - lower, 0));
-		final double H = (value) / (range) * 0.4; // Hue (note 0.4 = Green, see
-		// huge
-		final double S = 0.9; // Saturation
-		final double B = 0.9; // Brightness
-		return Color.getHSBColor((float) H, (float) S, (float) B);
-	} // end of getColor(double,double,double)
 
 	protected Stroke getStroke(double min, double d, double max) {
 		final double range = max - min;
@@ -112,7 +107,26 @@ public abstract class Gun {
 	 * @param bulletSpeed
 	 * @return
 	 */
-	protected double geBulletPower(double bulletSpeed) {
+	protected double getBulletPower(double bulletSpeed) {
 		return  (20 - bulletSpeed) / 3;
 	}
+	/**
+	 * Επιστρέφει ένα χρώμα ανάλογα με την αξία του σημείου. Όσο πιο πρασινό είναι
+	 * το χρώμα που επιστρέφει τόσο καλύτερο είναι το σημείο.
+	 *
+	 * @param lower
+	 * @param val
+	 * @param higher
+	 * @return
+	 */
+	public Color getColor(double lower, double val, double higher) {
+		final double range = higher - lower;
+		final double value = Math.min(range, Math.max(val - lower, 0));
+		final double H = (range - value) / range * 0.4; // Hue (note 0.4 = Green,
+		// see
+		// huge
+		final double S = 0.9; // Saturation
+		final double B = 0.9; // Brightness
+		return Color.getHSBColor((float) H, (float) S, (float) B);
+	} // end of getColor(double,double,double)
 } // end of Gun
