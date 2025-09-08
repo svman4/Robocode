@@ -14,14 +14,16 @@ import gre.svman4.guns.GunInformation;
 import gre.svman4.guns.ICalculateBulletPower;
 import gre.svman4.guns.LearningGuns.LearningGun;
 import gre.svman4.guns.LearningGuns.NeuralNetwork;
+import gre.svman4.useful.IBattleStatusListener;
 import gre.svman4.useful.RobotState;
 import gre.svman4.useful.SuccessRateBuffer;
 import robocode.AdvancedRobot;
 import robocode.RobocodeFileOutputStream;
 import robocode.RoundEndedEvent;
 import robocode.Rules;
+import robocode.StatusEvent;
 
-public class DeepQLearningGun extends LearningGun {
+public class DeepQLearningGun extends LearningGun implements IBattleStatusListener {
 	private static final int NUM_INPUTS = 5;
 	private static final int NUM_ACTIONS = 40; // -15 to +15 degrees converted to radian equivalents
 	private static final double MAX_ANGLE = 2 * Math.toRadians(20); // Maximum angle in radians
@@ -326,4 +328,10 @@ public class DeepQLearningGun extends LearningGun {
 	public void setbattleField(java.awt.geom.Rectangle2D.Double _battleField) {
 		maxDistance = Math.sqrt(Math.pow(_battleField.width, 2) + Math.pow(_battleField.height, 2));
 	} // end of setbattleField
+
+	@Override
+	public void onNewTurnEvent(StatusEvent event) {
+		return;
+	}
+	
 } // end of class

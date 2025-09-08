@@ -3,11 +3,12 @@ package gre.svman4.guns.LearningGuns;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+
 import gre.svman4.INewLearningAttackFoundListener;
 import gre.svman4.guns.Gun;
 import gre.svman4.guns.INewTargetListener;
 import gre.svman4.guns.NewTargetEvent;
-import gre.svman4.useful.IOnRoundEndListener;
+import gre.svman4.useful.IBattleStatusListener;
 import gre.svman4.useful.RobotState;
 import robocode.RoundEndedEvent;
 
@@ -18,8 +19,7 @@ import robocode.RoundEndedEvent;
  * @author Manos Gerakianakis
  * @date 21/12/2016
  */
-public abstract class LearningGun extends Gun implements INewTargetListener, INewLearningAttackFoundListener,IOnRoundEndListener {
-
+public abstract class LearningGun extends Gun implements INewTargetListener, INewLearningAttackFoundListener,IBattleStatusListener {
 	// Σταθερές για τη σχεδίαση του δείκτη στόχου
 	private static final int TARGET_INDICATOR_RADIUS = 9;
 	private static final int TARGET_INDICATOR_DIAMETER = TARGET_INDICATOR_RADIUS * 2;

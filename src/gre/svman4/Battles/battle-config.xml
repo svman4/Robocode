@@ -5,11 +5,11 @@
 	<myRobot>gre.svman4.Leonidas</myRobot>
 	<!-- Λίστα με τα πλήρη ονόματα των αντίπαλων robots -->
 	<opponents>
-<!-- 		<opponent>el33t.EL33tGangstarr2</opponent>
+ 		<opponent>el33t.EL33tGangstarr2</opponent>
 		<opponent>jgap.JGAP6139</opponent>
 		<opponent>ender.EnderRobot</opponent>
 		<opponent>gtf.robocode.Strafer</opponent>
-		<opponent>spinnercat.haiku.Refrigerator</opponent> -->
+		<opponent>spinnercat.haiku.Refrigerator</opponent> 
 		<opponent>gre.svman4.Morfeas</opponent>
 	</opponents>
 
