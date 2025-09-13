@@ -18,8 +18,8 @@ import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.guns.NoGun;
 import gre.svman4.guns.TargetSelector;
 import gre.svman4.guns.LearningGuns.VirtualAttackController;
-import gre.svman4.guns.LearningGuns.DeepQGun.DeepQLearningGun;
 import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
+import gre.svman4.guns.LearningGuns.nnGun.NNGun;
 import gre.svman4.guns.OneVsOne.LinearTargetingGun;
 import gre.svman4.guns.mellee.AreaTargetingGun;
 import gre.svman4.moves.Move;
@@ -786,14 +786,14 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 //		guessFactorGun.setBattleField(_battleField);
 //		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
 
-		DeepQLearningGun DQLGun = new DeepQLearningGun(_me, this,new CalculateBulletPower());
-		targetSelector.addNewTargetListener(DQLGun);
-		virtualAttackController.addNewLearningAttackListener(DQLGun);
+		NNGun NNGun = new NNGun(_me,new CalculateBulletPower(),this);
+		targetSelector.addNewTargetListener(NNGun);
+		virtualAttackController.addNewLearningAttackListener(NNGun);
 		
-		DQLGun.setbattleField(_battleField);
-		battleStatusListener.add(DQLGun);
+		NNGun.setbattleField(_battleField);
+		battleStatusListener.add(NNGun);
 		
-		_guns[Strategy.OneVsOne.ordinal()] = DQLGun;
+		_guns[Strategy.OneVsOne.ordinal()] = NNGun;
 
 
 		// Ρύθμιση όπλου για την στρατηγική RAM

@@ -5,13 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3fc91d24-08c4-454a-8505-35892553db64" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/nnGun/NNGun.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/robot_stats.properties" beforeDir="false" afterPath="$PROJECT_DIR$/robot_stats.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/Battles/battle-config.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/Battles/battle-config.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/gre/svman4/Leonidas.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/Leonidas.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/DeepQGun/DeepQLearningGun.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/DeepQGun/DeepQLearningGun.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/LearningGun.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/LearningGun.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/ktreeGun/KTreeGun.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/NeuralNetwork.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/NeuralNetwork.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/GuessFactorGun.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/GuessFactorGun.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -61,7 +59,7 @@
   "keyToString": {
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "NNGun-Create",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/svman4/RobocodeTournament"

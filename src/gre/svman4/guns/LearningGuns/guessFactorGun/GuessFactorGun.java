@@ -251,7 +251,7 @@ public class GuessFactorGun extends LearningGun {
 	private double getShootingAngle(int mostVisitedBin, double bulletPower) {
 		double directAngle = _mineRobot.getAngleTo(target);
 
-		double binWidth = target.getMaxEscapeAngle(Rules.getBulletSpeed(1)) / (double) ((IEnemyInfo.BINS - 1) / 2);
+		double binWidth = target.getMaxEscapeAngle(Rules.getBulletSpeed(bulletPower)) / (double) ((IEnemyInfo.BINS - 1) / 2);
 
 		double angle = _mineRobot.getLateralDirection(target) * binWidth
 				* (mostVisitedBin - ((IEnemyInfo.BINS - 1) / 2));
@@ -415,6 +415,7 @@ public class GuessFactorGun extends LearningGun {
 	        // Χρώμα από πράσινο (υψηλή πιθανότητα) έως κόκκινο (χαμηλή πιθανότητα)
 	        float hue = (float) ((bins[j] - minValueBins) / (maxValueBins - minValueBins) * 0.4f);
 	        paint.setColor(Color.getHSBColor(hue, 1.0f, 1.0f));
+	        
 	    }
 
 	    // Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
