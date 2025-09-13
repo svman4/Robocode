@@ -68,12 +68,12 @@ public class DeepQLearningGun extends LearningGun {
 		// Κατασκευή της αρχικής κατάστασης (state) από την επίθεση
 		double[] initialState = new double[NUM_INPUTS];
 		double distance = attack.shooterLog.robotPoint.distance(attack.targetLog.robotPoint);
-		double velocity = attack.targetLog.robotPoint.velocity;
 		double heading = attack.targetLog.robotPoint.heading;
 		double advancingVelocity = attack.targetLog.advancingVelocity;
+		double literalVelocity=attack.targetLog.literalVelocity;
 		double bulletPower = this.getBulletPower(attack.velocity);
 		// Το αρχικό state
-		initialState = getState(distance, velocity, heading, advancingVelocity, bulletPower);
+		initialState = getState(distance, heading, advancingVelocity,literalVelocity, bulletPower);
 
 		int action = selectAction(initialState, true);
 		/**
@@ -104,11 +104,9 @@ public class DeepQLearningGun extends LearningGun {
 		// Get current Q values
 	    double[] targetQ = nn.predict(initialState);
 	    
-	    // Spread reward to neighboring actions with Gaussian distribution
-	    double sigma = NUM_ACTIONS / 8.0; // Controls how far the reward spreads
 	    for (int offsetAction = 0; offsetAction < targetQ.length; offsetAction++) {
-	        double distanceToCorrect = Math.abs(offsetAction - action);
-	        double weight = Math.exp(-(distanceToCorrect * distanceToCorrect) / (2 * sigma * sigma));
+	        double distanceToCorrect = (offsetAction - action);
+	        double weight = 1/(Math.pow(distanceToCorrect, 2)+1);
 	        double adjustedReward = weight * reward;
 	        
 	        // Update target Q value for this action
@@ -138,28 +136,30 @@ public class DeepQLearningGun extends LearningGun {
 		return 0;
 	} // end of getRewards
 
-	private double[] getState(double distance, double velocity, double heading, double advancingVelocity,
+	private double[] getState(double distance, double heading, double advancingVelocity,double lateralVelocity,
 			double bulletPower) {
 		double[] nextState = new double[NUM_INPUTS];
 
 		nextState[0] = distance / maxDistance;
-		nextState[1] = (velocity + Rules.MAX_VELOCITY) / (2 * Rules.MAX_VELOCITY);
+		nextState[1] = (lateralVelocity + Rules.MAX_VELOCITY) / (2 * Rules.MAX_VELOCITY);
 		nextState[2] = heading / (2 * Math.PI);
 		nextState[3] = (advancingVelocity + Rules.MAX_VELOCITY) / (2 * Rules.MAX_VELOCITY);
+		
 		nextState[4] = bulletPower / Rules.MAX_BULLET_POWER;
 		return nextState;
 	} // end of getState
 
 	private int selectAction(double[] state, boolean isTraining) {
-
-		lastQValues = nn.predict(state);
-
-		if (Math.random() < explorationRate) {
-			lastChosenAction = (int) (Math.random() * NUM_ACTIONS);
-		} else {
-			lastChosenAction = nn.getBestAction(state);
+		if(isTraining==false) {
+			lastQValues = nn.predict(state);
 		}
-		return lastChosenAction;
+		int chosenAction=0;
+		if (Math.random() < explorationRate) {
+			chosenAction = (int) (Math.random() * NUM_ACTIONS);
+		} else {
+			chosenAction = nn.getBestAction(state);
+		}
+		return chosenAction;
 	}
 
 	private double[] getCurrentState(double bulletPower) {
@@ -167,21 +167,26 @@ public class DeepQLearningGun extends LearningGun {
 			return new double[NUM_INPUTS];
 		}
 		double distance = target.distance(_mineRobot);
-		double velocity = target.velocity;
+		
 
-		return getState(distance, velocity, target.heading, target.getAdvancingVelocity(_mineRobot), bulletPower);
+		return getState(
+				distance, 
+				target.heading, 
+				target.getAdvancingVelocity(_mineRobot),
+				target.getLateralVelocity(target),
+				bulletPower);
 
 	}
 
 	private double MAX_DISTANCE = 1000;
 	private double maxDistance = MAX_DISTANCE;
-
+private String FILENAME="deepq.dat";
 	private void save() {
 
 		RobocodeFileOutputStream rfos = null;
 		ObjectOutputStream oos = null;
 		try {
-			rfos = new RobocodeFileOutputStream(advancedRobot.getDataFile("deepq.dat"));
+			rfos = new RobocodeFileOutputStream(advancedRobot.getDataFile(FILENAME));
 			oos = new ObjectOutputStream(rfos);
 			oos.writeObject(nn);
 			System.out.println("saving nn");
@@ -205,9 +210,10 @@ public class DeepQLearningGun extends LearningGun {
 	} // end of save
 
 	private void load() {
-		try (FileInputStream rfis = new FileInputStream(advancedRobot.getDataFile("deepq.dat"));
+		try (FileInputStream rfis = new FileInputStream(advancedRobot.getDataFile(FILENAME));
+				
 				ObjectInputStream ois = new ObjectInputStream(rfis)) {
-
+			System.out.println(advancedRobot.getDataFile("deepq.dat").getAbsolutePath());
 			NeuralNetwork loadNN = (NeuralNetwork) ois.readObject();
 			if (loadNN.equals(nn)) {
 				// Διαβάζει το αρχείο μόνο αν τα δύο νευρωνικά είναι τα ίδια(input,hidden,output
@@ -236,7 +242,7 @@ public class DeepQLearningGun extends LearningGun {
 			if (q < minQ) {
 				minQ = q;
 			}
-			if (q >= maxQ) {
+			if (q > maxQ) {
 				maxQ = q;
 			}
 		}
@@ -271,19 +277,19 @@ public class DeepQLearningGun extends LearningGun {
 			double endY = startY + Math.cos(absoluteAngle) * distance;
 			g.drawLine((int) startX, (int) startY, (int) endX, (int) endY);
 		}
+		
 
-
-		// Reset stroke
-		g.setStroke(new BasicStroke(1));
+		
 
 //		// 4. Πληροφορίες επιδόσεων (με σκίαση για αναγνωσιμότητα)
 //		String successText = String.format("Success: %.1f%%", successRateMonitor.getSuccess() * 100);
 //		String exploreText = String.format("Explore: %.1f%%", explorationRate * 100);
-//		String confidenceText = String.format("Confidence: %.1f%%",
-//				((lastQValues[lastChosenAction] - minQ) / qRange) * 100);
-//		g.setColor(Color.WHITE);
+		double confidenceValue=(lastQValues[lastChosenAction] - minQ) / qRange;
+		String confidenceText = String.format("Confidence: %3d %.4f%% %.4f%% %.4f%%  %.4f%% ",lastChosenAction,
+				(confidenceValue) * 100,lastQValues[lastChosenAction],minQ,qRange);
+		g.setColor(Color.WHITE);
 //		g.drawString(successText, 10, 15);
-		//g.drawString(confidenceText, 10, 35);
+		g.drawString(confidenceText, 10, 35);
 //		drawTextWithShadow(g, successText, 10, 15);
 
 //		drawTextWithShadow(g, confidenceText, 10, 55); 
@@ -295,6 +301,8 @@ public class DeepQLearningGun extends LearningGun {
 //			builder.append(info);
 //		}
 //		drawTextWithShadow(g, builder.toString(), 10, 75);
+		// Reset stroke
+				g.setStroke(new BasicStroke(1));
 	}
 
 	@Override
@@ -305,7 +313,7 @@ public class DeepQLearningGun extends LearningGun {
 
 		double bulletPower = bulletPowerCalculator.calculate(_mineRobot, target);
 		int action = selectAction(getCurrentState(bulletPower), false);
-
+		lastChosenAction=action;
 		// Calculate angle in radians (-MAX_ANGLE to +MAX_ANGLE)
 		double angleOffset = getAngleFromAction(action);
 		double angle = _mineRobot.getAngleTo(target) + angleOffset;
