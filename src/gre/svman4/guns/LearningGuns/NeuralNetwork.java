@@ -86,7 +86,7 @@ public class NeuralNetwork implements Serializable {
         return feedForward(state); // Απλά επιστρέφει τα Q-values
     }
     public int getBestAction(double[] state) {
-        double[] qValues = feedForward(state);
+        double[] qValues = predict(state);
         int bestAction = 0;
         for (int i = 1; i < qValues.length; i++) {
             if (qValues[i] > qValues[bestAction]) {
