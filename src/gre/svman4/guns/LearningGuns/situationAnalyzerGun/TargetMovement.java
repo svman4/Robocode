@@ -1,6 +1,6 @@
 package gre.svman4.guns.LearningGuns.situationAnalyzerGun;
 
-public class HitSituation {
+public class TargetMovement {
 
 	public double movingDistance;
 	public double movingAngle;
