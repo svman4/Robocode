@@ -794,7 +794,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 //		
 //		_guns[Strategy.OneVsOne.ordinal()] = NNGun;
 
-		SituationAnalyzerGun SAGun=new SituationAnalyzerGun(_me, new CalculateBulletPower());
+		SituationAnalyzerGun SAGun=new SituationAnalyzerGun(_me,robotProps, new CalculateBulletPower());
 		targetSelector.addNewTargetListener(SAGun);
 		virtualAttackController.addNewLearningAttackListener(SAGun);
 		battleStatusListener.add(SAGun);
