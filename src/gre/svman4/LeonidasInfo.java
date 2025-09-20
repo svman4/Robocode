@@ -281,7 +281,8 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 		}
 
 	} // end of readFromFile();
-
+	
+	// implement of ISituationAnalyzerInfo
 	@Override
 	public int getHistorySize() {
 		return ISituationAnalyzerInfo.historySize;
@@ -306,4 +307,14 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	public int getBestAnglesSize() {
 		return ISituationAnalyzerInfo.bestanglesSize;
 	}
-}
+
+	@Override
+	public double getDeltaVelocityWeight() {
+		return ISituationAnalyzerInfo.deltaVelocityWeight;
+	}
+
+	@Override
+	public double getDeltaHeadingWeight() {
+		return ISituationAnalyzerInfo.deltaHeadingWeight;
+	}
+} // end of class
