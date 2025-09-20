@@ -38,7 +38,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	 * <p>
 	 *
 	 */
-	private static double GUN_TURN_REMAINING_THRESHOLD = 2;
+	private static double GUN_TURN_REMAINING_THRESHOLD = 1;
 	/**
 	 * Ο λιγότερος αριθμός αντιπάλων που το robot Μας έχει την δυνατότητα να
 	 * χρησιμοποιήσει το AreaTargeting Gun.
@@ -316,5 +316,10 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	@Override
 	public double getDeltaHeadingWeight() {
 		return ISituationAnalyzerInfo.deltaHeadingWeight;
+	}
+
+	@Override
+	public double getClusterTolerance() {
+		return ISituationAnalyzerInfo.clusterTolerance;
 	}
 } // end of class

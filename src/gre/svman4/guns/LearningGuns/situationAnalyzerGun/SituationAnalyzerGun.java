@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.SortedMap;
@@ -30,9 +31,9 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 	// Επιτρέπει την γρήγορη αναζήτηση των πιο κοντινών καταστάσεων.
 	private static final TreeMap<Double, TargetMovement> situationMap = new TreeMap<>();
 
-	private double paintShootingAngle = 0;
 	private java.awt.geom.Rectangle2D.Double battleField;
 	private List<FieldPoint> paintPreviousAttackingTarget;
+	private Cluster paintlargestCluster;
 
 	/**
 	 * Κατασκευαστής της κλάσης SituationAnalyzerGun.
@@ -152,7 +153,7 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		double targetMovingAngle = attack.targetLog.robotPoint.getAngleTo(attack.hitTargetLog.robotPoint);
 		TargetMovement targetMovement = new TargetMovement();
 		targetMovement.movingDistance = targetMovingDistance;
-		targetMovement.movingAngle = targetMovingAngle;
+		targetMovement.movingAngle = targetMovingAngle-situation.heading;
 
 		// Προσθήκη της κατάστασης στο ιστορικό
 		addSituation(situation, targetMovement);
@@ -176,9 +177,9 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		if (fieldpoints.isEmpty()) {
 			return 0;
 		}
-
+		
 		// Λίστα για την αποθήκευση των ομάδων (clusters). Κάθε ομάδα είναι μια λίστα σημείων.
-		List<List<FieldPoint>> clusters = new ArrayList<>();
+		List<Cluster> clusters = new ArrayList<>();
 
 		// Προσωρινή λίστα σημείων προς επεξεργασία.
 		List<FieldPoint> remainingPoints = new ArrayList<>(fieldpoints);
@@ -186,10 +187,12 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		// Επαναλαμβάνουμε μέχρι όλα τα σημεία να έχουν αντιστοιχηθεί σε μια ομάδα.
 		while (!remainingPoints.isEmpty()) {
 			// Ξεκινάμε μια νέα ομάδα με το πρώτο εναπομείναν σημείο.
-			List<FieldPoint> currentCluster = new ArrayList<>();
+			Cluster cluster=new Cluster();
 			FieldPoint firstPoint = remainingPoints.get(0);
-			currentCluster.add(firstPoint);
-
+			cluster.points.add(firstPoint);
+			cluster.x+=firstPoint.x;
+			cluster.y+=firstPoint.y;
+			cluster.counter++;
 			// Βρίσκουμε άλλα σημεία που είναι αρκετά κοντά για να σχηματίσουν μια ομάδα.
 			// We use an index-based loop to safely remove elements.
 			for (int i = 1; i < remainingPoints.size(); i++) {
@@ -197,36 +200,33 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 				// A simple way to check proximity: distance to the first point of the cluster.
 				// For more robustness, one could check the distance to the cluster's average
 				// point.
-				if (firstPoint.distance(otherPoint) <= tolerance) {
-					currentCluster.add(otherPoint);
+				if (cluster.getMedianPoint().distance(otherPoint) <= tolerance) {
+					cluster.points.add(otherPoint);
+					cluster.x+=otherPoint.x;
+					cluster.y+=otherPoint.y;
+					cluster.counter++;
 				}
 			}
 
 			// Add the new cluster to our list of clusters.
-			clusters.add(currentCluster);
+			clusters.add(cluster);
 
 			// Remove the points that have been clustered from the remainingPoints list.
-			remainingPoints.removeAll(currentCluster);
+			remainingPoints.removeAll(cluster.points);
 		}
-
+		System.out.println("Clusters: "+clusters.size()+"points: "+fieldpoints.size());
 		// Find the largest cluster.
-		List<FieldPoint> largestCluster = clusters.stream().max(java.util.Comparator.comparingInt(List::size))
-				.orElse(new ArrayList<>());
-
+		Cluster largestCluster = clusters.stream().max(Comparator.comparingInt(c -> c.points.size()) ).orElse(new Cluster());
+		
+		paintlargestCluster=largestCluster;
 		// If no cluster is found (e.g., all points are outliers), return 0.
-		if (largestCluster.isEmpty()) {
+		if (largestCluster.counter==0) {
 			return 0;
 		}
 
-		// Calculate the average point of the largest cluster.
-		double sumX = 0;
-		double sumY = 0;
-		for (FieldPoint point : largestCluster) {
-			sumX += point.x;
-			sumY += point.y;
-		}
-		double avgX = sumX / largestCluster.size();
-		double avgY = sumY / largestCluster.size();
+
+		double avgX = largestCluster.x / largestCluster.counter;
+		double avgY = largestCluster.y / largestCluster.counter;
 
 		// Create a FieldPoint for the average position.
 		FieldPoint averageTargetPoint = new FieldPoint(avgX, avgY);
@@ -250,6 +250,9 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 			// αποτέλεσμα.
 			return null;
 		}
+		if (history.size()<info.getBestAnglesSize()) {
+			return null;
+		}
 		GunInformation gunInfo = new GunInformation();
 		gunInfo.bulletPower = bulletPowerCalculator.calculate(_mineRobot, target);
 		
@@ -264,17 +267,17 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		// Αφαίρεση όλων των πληροφοριών στόχευσης που βρίσκονται εκτός πεδίου μάχης.
 		
 		List<FieldPoint> fieldpoints = selectedTargetMovement.stream()
-				.map(hitSit -> target.project(hitSit.movingDistance, hitSit.movingAngle))
+				.map(hitSit -> target.project(hitSit.movingDistance, hitSit.movingAngle+target.heading))
 				.filter(point -> isOutsideOfBattlefield(point) == false).collect(Collectors.toList());
 		if (fieldpoints.isEmpty()) {
 			return null;
 		}
 		paintPreviousAttackingTarget = fieldpoints;
 		// Υπολογισμός της τελικής γωνίας με βάση την ομαδοποίηση των σημείων
-		double angle = getFinalTargetingAngleByMode(situation, info.getBestAnglesSize(), 0.01, fieldpoints);
+		double angle = getFinalTargetingAngleByMode(situation, info.getBestAnglesSize(), info.getClusterTolerance(), fieldpoints);
 
 		
-		paintShootingAngle = angle;
+		
 		gunInfo.shootingAngle = angle;
 		return gunInfo;
 	}
@@ -306,20 +309,26 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		if (paintPreviousAttackingTarget == null) {
 			return;
 		}
-		paint.setColor(Color.GRAY);
-		double distanceToTarget = _mineRobot.distance(target);
 
-		// Σχεδιάζει τα σημεία των προηγούμενων επιθέσεων.
+		// Βρίσκουμε το μεγαλύτερο cluster για να το χρωματίσουμε διαφορετικά
+		
+		double distanceToTarget=_mineRobot.distance(target);
+		// Σχεδιάζουμε τα σημεία των προηγούμενων επιθέσεων
 		for (FieldPoint tempPoint : paintPreviousAttackingTarget) {
-
+			if (paintlargestCluster.points.contains(tempPoint)) {
+				// Χρωματίζουμε το cluster που χρησιμοποιήθηκε για τον υπολογισμό με πράσινο
+				paint.setColor(Color.GREEN);
+			} else {
+				// Χρωματίζουμε τα υπόλοιπα σημεία με γκρι
+				paint.setColor(Color.GRAY);
+			}
 			paint.drawOval((int) tempPoint.x - 10, (int) tempPoint.y - 10, (int) 20, (int) 20);
 		}
 
 		// Σχεδιάζει ένα βέλος που δείχνει τη γωνία που επιλέχθηκε για βολή.
-
 		// Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
-		FieldPoint startPoint = _mineRobot.project(distanceToTarget / 4 - 20, paintShootingAngle);
-		FieldPoint endPoint = _mineRobot.project(distanceToTarget / 4 + 20, paintShootingAngle);
+		FieldPoint startPoint = target.project(0,0);
+		FieldPoint endPoint = paintlargestCluster.getMedianPoint();
 
 		paint.setColor(Color.RED);
 		paint.setStroke(new java.awt.BasicStroke(2));
@@ -329,6 +338,8 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
 
 	} // end of onPaint(Graphics2D)
+
+	
 
 	/**
 	 * Σχεδιάζει την κεφαλίδα ενός βέλους.
@@ -366,4 +377,17 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		this.battleField = _battleField;
 
 	}
+	class Cluster {
+		public List<FieldPoint> points=new ArrayList<FieldPoint>();
+		public int counter=0;
+		public double x=0;
+		public double y=0;
+		public FieldPoint getMedianPoint() {
+			if (counter==0) {
+				return new FieldPoint(0,0);
+			}
+			return new FieldPoint(x/((double)counter),y/((double)counter));
+		}// end of getMedianPoint
+	} // end of innter class Cluster
+
 } // end of class SituationAnalyzerGun

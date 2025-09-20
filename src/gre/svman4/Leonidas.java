@@ -313,6 +313,8 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	private Radar _radar;
 
 	private Strategy _strategy = Strategy.Nothing;
+
+	private boolean temporaryNoPaintGun=false;
 	/**
 	 * Ενεργοποιείται όταν θέλουμε να εξελίξουμε το robot με αλγορίθμους. Εξάγει
 	 * αποτελέσματα και εισάγει παραμέτρους από αρχείο.
@@ -391,10 +393,13 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	private void gun() {
 		if (getEnergy() <= robotProps.getEnergyLimitToPreventShooting()) {
 			// Αν η ενέργεια του robot είναι μικρή τότε δεν πυροβολεί.
+			temporaryNoPaintGun=true;
 			return;
 		}
 		selectGun();
-
+		if (getGunHeat()!=0.00) {
+			return;
+		}
 		GunInformation info = _gun.getFiringInformation();
 		if (info == null) {
 			return;
@@ -402,7 +407,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		/* περιστρέφει το όπλο προς το στόχο. */
 		setTurnGunRightRadians(Utils.normalRelativeAngle(info.shootingAngle - getGunHeadingRadians()));
 
-		if (getGunHeat() == 0.00 && Math.abs(getGunTurnRemaining()) < gunTurnRemainingThreshold) {
+		if (Math.abs(getGunTurnRemaining()) < gunTurnRemainingThreshold) {
 			// Αν το όπλο είναι στραμμένο εκεί που θέλουμε τότε πυροβολεί.
 			setFire(info.bulletPower);
 			virtualAttackController.createNewVirtualAttack(_me.updateTime, _me, _target, true);
@@ -575,7 +580,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		if (_showVirtualAttack == true) {
 			virtualAttackController.onPaint(paint);
 		}
-		if (_showGun == true) {
+		if (_showGun == true && temporaryNoPaintGun==false) {
 			_gun.onPaint(paint);
 			// Εμφανίζει το όπλο που χρησιμοποιείται.
 
