@@ -164,4 +164,9 @@ public class VirtualAttackController implements IBattleStatusListener {
 		}
 
 	} // end of sendAttackToGunForLearn(Attack)
+
+	public void clearPaintBuffer() {
+		paintAttack.clear();
+		
+	}
 } // end of VirtualAttackController
