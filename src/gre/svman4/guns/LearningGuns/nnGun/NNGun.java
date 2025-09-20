@@ -27,7 +27,7 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 	private static final String NN_FILENAME = "NNGun.dat";
 	private static final int NUM_INPUTS = 5;
 	private static final int NUM_ACTIONS = 30;
-	NeuralNetwork nn = new NeuralNetwork(NUM_INPUTS,NUM_ACTIONS, 90,30);
+	private static NeuralNetwork nn ;
 
 	private ICalculateBulletPower bulletPowerCalculator;
 	// for paint method
@@ -41,6 +41,7 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 		super(mineRobot);
 		bulletPowerCalculator = calculateBulletPower;
 		this.advancedRobot=advancedRobot;
+		nn= new NeuralNetwork(NUM_INPUTS,NUM_ACTIONS, 90,30);
 		load();
 
 	}
@@ -71,6 +72,7 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 		double advancedVelocity = attack.targetLog.advancingVelocity;
 		double enemyEnergy = attack.targetLog.robotEnergy;
 		double state[] = getNormalizedState(bulletPower, heading, lateralVelocity, advancedVelocity, enemyEnergy);
+		int lateralDirection=attack.shooterLog.robotPoint.getLateralDirection(attack.targetLog.robotPoint);
 		double nnGuess[] = nn.predict(state);
 		/**
 		 * Σε αυτό το bins έπρεπε να έχει επιλέξει το nn.
@@ -79,8 +81,8 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 
 		final double offsetAngle = attack.getAttackingDiffAngle();
 
-		final double factor = Utils.normalRelativeAngle(offsetAngle)
-				/ attack.shooterLog.robotPoint.getMaxEscapeAngle(attack.velocity);
+		final double factor = (Utils.normalRelativeAngle(offsetAngle)
+				/ attack.shooterLog.robotPoint.getMaxEscapeAngle(attack.velocity))*lateralDirection;
 		
 		factorIndex = (int) limit(0, factor * ((NUM_ACTIONS - 1) / 2) + ((NUM_ACTIONS - 1) / 2),
 				NUM_ACTIONS - 1);
@@ -113,6 +115,7 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 		double enemyEnergy = target.energy;
 		double state[] = getNormalizedState(bulletPower, heading, lateralVelocity, advancedVelocity, enemyEnergy);
 		double nnGuess[] = nn.predict(state);
+		
 
 		// Βρίσκει τη προτεινόμενη γωνία στόχευσης σύμφωνα με το ΝΝ.
 		double qValue = Double.MIN_VALUE;
@@ -126,6 +129,7 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 		paintQValue = qValue;
 		paintNNGuess = nnGuess;
 		paintBulletPower=bulletPower;
+		
 		double shootingAngle = getShootingAngle(bestValueBin, bulletPower);
 		paintShootingAngle = shootingAngle;
 		return new GunInformation(shootingAngle, bulletPower);
@@ -142,8 +146,8 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 
 		double binWidth = target.getMaxEscapeAngle(Rules.getBulletSpeed(bulletPower))
 				/ (double) ((NUM_ACTIONS - 1) / 2);
-
-		double angle = binWidth * (mostVisitedBin - ((NUM_ACTIONS - 1) / 2));
+		int lateralDirection=_mineRobot.getLateralDirection(target);
+		double angle = lateralDirection*binWidth * (mostVisitedBin - ((NUM_ACTIONS - 1) / 2));
 
 		double shootingAngle = directAngle + angle;
 		return shootingAngle;
@@ -206,8 +210,7 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 		paint.setStroke(new java.awt.BasicStroke(2));
 		paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) endPoint.x, (int) endPoint.y);
 
-		// Προσθήκη κεφαλίδας βέλους
-//	    drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
+		// 
 		paint.setColor(Color.white);
 		String confidenceText = String.format("Confidence : %.2f%%", paintQValue*100);
 		paint.drawString(confidenceText, 30, 30);

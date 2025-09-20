@@ -227,13 +227,19 @@ public class GuessFactorGun extends LearningGun {
 		int mostVisitedBin = ((IEnemyInfo.BINS - 1) / 2);
 
 		double bestValue = factors[mostVisitedBin];
+		double sumFactorsValue=0;
 		for (int i = 0; i < IEnemyInfo.BINS; i++) {
 
 			if (factors[i] > bestValue) {
 				bestValue = factors[i];
 				mostVisitedBin = i;
 			}
+			sumFactorsValue+=factors[i];
 		}
+		if (sumFactorsValue==0) {
+			sumFactorsValue=1;
+		}
+		paintConfidenceValue=factors[mostVisitedBin]/sumFactorsValue;
 
 		shootingInfo.shootingAngle = getShootingAngle(mostVisitedBin, shootingInfo.bulletPower);
 		paintShootingAngle = shootingInfo.shootingAngle;
@@ -241,7 +247,8 @@ public class GuessFactorGun extends LearningGun {
 	} // end of getFiringInformation
 
 	double paintShootingAngle = 0;
-
+	double paintConfidenceValue=0;
+	
 	/**
 	 * Επιστρέφει τη γωνία στόχευσης.
 	 * 
@@ -410,17 +417,17 @@ public class GuessFactorGun extends LearningGun {
 	    FieldPoint temp1 = new FieldPoint();
 	    for (int j = 0; j < bins.length; j++) {
 	        double angle = getShootingAngle(j, 3);
-	        temp1.setLocation(_mineRobot.project(distanceToTarget, angle));
+	        temp1.setLocation(_mineRobot.project(distanceToTarget/4, angle));
 
 	        // Χρώμα από πράσινο (υψηλή πιθανότητα) έως κόκκινο (χαμηλή πιθανότητα)
 	        float hue = (float) ((bins[j] - minValueBins) / (maxValueBins - minValueBins) * 0.4f);
-	        paint.setColor(Color.getHSBColor(hue, 1.0f, 1.0f));
-	        
+	    
+	        drawPoint(paint,temp1,Color.getHSBColor(hue, 1.0f, 1.0f));
 	    }
 
 	    // Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
-	    FieldPoint startPoint = _mineRobot.project(distanceToTarget + 20, paintShootingAngle);
-	    FieldPoint endPoint = _mineRobot.project(distanceToTarget - 20, paintShootingAngle);
+	    FieldPoint startPoint = _mineRobot.project(distanceToTarget/4 + 20, paintShootingAngle);
+	    FieldPoint endPoint = _mineRobot.project(distanceToTarget/4 - 20, paintShootingAngle);
 	    
 	    paint.setColor(Color.RED);
 	    paint.setStroke(new java.awt.BasicStroke(2));
@@ -430,12 +437,21 @@ public class GuessFactorGun extends LearningGun {
 	    drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
 	    paint.setStroke(originalStroke);
 	    paint.setColor(originalColor);
+	    
+	    paint.setColor(Color.white);
+		String confidenceText = String.format("Confidence : %.2f%%", paintConfidenceValue*100);
+		paint.drawString(confidenceText, 30, 30);
 	} // end of onPaint(Graphics2D)
+	
+	private void drawPoint(Graphics2D paint, FieldPoint point, Color color) {
+	    paint.setColor(color);
+	    paint.drawOval((int)point.x-3,(int)point.y-3, (int)6,(int) 6);
+	}
 
 	/**
 	 * Σχεδιάζει την κεφαλίδα ενός βέλους.
 	 * 
-	 * @param g      Το αντικείμενο Graphics2D.
+	 * @param paint      Το αντικείμενο Graphics2D.
 	 * @param x1     Η x συντεταγμένη της αρχής του βέλους.
 	 * @param y1     Η y συντεταγμένη της αρχής του βέλους.
 	 * @param x2     Η x συντεταγμένη του τέλους του βέλους.
@@ -443,7 +459,7 @@ public class GuessFactorGun extends LearningGun {
 	 * @param width  Το πλάτος της κεφαλίδας.
 	 * @param height Το ύψος της κεφαλίδας.
 	 */
-	private void drawArrowHead(Graphics2D g, double x1, double y1, double x2, double y2, int width, int height) {
+	private void drawArrowHead(Graphics2D paint, double x1, double y1, double x2, double y2, int width, int height) {
 		double dx = x2 - x1;
 		double dy = y2 - y1;
 		double angle = Math.atan2(dy, dx);
@@ -455,7 +471,8 @@ public class GuessFactorGun extends LearningGun {
 		arrowHead.addPoint(-width / 2, -height);
 		arrowHead.addPoint(width / 2, -height);
 
-		g.fill(at.createTransformedShape(arrowHead));
+		paint.fill(at.createTransformedShape(arrowHead));
+	
 	}
 
 	/**
