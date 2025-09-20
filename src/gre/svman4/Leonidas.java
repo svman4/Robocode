@@ -18,7 +18,6 @@ import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.guns.NoGun;
 import gre.svman4.guns.TargetSelector;
 import gre.svman4.guns.LearningGuns.VirtualAttackController;
-import gre.svman4.guns.LearningGuns.DeepQGun.DeepQLearningGun;
 import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
 import gre.svman4.guns.OneVsOne.LinearTargetingGun;
 import gre.svman4.guns.mellee.AreaTargetingGun;
@@ -689,6 +688,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 			enemy.alive = true;
 		});
 		while (true) {
+			try {
 			/* Επιλέγει την στρατηγική που ακολουθεί το robot. */
 			selectStrategy();
 			/* Ελέγχει για την κατάσταση του radar */
@@ -697,6 +697,9 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 			move();
 			/* Ελέγχει το όπλο του robot */
 			gun();
+			} catch(Exception exp) {
+				System.out.println(exp.getMessage());
+			}
 			execute();
 		}
 	} // end of run()
@@ -779,21 +782,16 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		targetSelector.addNewTargetListener(guessFactorGun);
 		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
 		guessFactorGun.setBattleField(_battleField);
-
-//		GuessFactorGun guessFactorGun = new GuessFactorGun(_me,	new CalculateBulletPower());
-//		targetSelector.addNewTargetListener(guessFactorGun);
-//		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
-//		guessFactorGun.setBattleField(_battleField);
-//		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
-
-		DeepQLearningGun DQLGun = new DeepQLearningGun(_me, this,new CalculateBulletPower());
-		targetSelector.addNewTargetListener(DQLGun);
-		virtualAttackController.addNewLearningAttackListener(DQLGun);
+		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
 		
-		DQLGun.setbattleField(_battleField);
-		battleStatusListener.add(DQLGun);
-		
-		_guns[Strategy.OneVsOne.ordinal()] = DQLGun;
+
+//		NNGun NNGun = new NNGun(_me,new CalculateBulletPower(),this);
+//	targetSelector.addNewTargetListener(NNGun);
+//		virtualAttackController.addNewLearningAttackListener(NNGun);
+//		NNGun.setbattleField(_battleField);
+//		battleStatusListener.add(NNGun);
+//		
+//		_guns[Strategy.OneVsOne.ordinal()] = NNGun;
 
 
 		// Ρύθμιση όπλου για την στρατηγική RAM
