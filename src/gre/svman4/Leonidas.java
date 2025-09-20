@@ -19,6 +19,7 @@ import gre.svman4.guns.NoGun;
 import gre.svman4.guns.TargetSelector;
 import gre.svman4.guns.LearningGuns.VirtualAttackController;
 import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
+import gre.svman4.guns.LearningGuns.situationAnalyzerGun.SituationAnalyzerGun;
 import gre.svman4.guns.OneVsOne.LinearTargetingGun;
 import gre.svman4.guns.mellee.AreaTargetingGun;
 import gre.svman4.moves.Move;
@@ -793,7 +794,12 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 //		
 //		_guns[Strategy.OneVsOne.ordinal()] = NNGun;
 
-
+		SituationAnalyzerGun SAGun=new SituationAnalyzerGun(_me, new CalculateBulletPower());
+		targetSelector.addNewTargetListener(SAGun);
+		virtualAttackController.addNewLearningAttackListener(SAGun);
+		battleStatusListener.add(SAGun);
+		_guns[Strategy.OneVsOne.ordinal()]=SAGun;
+		
 		// Ρύθμιση όπλου για την στρατηγική RAM
 		// guns[Strategy.RAM.ordinal()] = guns[Strategy.Nothing.ordinal()];
 		_guns[Strategy.RAM.ordinal()] = linearTargetingGun;
