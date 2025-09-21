@@ -254,7 +254,7 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 			// αποτέλεσμα.
 			return null;
 		}
-		if (history.size() < info.getBestAnglesSize()) {
+		if (history.size() < info.getBestSituationSize()) {
 			return null;
 		}
 		GunInformation gunInfo = new GunInformation();
@@ -269,7 +269,7 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		situation.deltaVelocity=target.deltaVelocity;
 
 		// Λήψη των καλύτερων καταστάσεων από το ιστορικό
-		List<TargetMovement> selectedTargetMovement = getBestAngles(situation, this.info.getBestAnglesSize());
+		List<TargetMovement> selectedTargetMovement = getBestAngles(situation, this.info.getBestSituationSize());
 		// Αφαίρεση όλων των πληροφοριών στόχευσης που βρίσκονται εκτός πεδίου μάχης.
 		
 		List<FieldPoint> fieldpoints = selectedTargetMovement.stream()
@@ -324,7 +324,7 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 				// Χρωματίζουμε τα υπόλοιπα σημεία με γκρι
 				paint.setColor(Color.GRAY);
 			}
-			paint.drawOval((int) tempPoint.x - 10, (int) tempPoint.y - 10, (int) 20, (int) 20);
+			paint.fillOval((int) tempPoint.x - 3, (int) tempPoint.y - 3, (int) 6, (int) 6);
 		}
 
 		// Σχεδιάζει ένα βέλος που δείχνει τη γωνία που επιλέχθηκε για βολή.

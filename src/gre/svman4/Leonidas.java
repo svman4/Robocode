@@ -579,6 +579,8 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		}
 		if (_showVirtualAttack == true) {
 			virtualAttackController.onPaint(paint);
+		} else {
+			virtualAttackController.clearPaintBuffer();
 		}
 		if (_showGun == true && temporaryNoPaintGun==false) {
 			_gun.onPaint(paint);

@@ -304,8 +304,8 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	}
 
 	@Override
-	public int getBestAnglesSize() {
-		return ISituationAnalyzerInfo.bestanglesSize;
+	public int getBestSituationSize() {
+		return ISituationAnalyzerInfo.bestSituationSize;
 	}
 
 	@Override
