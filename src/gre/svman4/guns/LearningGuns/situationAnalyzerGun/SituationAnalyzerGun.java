@@ -39,6 +39,7 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 	private List<FieldPoint> paintPreviousAttackingTarget;
 	private List<FieldPoint> paintLargestClusterPoints;
 	private double paintShootingAngle;
+	private FieldPoint paintShootingPoint;
 
 	/**
 	 * Κατασκευαστής της κλάσης SituationAnalyzerGun.
@@ -174,11 +175,11 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 	 * Υπολογίζει την τελική γωνία στόχευσης με βάση την ομαδοποίηση των σημείων (clustering).
 	 * @param fieldpoints Μια λίστα με τα σημεία στόχευσης.
 	 * @param tolerance Η ανοχή για την ομαδοποίηση των σημείων.
-	 * @return Η τελική γωνία στόχευσης.
+	 * @return Το σημείο που υπολογίζεται πως θα βρίσκεται ο αντίπαλος.
 	 */
-	public double getFinalTargetingAngleByMode(List<FieldPoint> fieldpoints, double tolerance) {
+	public FieldPoint getFinalTargetingAngleByMode(List<FieldPoint> fieldpoints, double tolerance) {
 		if (fieldpoints.isEmpty()) {
-			return 0;
+			return null;
 		}
 		
 		// Λίστα για την αποθήκευση των ομάδων (clusters). Κάθε ομάδα είναι μια λίστα σημείων.
@@ -226,7 +227,7 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		
 		// If no cluster is found (e.g., all points are outliers), return 0.
 		if (largestCluster.counter==0) {
-			return 0;
+			return null;
 		}
 
 		double avgX = largestCluster.x / largestCluster.counter;
@@ -235,9 +236,8 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		// Create a FieldPoint for the average position.
 		FieldPoint averageTargetPoint = new FieldPoint(avgX, avgY);
 
-		// Calculate the final targeting angle.
-		// The angle is from our robot to the average point of the cluster.
-		return _mineRobot.getAngleTo(averageTargetPoint);
+
+		return averageTargetPoint;
 	}
 
 	/**
@@ -280,10 +280,13 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		}
 		paintPreviousAttackingTarget = fieldpoints;
 		// Υπολογισμός της τελικής γωνίας με βάση την ομαδοποίηση των σημείων
-		double angle = getFinalTargetingAngleByMode(fieldpoints, info.getClusterTolerance());
+		FieldPoint shootingPoint = getFinalTargetingAngleByMode(fieldpoints, info.getClusterTolerance());
+		if (shootingPoint==null ) { 
+			return null;
+		}
+		paintShootingPoint=shootingPoint;
 		
-		paintShootingAngle = angle;
-		gunInfo.shootingAngle = angle;
+		gunInfo.shootingAngle = _mineRobot.getAngleTo(shootingPoint);
 		return gunInfo;
 	}
 
@@ -329,15 +332,17 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 
 		// Σχεδιάζει ένα βέλος που δείχνει τη γωνία που επιλέχθηκε για βολή.
 		// Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
-		FieldPoint startPoint = _mineRobot.project(distanceToTarget / 4 - 20, paintShootingAngle);
-		FieldPoint endPoint = _mineRobot.project(distanceToTarget / 4 + 20, paintShootingAngle);
-
 		paint.setColor(Color.RED);
-		paint.setStroke(new java.awt.BasicStroke(2));
-		paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) endPoint.x, (int) endPoint.y);
-
-		// Προσθήκη κεφαλίδας βέλους
-		drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
+		paint.fillOval((int) paintShootingPoint.x - 4, (int) paintShootingPoint.y - 4, (int) 8, (int) 8);
+//		FieldPoint startPoint = _mineRobot.project(distanceToTarget / 4 - 20, paintShootingAngle);
+//		FieldPoint endPoint = _mineRobot.project(distanceToTarget / 4 + 20, paintShootingAngle);
+//
+//		paint.setColor(Color.RED);
+//		paint.setStroke(new java.awt.BasicStroke(2));
+//		paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) endPoint.x, (int) endPoint.y);
+//		
+//		// Προσθήκη κεφαλίδας βέλους
+//		drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
 	} // end of onPaint(Graphics2D)
 
 	/**
