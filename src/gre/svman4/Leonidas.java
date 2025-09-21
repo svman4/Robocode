@@ -19,6 +19,7 @@ import gre.svman4.guns.NoGun;
 import gre.svman4.guns.TargetSelector;
 import gre.svman4.guns.LearningGuns.VirtualAttackController;
 import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
+import gre.svman4.guns.LearningGuns.situationAnalyzerGun.SituationAnalyzerGun;
 import gre.svman4.guns.OneVsOne.LinearTargetingGun;
 import gre.svman4.guns.mellee.AreaTargetingGun;
 import gre.svman4.moves.Move;
@@ -312,6 +313,8 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	private Radar _radar;
 
 	private Strategy _strategy = Strategy.Nothing;
+
+	private boolean temporaryNoPaintGun=false;
 	/**
 	 * Ενεργοποιείται όταν θέλουμε να εξελίξουμε το robot με αλγορίθμους. Εξάγει
 	 * αποτελέσματα και εισάγει παραμέτρους από αρχείο.
@@ -390,10 +393,13 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	private void gun() {
 		if (getEnergy() <= robotProps.getEnergyLimitToPreventShooting()) {
 			// Αν η ενέργεια του robot είναι μικρή τότε δεν πυροβολεί.
+			temporaryNoPaintGun=true;
 			return;
 		}
 		selectGun();
-
+		if (getGunHeat()!=0.00) {
+			return;
+		}
 		GunInformation info = _gun.getFiringInformation();
 		if (info == null) {
 			return;
@@ -401,7 +407,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		/* περιστρέφει το όπλο προς το στόχο. */
 		setTurnGunRightRadians(Utils.normalRelativeAngle(info.shootingAngle - getGunHeadingRadians()));
 
-		if (getGunHeat() == 0.00 && Math.abs(getGunTurnRemaining()) < gunTurnRemainingThreshold) {
+		if (Math.abs(getGunTurnRemaining()) < gunTurnRemainingThreshold) {
 			// Αν το όπλο είναι στραμμένο εκεί που θέλουμε τότε πυροβολεί.
 			setFire(info.bulletPower);
 			virtualAttackController.createNewVirtualAttack(_me.updateTime, _me, _target, true);
@@ -573,8 +579,10 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		}
 		if (_showVirtualAttack == true) {
 			virtualAttackController.onPaint(paint);
+		} else {
+			virtualAttackController.clearPaintBuffer();
 		}
-		if (_showGun == true) {
+		if (_showGun == true && temporaryNoPaintGun==false) {
 			_gun.onPaint(paint);
 			// Εμφανίζει το όπλο που χρησιμοποιείται.
 
@@ -793,7 +801,13 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 //		
 //		_guns[Strategy.OneVsOne.ordinal()] = NNGun;
 
-
+		SituationAnalyzerGun SAGun=new SituationAnalyzerGun(_me,robotProps, new CalculateBulletPower());
+		targetSelector.addNewTargetListener(SAGun);
+		virtualAttackController.addNewLearningAttackListener(SAGun);
+		SAGun.setBattleField(_battleField);
+		battleStatusListener.add(SAGun);
+		_guns[Strategy.OneVsOne.ordinal()]=SAGun;
+		
 		// Ρύθμιση όπλου για την στρατηγική RAM
 		// guns[Strategy.RAM.ordinal()] = guns[Strategy.Nothing.ordinal()];
 		_guns[Strategy.RAM.ordinal()] = linearTargetingGun;
