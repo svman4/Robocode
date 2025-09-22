@@ -3,8 +3,8 @@ package gre.svman4.guns.LearningGuns.situationAnalyzerGun;
 public interface ISituationAnalyzerInfo {
 
 	int getHistorySize();
- int historySize=300;
- int bestSituationSize=30;
+ int historySize=1000;
+ int bestSituationSize=20;
 double distanceWeight = 400;
 double velocityWeight=200;
 double deltaVelocityWeight = 50;

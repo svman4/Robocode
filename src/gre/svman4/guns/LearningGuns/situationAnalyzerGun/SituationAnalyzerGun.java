@@ -38,7 +38,6 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 	private java.awt.geom.Rectangle2D.Double battleField;
 	private List<FieldPoint> paintPreviousAttackingTarget;
 	private List<FieldPoint> paintLargestClusterPoints;
-	private double paintShootingAngle;
 	private FieldPoint paintShootingPoint;
 
 	/**
@@ -315,8 +314,6 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		if (paintPreviousAttackingTarget == null) {
 			return;
 		}
-		
-		double distanceToTarget = _mineRobot.distance(target);
 
 		// Σχεδιάζουμε τα σημεία των προηγούμενων επιθέσεων
 		for (FieldPoint tempPoint : paintPreviousAttackingTarget) {
@@ -330,46 +327,12 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 			paint.fillOval((int) tempPoint.x - 3, (int) tempPoint.y - 3, (int) 6, (int) 6);
 		}
 
-		// Σχεδιάζει ένα βέλος που δείχνει τη γωνία που επιλέχθηκε για βολή.
-		// Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
+		// Σχεδιάζει το στόχο.
 		paint.setColor(Color.RED);
 		paint.fillOval((int) paintShootingPoint.x - 4, (int) paintShootingPoint.y - 4, (int) 8, (int) 8);
-//		FieldPoint startPoint = _mineRobot.project(distanceToTarget / 4 - 20, paintShootingAngle);
-//		FieldPoint endPoint = _mineRobot.project(distanceToTarget / 4 + 20, paintShootingAngle);
-//
-//		paint.setColor(Color.RED);
-//		paint.setStroke(new java.awt.BasicStroke(2));
-//		paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) endPoint.x, (int) endPoint.y);
-//		
-//		// Προσθήκη κεφαλίδας βέλους
-//		drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
+
 	} // end of onPaint(Graphics2D)
 
-	/**
-	 * Σχεδιάζει την κεφαλίδα ενός βέλους.
-	 * @param paint  Το αντικείμενο Graphics2D.
-	 * @param x1     Η x συντεταγμένη της αρχής του βέλους.
-	 * @param y1     Η y συντεταγμένη της αρχής του βέλους.
-	 * @param x2     Η x συντεταγμένη του τέλους του βέλους.
-	 * @param y2     Η y συντεταγμένη του τέλους του βέλους.
-	 * @param width  Το πλάτος της κεφαλίδας.
-	 * @param height Το ύψος της κεφαλίδας.
-	 */
-	private void drawArrowHead(Graphics2D paint, double x1, double y1, double x2, double y2, int width, int height) {
-		double dx = x2 - x1;
-		double dy = y2 - y1;
-		double angle = Math.atan2(dy, dx);
-		java.awt.geom.AffineTransform at = java.awt.geom.AffineTransform.getTranslateInstance(x2, y2);
-		at.rotate(angle - Math.PI / 2);
-
-		java.awt.Polygon arrowHead = new java.awt.Polygon();
-		arrowHead.addPoint(0, 0);
-		arrowHead.addPoint(-width / 2, -height);
-		arrowHead.addPoint(width / 2, -height);
-
-		paint.fill(at.createTransformedShape(arrowHead));
-
-	}
 
 	/**
 	 * Ρυθμίζει τα όρια του πεδίου μάχης, ώστε να γίνονται σωστοί έλεγχοι για σημεία εντός/εκτός.
