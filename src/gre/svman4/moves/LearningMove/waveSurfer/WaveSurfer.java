@@ -1,156 +1,141 @@
 package gre.svman4.moves.LearningMove.waveSurfer;
 
+import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.HashMap;
-import gre.svman4.attack.Attack;
-import gre.svman4.attack.AttackLog;
-import gre.svman4.attack.MultipleAttacks;
+
+import gre.svman4.attack.IEnemyAttack;
+import gre.svman4.attack.IEnemyAttackListener;
+import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.WallSmoothing;
-import gre.svman4.moves.LearningMove.LearningMove;
 import gre.svman4.useful.RobotState;
 import robocode.RoundEndedEvent;
-import robocode.util.Utils;
+import robocode.StatusEvent;
 
-public class WaveSurfer extends LearningMove implements MultipleAttacks {
+public class WaveSurfer extends Move implements IEnemyAttackListener {
 
-    /**
-     * Περιέχονται όλες οι πληροφορίες για τον τρόπο στόχευσης κάθε αντιπάλου.
-     * Για να υπάρχουν στοιχεία γι αυτόν τον αντίπαλο θα πρέπει το όπλο να έχει
-     * εκπαιδευτεί για τον συγκεκριμμένο αντίπαλο τουλάχιστον μια φορά.
-     */
-    private static final HashMap<String, EnemyStatisticalInfo> enemies = new HashMap<String, EnemyStatisticalInfo>();
-    /**
-     * Οι ενεργές επιθέσεις των αντιπάλων, πιθανών προς το robot μας.
-     */
-    private ArrayList<Attack> attacks;
+	/**
+	 * Περιέχονται όλες οι πληροφορίες για τον τρόπο στόχευσης κάθε αντιπάλου. Για
+	 * να υπάρχουν στοιχεία γι αυτόν τον αντίπαλο θα πρέπει το όπλο να έχει
+	 * εκπαιδευτεί για τον συγκεκριμμένο αντίπαλο τουλάχιστον μια φορά.
+	 */
+	private static final HashMap<String, WaveSurferEnemyInfo> enemies = new HashMap<String, WaveSurferEnemyInfo>();
+
 	private double wallMargin;
+	/**
+	 * Οι ενεργές επιθέσεις των αντιπάλων, πιθανών προς το robot μας.
+	 */
 
-    public WaveSurfer(RobotState mineRobot,IWaveSurferInfo props) {
-        super(mineRobot);
-        wallMargin=props.getWallMargin();
-    } // end of constructor(RobotState)
+	private ArrayList<Wave> waveList=new ArrayList<Wave>();
 
-    @Override
-    public String getName() {
-        return "Wave surfer";
-    } // end of getName()
+	public WaveSurfer(RobotState mineRobot, IWaveSurferInfo props) {
+		super(mineRobot);
+		wallMargin = props.getWallMargin();
+	} // end of constructor(RobotState)
 
-    @Override
-    public MovingOrder getMovingInfo() {
-        /* Η επίθεση που θα προσπαθήσει να αποφύγει το robot. */
-        Attack attack = null;
-        {
-            /* Βρίσκει την επίθεση που θα χτυπήσει πρώτη. */
-            double closestDistance = Double.MAX_VALUE;
-            int i = 0;
-            double distance;
-            while (i < attacks.size()) {
-                Attack tempAttack = attacks.get(i);
-                distance = _mineRobot.distance(tempAttack.shooterLog.robotPoint)
-                        - tempAttack.coverDistance;
-                if (distance > tempAttack.velocity && distance < closestDistance) {
-                    attack = tempAttack;
-                    closestDistance = distance;
-                }
-                i++;
-            }
-        }
-        MovingOrder order;
-        if (attack == null) {
-            /* Αν δε βρεθεί επίθεση τότε δεν υπάρχει λόγος κίνησης του robot. */
-            order = new MovingOrder(_mineRobot.heading, 0);
-            //order.movingAngle = wallSmoothing(_mineRobot, order.movingAngle, 1);
-            return order;
-        }
-        /* Περιέχει τις πληροφορίες για τον τρόπο στόχευσης του αντιπάλου. */
-        EnemyStatisticalInfo info = null;
-        {
-            /* Ανασύρει απο την μνήμη της πληροφορίες στόχευσης για τον συγκέκριμμένος
-			 * αντίπαλο. */
-            info = enemies.get(attack.shootingRobot.name);
-        }
-        if (info == null) {
-            /* Αν δε βρεθούν στατιστικά στοιχεία για τον αντίπαλο τότε το robot
-			 * συνεχίζει την κίνηση ευθεία. */
-            order = new MovingOrder(_mineRobot.heading, 8);
-            order.movingAngle = WallSmoothing.run(_movingArea,wallMargin, _mineRobot, order.movingAngle, WallSmoothing.ORIENTATION_LEFT);
-            return order;
-        } else
-        {
-            // TODO Να βρίσκει τρόπο σύμφωνα με τα στατιστικά του αντιπάλου να την
-            // αποφεύγει.
-            order = new MovingOrder(_mineRobot.heading, 5);
-            order.movingAngle = WallSmoothing.run(_movingArea,wallMargin, _mineRobot, order.movingAngle, WallSmoothing.ORIENTATION_LEFT);
-        }
-        return order;
-    } // end of run()
+	@Override
+	public String getName() {
+		return "Wave surfer";
+	} // end of getName()
 
-    /* (non-Javadoc)
-	 * @see
-	 * gre.svman4.moves.LearningMove.LearningMove#learn(gre.svman4.attack.Attack) */
-    @Override
-    public void learn(Attack attack, boolean hit) {
-        if (hit == false) {
-            // TODO Όταν η επίθεση του αντιπάλου δεν είναι επιτυχημένη.
-            return;
-        }
-        AttackLog shooterLog = attack.shooterLog;
-        AttackLog targetLog = attack.targetLog;
-        AttackLog hitTargetLog = attack.hitTargetLog;
-        int factorIndex;
-        {
-            /* Υπολογίζει το segment απόκλισης απο την ευθεία. */
-            final double directAngle = shooterLog.robotPoint
-                    .getAngleTo(targetLog.robotPoint);
-            final double offsetAngle = shooterLog.robotPoint
-                    .getAngleTo(hitTargetLog.robotPoint) - directAngle;
-            final double factor = Utils.normalRelativeAngle(offsetAngle)
-                    / shooterLog.robotPoint.getMaxEscapeAngle(attack.velocity)
-                    * shooterLog.robotPoint.getLateralDirection(targetLog.robotPoint);
-            factorIndex = (int) limit(0,
-                    factor * ((EnemyStatisticalInfo.BINS - 1) / 2)
-                    + ((EnemyStatisticalInfo.BINS - 1) / 2),
-                    EnemyStatisticalInfo.BINS - 1);
-        }
-        EnemyStatisticalInfo info = enemies.get(attack.targetRobot.name);
-        if (info == null) {
-            info = new EnemyStatisticalInfo();
-            enemies.put(attack.targetRobot.name, info);
-        }
-        {
-            for (int offsetCount = 0; offsetCount < EnemyStatisticalInfo.BINS; offsetCount++) {
-                double newValue = 1 / ((Math.pow(factorIndex - offsetCount, 2) + 1));
-                // Εκτελεί rollingAverage
-                info.stats[offsetCount] = rollingAvg(info.stats[offsetCount], newValue,
-                        Math.min(info.rollingAverageCounter,
-                                EnemyStatisticalInfo.ROLLING_AVERAGE_COUNTER_LIMIT),
-                        1);
-            }
-        }
-        info.rollingAverageCounter++;
-    } // end
-    // of
-    // learn(Attack)
+	@Override
+	public MovingOrder getMovingInfo() {
+		/* Η επίθεση που θα προσπαθήσει να αποφύγει το robot. */
 
-    private class EnemyStatisticalInfo {
+		Wave wave = findClosestWave();
+		MovingOrder order=new MovingOrder();
+		if (wave == null) {
+			/* Αν δε βρεθεί επίθεση τότε δεν υπάρχει λόγος κίνησης του robot. */
+			order.movingAngle=_mineRobot.heading;
+			//order.movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot, _mineRobot.heading,WallSmoothing.ORIENTATION_LEFT);
+			order.speed=5;
+			return order;
+		}
+		/* Περιέχει τις πληροφορίες για τον τρόπο στόχευσης του αντιπάλου. */
+		WaveSurferEnemyInfo info = null;
+		{
+			/*
+			 * Ανασύρει απο την μνήμη της πληροφορίες στόχευσης για τον συγκέκριμμένο
+			 * αντίπαλο.
+			 */
+			info = enemies.get(wave.getShooterName());
+		}
+		if (info == null) {
+			/*
+			 * Αν δε βρεθούν στατιστικά στοιχεία για τον αντίπαλο τότε το robot συνεχίζει
+			 * την κίνηση ευθεία.
+			 */
+			order.speed=8;
+			order.movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot, order.movingAngle,
+					WallSmoothing.ORIENTATION_LEFT);
+			return order;
+		} else {
+			// TODO Να βρίσκει τρόπο σύμφωνα με τα στατιστικά του αντιπάλου να την
+			// αποφεύγει.
+			order = new MovingOrder(_mineRobot.heading, 5);
+			order.movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot, order.movingAngle,
+					WallSmoothing.ORIENTATION_LEFT);
+		}
+		return order;
+	} // end of run()
 
-        public static final long ROLLING_AVERAGE_COUNTER_LIMIT = 200;
-        public long rollingAverageCounter = 0;
-        public static final int BINS = 45;
-        public double stats[] = new double[BINS];
-    } // end of class EnemyStatisticalInfo
+	private Wave findClosestWave() {
 
-    /* (non-Javadoc)
-	 * @see gre.svman4.attack.MultipleAttacks#setAttacks(java.util.ArrayList) */
-    @Override
-    public void setAttacks(ArrayList<Attack> attacks) {
-        this.attacks = attacks;
-    } // end of setAttacks(ArrayList<Attack>)
+		/* Βρίσκει την επίθεση που θα χτυπήσει πρώτη. */
+
+		final double[] minDistance = { Double.MAX_VALUE };
+		final Wave[] closestWave = { null };
+		waveList.forEach(tempWave -> {
+			double distance = tempWave.getWaveStartPoint().distance(_mineRobot) - tempWave.getDistanceTravelled();
+
+			if (distance > tempWave.getWaveSpeed() && distance < minDistance[0]) {
+				closestWave[0] = tempWave;
+				minDistance[0] = distance;
+			}
+
+		});
+		return closestWave[0];
+	} // end of findClosestWave
+
+	@Override
+	public void onNewTurnEvent(StatusEvent event) {
+		
+		waveList.forEach(wave -> wave.onNewTurn());
+		
+		// Αφαιρεί τα κύματα επιθέσεων που έχουν περάσει το robot μας.
+		ArrayList<Wave> waveForDelete = new ArrayList<Wave>();
+		this.waveList.forEach(wave -> {
+			double distancefromStartPointToMineRobot = wave.getWaveStartPoint().distance(_mineRobot);
+			// Αν η απόσταση που έχει διανύσει το κύμα είναι μεγαλύτερη από την απόσταση από
+			// την αρχή του κύματος έως το robot μας τότε διαγράφεται.
+			if (wave.getDistanceTravelled() > (distancefromStartPointToMineRobot + 50)) {
+				waveForDelete.add(wave);
+			}
+		});
+		waveList.removeAll(waveForDelete);
+		return;
+	} // end of onNewTurnEvent(StatusEvent)
 
 	@Override
 	public void onRoundEnded(RoundEndedEvent event) {
-		// TODO Auto-generated method stub
-		
+		waveList.clear();
 	}
+
+	@Override
+	public void onNewEnemyAttack(IEnemyAttack newAttack) {
+		Wave wave = new Wave(newAttack);
+		waveList.add(wave);
+		System.out.println("New wave added");
+
+	} // end of onNewEnemyAttack
+
+	@Override
+	public void onPaint(Graphics2D paint) {
+		super.onPaint(paint);
+		System.out.println(waveList.size());
+		waveList.forEach(wave->wave.onPaint(paint));
+	}
+	
+
 } // end of class WaveSurfer

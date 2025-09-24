@@ -20,19 +20,19 @@ public abstract class Move implements IBattleStatusListener{
 
 		@Override
 	public void onNewTurnEvent(StatusEvent event) {
-		// TODO Auto-generated method stub
+		
 		
 	}
 
 	@Override
 	public void onRoundEnded(RoundEndedEvent event) {
-		// TODO Auto-generated method stub
+		
 		
 	}
 
 	@Override
 	public void onBattleEnded(BattleEndedEvent event) {
-		// TODO Auto-generated method stub
+
 		
 	}
 

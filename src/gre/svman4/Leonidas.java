@@ -7,6 +7,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import gre.svman4.attack.IEnemyAttackListener;
 import gre.svman4.enemies.Enemy;
 import gre.svman4.geneticFitness.MetricsManager;
 import gre.svman4.guns.CalculateBulletPower;
@@ -19,12 +20,12 @@ import gre.svman4.guns.NoGun;
 import gre.svman4.guns.TargetSelector;
 import gre.svman4.guns.LearningGuns.VirtualAttackController;
 import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
-import gre.svman4.guns.LearningGuns.situationAnalyzerGun.SituationAnalyzerGun;
 import gre.svman4.guns.OneVsOne.LinearTargetingGun;
 import gre.svman4.guns.mellee.AreaTargetingGun;
 import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.NoMove;
+import gre.svman4.moves.LearningMove.waveSurfer.WaveSurfer;
 import gre.svman4.moves.MeleeMove.AntigravityMovement;
 import gre.svman4.moves.oneVsOneMove.RamMove;
 import gre.svman4.radars.MeleeRadar;
@@ -320,9 +321,10 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	 * αποτελέσματα και εισάγει παραμέτρους από αρχείο.
 	 */
 
-	private static ArrayList<IStrategyChangeListener> strategyChangeListener = new ArrayList<>();
-	private static ArrayList<IBattleStatusListener> battleStatusListener = new ArrayList<>();
-	//private static ArrayList<IOnRoundEndListener> onRoundEndListeners = new ArrayList<>();
+	static ArrayList<IStrategyChangeListener> strategyChangeListener = new ArrayList<>();
+	static ArrayList<IBattleStatusListener> battleStatusListener = new ArrayList<>();
+	static ArrayList<IEnemyAttackListener> newEnemyAttackListeners=new ArrayList<IEnemyAttackListener>();
+	static ArrayList<INewAttackLaunchListener> iNewAttackLaunchListener = new ArrayList<>();
 	private static LeonidasInfo robotProps=null;
 
 	private void doJobsOnBattleStart() {
@@ -416,9 +418,6 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	} // end of gun()
 
 	private double gunTurnRemainingThreshold = 3;
-	ArrayList<INewAttackLaunchListener> iNewAttackLaunchListener = new ArrayList<>();
-
-
 
 	/**
 	 * @param info
@@ -621,18 +620,36 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 
 			_enemies.put(enemy.name, enemy);
 		}
+		double looseEnergy=enemy.energy-event.getEnergy();
+		
+		
 		// Ενημερώνει τις πληροφορίες του αντιπάλου.
 		enemy.onScannedRobot(event, _me);
 
 		_radar.onScannedRobot(event);
-
+		
 		// Ελέγχει και επιλέγει νέο στόχο.
 		targetSelector.onScannedRobot(event);
 
 		/* Δημιουργεί μια νέα εικονική επίθεση. */
 		virtualAttackController.createNewVirtualAttack(_me.updateTime, _me, _target, false);
-
+		//  Δημιουργεί νέα επίθεση από τον αντίπαλο.
+		if (looseEnergy > 0 && looseEnergy < 3.01
+				&& (looseEnergy != Math.abs(enemy.deltaVelocity) * 0.5 - 1)) {
+			EnemyAttack attack=new EnemyAttack(enemy,_me,event.getTime());
+			
+			informListenerForNewEnemyAttack(attack);
+		}
+		 
+		
 	} // end of onScannedRobot(ScannedRobotEvent)
+	
+	private void informListenerForNewEnemyAttack(EnemyAttack attack) {
+		newEnemyAttackListeners.forEach(listener->{
+			listener.onNewEnemyAttack(attack);
+		});
+		
+	}
 
 	@Override
 	public void onSkippedTurn(SkippedTurnEvent event) {
@@ -792,7 +809,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		guessFactorGun.setBattleField(_battleField);
 		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
 		
-
+ 
 //		NNGun NNGun = new NNGun(_me,new CalculateBulletPower(),this);
 //	targetSelector.addNewTargetListener(NNGun);
 //		virtualAttackController.addNewLearningAttackListener(NNGun);
@@ -801,12 +818,12 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 //		
 //		_guns[Strategy.OneVsOne.ordinal()] = NNGun;
 
-		SituationAnalyzerGun SAGun=new SituationAnalyzerGun(_me,robotProps, new CalculateBulletPower());
-		targetSelector.addNewTargetListener(SAGun);
-		virtualAttackController.addNewLearningAttackListener(SAGun);
-		SAGun.setBattleField(_battleField);
-		battleStatusListener.add(SAGun);
-		_guns[Strategy.OneVsOne.ordinal()]=SAGun;
+//		SituationAnalyzerGun SAGun=new SituationAnalyzerGun(_me,robotProps, new CalculateBulletPower());
+//		targetSelector.addNewTargetListener(SAGun);
+//		virtualAttackController.addNewLearningAttackListener(SAGun);
+//		SAGun.setBattleField(_battleField);
+//		battleStatusListener.add(SAGun);
+//		_guns[Strategy.OneVsOne.ordinal()]=SAGun;
 		
 		// Ρύθμιση όπλου για την στρατηγική RAM
 		// guns[Strategy.RAM.ordinal()] = guns[Strategy.Nothing.ordinal()];
@@ -851,9 +868,16 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		// LeonidasInfo.MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN enemies or higher.
 
 		_moves[Strategy.TooManyEnemies.ordinal()] = _moves[Strategy.Melee.ordinal()];
+		
 		// Set move for OneVsOne Strategy
-
-		_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
+		WaveSurfer surfer=new WaveSurfer(_me, robotProps);
+		battleStatusListener.add(surfer);
+		newEnemyAttackListeners.add(surfer);
+		_moves[Strategy.OneVsOne.ordinal()] = surfer;
+		
+		
+		
+		//_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
 		
 		// Set move for Nothing strategy
 		_moves[Strategy.Nothing.ordinal()] = new NoMove(_me);
