@@ -322,4 +322,14 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	public double getClusterTolerance() {
 		return ISituationAnalyzerInfo.clusterTolerance;
 	}
+
+	@Override
+	public double getGuessFactorVirtualAttackWeight() {
+		return IGuessFactorGunInfo.GUESS_FACTOR_VIRTUAL_ATTACK_WEIGHT;
+	}
+
+	@Override
+	public double getGuessFactorRealAttackWeight() {
+		return IGuessFactorGunInfo.GUESS_FACTOR_REAL_ATTACK_WEIGHT;
+	}
 } // end of class
