@@ -106,7 +106,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	private double leonidasWallMargin = WALL_MARGIN;
 
-	@SuppressWarnings("unused")
+	
 	public LeonidasInfo(AdvancedRobot _robot) {
 		if (GENNETIC_ALGORITHM_OPTIMIZING) {
 			readFromFile(_robot);
