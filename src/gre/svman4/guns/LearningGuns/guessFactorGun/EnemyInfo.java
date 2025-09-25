@@ -13,8 +13,8 @@ package gre.svman4.guns.LearningGuns.guessFactorGun;
 		// double[VELOCITY_BINS][WALL_DISTANCE_BINS][DINSTANCE_BINS][BINS];
 		public double	factors[][][][];
 		public long		rollingAverageCounter	= 0;
-		public EnemyInfo() {
-			factors = new double[IEnemyInfo.VELOCITY_BINS][IEnemyInfo.WALL_DISTANCE_BINS][IEnemyInfo.DINSTANCE_BINS][IEnemyInfo.BINS];
+		public EnemyInfo(IGuessFactorGunInfo info) {
+			factors = new double[info.getGuessFactorVelocityBins()][info.getGuessFactorWallDistanceBins()][info.getGuessFactorDistanceBins()][info.getGuessFactorBins()];
 		} // end of constructor()
 
 	} // end of EnemyInfo

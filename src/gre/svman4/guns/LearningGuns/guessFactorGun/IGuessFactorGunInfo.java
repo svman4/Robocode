@@ -1,0 +1,22 @@
+package gre.svman4.guns.LearningGuns.guessFactorGun;
+
+public interface IGuessFactorGunInfo {
+public int getGuessFactorRollingAverageCounterLimit();
+public int getGuessFactorBins();
+public int getGuessFactorDistanceBins();
+public int getGuessFactorWallDistanceBins();
+public int getGuessFactorVelocityBins();
+
+public int getGuessFactorLateralVelocityBins();
+
+public double getGuessFactorWallMaxDistance();
+public double getGuessFactorMaxDistance();
+double GUESS_FACTOR_MAX_DISTANCE=600;
+double GUESS_FACTOR_WALL_MAX_DISTANCE=100;
+int GUESS_FACTOR_LATERAL_VELOCITY_BINS=4;
+int GUESS_FACTOR_VELOCITY_BINS=4;
+int GUESS_FACTOR_WALL_DISTANCE_BINS=5;
+int GUESS_FACTOR_DISTANCE_BINS=8;
+static final int GUESS_FACTOR_ROLLING_AVERAGE_COUNTER_LIMIT = 100;
+static final int GUESS_FACTOR_BINS = 60;
+}

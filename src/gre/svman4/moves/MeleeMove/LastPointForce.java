@@ -5,7 +5,7 @@
 package gre.svman4.moves.MeleeMove;
 
 import java.awt.Color;
-import gre.svman4.LeonidasInfo;
+
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.Force;
 import gre.svman4.useful.RobotState;
@@ -16,6 +16,11 @@ import gre.svman4.useful.RobotState;
  */
 public class LastPointForce extends Force {
 
+	private double lastPointForceDampingFactor;
+
+	public LastPointForce(ILastPointForceInfo props) {
+		lastPointForceDampingFactor=(double)props.getLastPointForceDampingFactor();
+	}
 	/**
 	 * @param mineRobot
 	 * @param fieldPoints
@@ -38,7 +43,7 @@ public class LastPointForce extends Force {
 			 * Πόσο αδιάφορο είναι το σημείο ανάλογα με την θέση. (Όσο πιο μεγάλο το i
 			 * τόσο πιο παλιό το σημείο
 			 */
-			double dampingParameter = (1) / (Math.pow(LeonidasInfo.LAST_POINT_FORCE_DAMPING_FACTOR+Double.MIN_NORMAL, (index)));
+			double dampingParameter = (1) / (Math.pow(lastPointForceDampingFactor+Double.MIN_NORMAL, (index)));
 			xForce += (-Math.sin(angle) / (distanceSq + 1)) * dampingParameter;
 			yForce += (-Math.cos(angle) / (distanceSq + 1)) * dampingParameter;
 		}

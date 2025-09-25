@@ -4,39 +4,6 @@
 		<robot name="morfeas">
 			<Version value="1.4.3">
 				<publicDate>19/01/2020</publicDate>
-				<grade participants="melee">
-					<date>07/01/2023</date>
-					<place>202</place>
-					<APS>50.84</APS>
-					<PWIN>49.75</PWIN>
-					<ANPP>63.2</ANPP>
-					<Vote>0</Vote>
-					<Survival>6.84</Survival>
-					<Pairings>398</Pairings>
-					<battles>74759</battles>
-				</grade>				
-				<grade participants="1vs1">
-					<date>07/01/2023</date>
-					<place>157</place>
-					<APS>70.5</APS>
-					<PWIN>82.72</PWIN>
-					<ANPP>73.10</ANPP>
-					<Vote>0.0</Vote>
-					<Survival>79.65</Survival>
-					<Pairings>1192</Pairings>
-					<battles>34637</battles>
-				</grade>
-				<grade participants="1vs1">
-					<date>17/09/2022</date>
-					<place>159</place>
-					<APS>70.44</APS>
-					<PWIN>82.54</PWIN>
-					<ANPP>73.04</ANPP>
-					<Vote>0.0</Vote>
-					<Survival>79.57</Survival>
-					<Pairings>1191</Pairings>
-					<battles>34473</battles>
-				</grade>
 				<grade participants="1vs1">
 					<date>01/03/2020</date>
 					<place>158</place>
@@ -47,18 +14,18 @@
 					<Survival>79.56</Survival>
 					<Pairings>1181</Pairings>
 					<battles>32853</battles>
-				</grade>						
-				<grade participants="melee">
-					<date>23/01/2021</date>
-					<place>112</place>
-					<APS>56.92</APS>
-					<PWIN>70.28</PWIN>
-					<ANPP>73.29</ANPP>
-					<Vote>0</Vote>
-					<Survival>13.97</Survival>
-					<Pairings>397</Pairings>
-					<battles>1494</battles>
-				</grade>				
+				</grade>
+				<grade participants="1vs1">
+					<date>25/08/2025</date>
+					<place>168</place>
+					<APS>70.24</APS>
+					<PWIN>82.37</PWIN>
+					<ANPP>72.76</ANPP>
+					<Vote>0.0</Vote>
+					<Survival>79.3</Survival>
+					<Pairings>1208</Pairings>
+					<battles>34937</battles>
+				</grade>
 			</Version>
 			<Version value="1.4.2">
 				<publicDate>02/01/2019</publicDate>
@@ -85,7 +52,7 @@
 					<battles>74401</battles>
 				</grade>
 				<grade participants="1vs1">
-					<date>1/01/2020</date>
+					<date>01/01/2020</date>
 					<place>158</place>
 					<APS>70.43</APS>
 					<PWIN>82.54</PWIN>
@@ -120,17 +87,6 @@
 			</Version>
 			<Version value="1.4.1">
 				<publicDate>13-12-2018</publicDate>
-						<grade participants="melee">
-					<date>17/09/2022</date>
-					<place>202</place>
-					<APS>50.84</APS>
-					<PWIN>49.5</PWIN>
-					<ANPP>63.15/ANPP>
-					<Vote>0.0</Vote>
-					<Survival>6.89</Survival>
-					<Pairings>398</Pairings>
-					<battles>74138</battles>
-				</grade>
 				<grade participants="1vs1">
 					<date>2/1/2019</date>
 					<place>248</place>
@@ -422,48 +378,15 @@
 			<Version value="1.3.2">
 				<publicDate>31/12/2020</publicDate>
 				<grade participants="1vs1">
-					<date>07/01/2023</date>
-					<place>970</place>
-					<APS>33.69</APS>
-					<PWIN>24.08</PWIN>
-					<ANPP>334.7</ANPP>
-					<Vote>0.0</Vote>
-					<Survival>36.20</Survival>
-					<Pairings>1192</Pairings>
-					<battles>34436</battles>
-				</grade>
-				<grade participants="melee">
-					<date>07/01/2022</date>
-					<place>113</place>
-					<APS>56.89</APS>
-					<PWIN>69.1</PWIN>
-					<ANPP>73.07</ANPP>
-					<Vote>0</Vote>
-					<Survival>15.5</Survival>
-					<Pairings>398</Pairings>
-					<battles>8403</battles>
-				</grade>				
-				<grade participants="melee">
-					<date>17/09/2022</date>
-					<place>114</place>
-					<APS>56.87</APS>
-					<PWIN>68.34</PWIN>
-					<ANPP>72.99</ANPP>
-					<Vote>0</Vote>
-					<Survival>15.55</Survival>
-					<Pairings>398</Pairings>
-					<battles>7764</battles>
-				</grade>				
-				<grade participants="1vs1">
-					<date>17/09/2022</date>
-					<place>970</place>
-					<APS>33.66</APS>
+					<date>25/08/2025</date>
+					<place>988</place>
+					<APS>33.46</APS>
 					<PWIN>24.01</PWIN>
-					<ANPP>34.68</ANPP>
+					<ANPP>34.43</ANPP>
 					<Vote>0.0</Vote>
-					<Survival>36.16</Survival>
-					<Pairings>1191</Pairings>
-					<battles>34263</battles>
+					<Survival>35.91</Survival>
+					<Pairings>1208</Pairings>
+					<battles>34709</battles>
 				</grade>
 				<grade participants="1vs1">
 					<date>01/03/2021</date>
@@ -510,16 +433,16 @@
 					<battles>28074</battles>
 				</grade>
 				<grade participants="1vs1">
-               <date>02/01/2021</date>
-               <place>968</place>
-               <APS>33.37</APS>
-               <PWIN>23.81</PWIN>
-               <ANPP>34.54</ANPP>
-               <Vote>0.11</Vote>
-               <Survival>35.36</Survival>
-               <Pairings>1180</Pairings>
-               <battles>14673</battles>
-            </grade>
+					<date>02/01/2021</date>
+					<place>968</place>
+					<APS>33.37</APS>
+					<PWIN>23.81</PWIN>
+					<ANPP>34.54</ANPP>
+					<Vote>0.11</Vote>
+					<Survival>35.36</Survival>
+					<Pairings>1180</Pairings>
+					<battles>14673</battles>
+				</grade>
 				<grade participants="1vs1">
 					<date>01/01/2021</date>
 					<place>974</place>
@@ -534,7 +457,8 @@
 				<notes>Ενίσχυση της κίνησης antigravity με χρήση δυνάμεων(από τον
 					αντίπαλο, από τον τοίχο, από το προηγούμενο σημείο). Χρήση linear
 					targeting gun και Area targeting για melee μάχες(πάνω από 9
-					αντίπαλοι).</notes>
+					αντίπαλοι).
+				</notes>
 			</Version>
 			<Version value="1.1">
 				<notes>Guess Factor gun με bin smoothing, rolling Average στα 200
@@ -631,6 +555,7 @@
 					<Pairings>391</Pairings>
 					<Battles>9260</Battles>
 				</grade>
+
 				<grade participants="1vs1">
 					<date>10/04/2016</date>
 					<place>685</place>

@@ -3,22 +3,40 @@ package gre.svman4.moves;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
-import gre.svman4.LeonidasInfo;
-import gre.svman4.useful.FieldPoint;
-import gre.svman4.useful.RobotState;
-import robocode.Rules;
 
-public abstract class Move {
+import gre.svman4.useful.FieldPoint;
+import gre.svman4.useful.IBattleStatusListener;
+import gre.svman4.useful.RobotState;
+import robocode.BattleEndedEvent;
+import robocode.RoundEndedEvent;
+import robocode.Rules;
+import robocode.StatusEvent;
+
+public abstract class Move implements IBattleStatusListener{
 	/**
 	 * Το πεδίο μάχης μέσα στον οποίο μπορεί να κινηθεί το robot.
 	 */
 	protected static Rectangle2D	_movingArea;
 
-	/**
-	 * Η ελάχιστη απόσταση του robot απο το τοίχο.
-	 */
-	protected static double				WALL_MARGIN	= LeonidasInfo.WALL_MARGIN;
-	public Move(RobotState mineRobot ) {
+		@Override
+	public void onNewTurnEvent(StatusEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRoundEnded(RoundEndedEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onBattleEnded(BattleEndedEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
+
+		public Move(RobotState mineRobot ) {
 		this._mineRobot = mineRobot;
 	} // end of constructor(RobotState,HashMap<String,Enemy>)
 
@@ -87,11 +105,11 @@ public abstract class Move {
 	 * @return
 	 */
 	public abstract MovingOrder getMovingInfo();
-
-	public void setMovingArea(Rectangle2D movingArea) {
-		Move._movingArea = new Rectangle2D.Double(WALL_MARGIN, WALL_MARGIN,
-				movingArea.getWidth() - 2 * WALL_MARGIN,
-				movingArea.getHeight() - 2 * WALL_MARGIN);
+	
+	public void setMovingArea(Rectangle2D movingArea,double offset) {
+		Move._movingArea = new Rectangle2D.Double(offset, offset,
+				movingArea.getWidth() - 2 * offset,
+				movingArea.getHeight() - 2 * offset);
 	} // end of setMovingArea(Rectangle2D)
 
 	public static double rollingAvg(double value, double newEntry, double n,

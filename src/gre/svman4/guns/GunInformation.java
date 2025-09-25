@@ -7,6 +7,13 @@ package gre.svman4.guns;
  * @author Manos Gerakianakis
  */
 public class GunInformation {
+	public GunInformation()
+	{}
+	public GunInformation(double shootingAngle, double bulletPower) {
+		this.shootingAngle=shootingAngle;
+		this.bulletPower=bulletPower;
+	}
+
 	/**
 	 * Η δύναμη πυρός που πρέπει να έχει η σφαίρα.
 	 */

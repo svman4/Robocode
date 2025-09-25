@@ -47,10 +47,19 @@ public class MotionState extends FieldPoint {
      * @return
      */
     public double getMaxEscapeAngle(double velocity) {
-        double temp = Math.asin(Rules.MAX_VELOCITY / velocity);
+        double temp = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, velocity);
         return temp;
     } // end of maxEscapeAngle(double)
-
+    /**
+     * Επιστρέφει την πλευρική κατεύθυνση κίνησης του αντίπαλου ως προς εμάς.
+     * <p>
+     * Η πλευρική κατεύθυνση καθορίζεται από το πρόσημο της πλευρικής ταχύτητας.
+     * Επιστρέφει 1 αν η πλευρική ταχύτητα είναι μη αρνητική (κίνηση προς μία πλευρά),
+     * και -1 αν είναι αρνητική (κίνηση προς την αντίθετη πλευρά).
+     *
+     * @param target Ο αντίπαλος που μας ενδιαφέρει.
+     * @return Ένας ακέραιος (1 ή -1) που αναπαριστά την πλευρική κατεύθsυνση.
+     */
     public int getLateralDirection(MotionState target) {
         return (((getLateralVelocity(target)) >= 0) ? 1 : -1);
     } // end of getLateralDirection(MotionState)

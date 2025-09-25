@@ -16,7 +16,7 @@ import gre.svman4.enemies.Enemy;
 import gre.svman4.guns.CalculateBulletPower;
 import gre.svman4.guns.ICalculateBulletPower;
 import gre.svman4.useful.FieldPoint;
-import gre.svman4.useful.IOnNewTurnListener;
+import gre.svman4.useful.IBattleStatusListener;
 import gre.svman4.useful.RobotState;
 import robocode.BattleEndedEvent;
 import robocode.RoundEndedEvent;
@@ -27,13 +27,15 @@ import robocode.StatusEvent;
  * @author Manos Gerakianakis
  *
  */
-public class VirtualAttackController implements IOnNewTurnListener {
+
+public class VirtualAttackController implements IBattleStatusListener {
 	private ICalculateBulletPower	bulletPowerCalculator;
 	/**
 	 * Περιέχει όλες τις επιθέσεις απο το robot μας προς τους αντιπάλους.
 	 */
-	private ArrayList<Attack>			_mineVirtualattacks	= new ArrayList<>();
-	public VirtualAttackController(ICalculateBulletPower bulletPowerCalc ) {
+	private ArrayList<Attack> _mineVirtualattacks = new ArrayList<>();
+
+	public VirtualAttackController(ICalculateBulletPower bulletPowerCalc) {
 		this.bulletPowerCalculator = bulletPowerCalc;
 	} // end of constructor(ICalculateBulletPower)
 
@@ -58,8 +60,10 @@ public class VirtualAttackController implements IOnNewTurnListener {
 	} // end of onBattleEnded(BattleEndedEvent)
 
 	public void onPaint(Graphics2D paint) {
-		/* Εμφανίζει στο γραφικό περιβάλλον τις εικονικές επιθέσεις(για την
-		 * εκπαιδεύση των όπλων). */
+		/*
+		 * Εμφανίζει στο γραφικό περιβάλλον τις εικονικές επιθέσεις(για την εκπαιδεύση
+		 * των όπλων).
+		 */
 		for (Attack attack : _mineVirtualattacks) {
 			attack.onPaint(paint);
 		}
@@ -85,23 +89,21 @@ public class VirtualAttackController implements IOnNewTurnListener {
 			// -6), 12, 12);
 
 			// Σχεδιάζει το σημείο που ήταν ο αντίπαλος κατά την επίθεση.
-			paint.fillOval((int) (expectedPoint.x - 4), (int) (expectedPoint.y - 4),
-					8, 8);
+			paint.fillOval((int) (expectedPoint.x - 4), (int) (expectedPoint.y - 4), 8, 8);
 
 			paint.setColor(Color.gray);
 			// Σχεδιάζει μια γραμμή από το σημείο εκκίνησης μέχρι το σημείο που ήταν ο
 			// αντίπαλος
-			paint.drawLine((int) startPoint.x, (int) startPoint.y,
-					(int) expectedPoint.x, (int) expectedPoint.y);
+			paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) expectedPoint.x, (int) expectedPoint.y);
 			// Σχεδιάζει μια γραμμή από την αρχή μέχρι το σημείο που βρέθηκε ο
 			// αντίπαλος.
 			paint.setColor(Color.ORANGE);
-			paint.drawLine((int) startPoint.x, (int) startPoint.y,
-					(int) hitTargetPoint.x, (int) hitTargetPoint.y);
+			paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) hitTargetPoint.x, (int) hitTargetPoint.y);
 		}
 		paintAttack.clear();
 
 	} // end of drawCompleteAttackGraphics(Graphics2D)
+
 	private final List<Attack> paintAttack = new ArrayList<>();
 
 	public void onRoundEnded(RoundEndedEvent event) {
@@ -114,7 +116,7 @@ public class VirtualAttackController implements IOnNewTurnListener {
 		Iterator<Attack> it = _mineVirtualattacks.iterator();
 		while (it.hasNext()) {
 			Attack attack = it.next();
-
+			
 			if (attack.goesToTarget()) {
 				// Αν η εικονική επίθεση έχει φτάσει στο στόχο της, τότε την αφαιρεί από
 				// το σύστημα και ενημερώνει τα όπλα που την χρειάζονται για την
@@ -147,15 +149,24 @@ public class VirtualAttackController implements IOnNewTurnListener {
 
 	public void removeNewLearningAttackListener(INewLearningAttackFoundListener listener) {
 		iNewLearningAttackFoundListeners.remove(listener);
-	} // end of addNewLearningAttackFoundListener(INewLearningAttackFoundListener
-		// )
+	} // end of addNewLearningAttackFoundListener(INewLearningAttackFoundListener)
 
 	private ArrayList<INewLearningAttackFoundListener> iNewLearningAttackFoundListeners = new ArrayList<INewLearningAttackFoundListener>();
-	private void sendAttackToListeners(Attack attack) {
 
+	/**
+	 * Στέλνει τις ολοκληρωμένες επιθέσεις προς εκπαίδευση.
+	 * 
+	 * @param attack
+	 */
+	private void sendAttackToListeners(Attack attack) {
 		for (INewLearningAttackFoundListener listener : iNewLearningAttackFoundListeners) {
 			listener.onNewLearningAttackFound(attack);
 		}
 
 	} // end of sendAttackToGunForLearn(Attack)
+
+	public void clearPaintBuffer() {
+		paintAttack.clear();
+		
+	}
 } // end of VirtualAttackController
