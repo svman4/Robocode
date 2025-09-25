@@ -11,7 +11,7 @@ public class MovingOrder {
     /**
      * Η απόσταση που πρέπει να διανύσει το robot.
      */
-    public double distance;
+    public double distance=50;
     /**
      * Η επιθυμητή γωνία κίνησης σε rad.
      */

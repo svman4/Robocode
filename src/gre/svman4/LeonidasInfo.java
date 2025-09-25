@@ -333,4 +333,30 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	public double getGuessFactorRealAttackWeight() {
 		return IGuessFactorGunInfo.GUESS_FACTOR_REAL_ATTACK_WEIGHT;
 	}
+
+	@Override
+	public double getWaveSurferMaxDistance() {
+		
+		return IWaveSurferInfo.MAX_DISTANCE;
+	}
+
+	@Override
+	public int getWaveSurferDistanceBins() {
+		// TODO Auto-generated method stub
+		return IWaveSurferInfo.DISTANCE_BINS;
+	}
+
+	@Override
+	public int getWaveSurferVeloctyBins() {
+
+		return IWaveSurferInfo.VELOCITY_BINS;
+	}
+
+
+
+	@Override
+	public int getWaveSurferBins() {
+		// TODO Auto-generated method stub
+		return 0;
+	}
 } // end of class

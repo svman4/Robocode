@@ -857,11 +857,11 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		WaveSurfer surfer=new WaveSurfer(_me, robotProps);
 		battleStatusListener.add(surfer);
 		newEnemyAttackListeners.add(surfer);
-		//_moves[Strategy.OneVsOne.ordinal()] = surfer;
+		_moves[Strategy.OneVsOne.ordinal()] = surfer;
 		
 		
 		
-		_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
+		//_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
 		
 		// Set move for Nothing strategy
 		_moves[Strategy.Nothing.ordinal()] = new NoMove(_me);
