@@ -806,7 +806,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		GuessFactorGun guessFactorGun = new GuessFactorGun(robotProps,_me, new CalculateBulletPower());
 		targetSelector.addNewTargetListener(guessFactorGun);
 		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
-		guessFactorGun.setBattleField(_battleField);
+		
 		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
 
 		// Ρύθμιση όπλου για την στρατηγική RAM

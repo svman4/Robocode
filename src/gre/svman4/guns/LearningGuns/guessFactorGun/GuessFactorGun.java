@@ -6,7 +6,6 @@ package gre.svman4.guns.LearningGuns.guessFactorGun;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.geom.Rectangle2D;
 import java.util.HashMap;
 
 import gre.svman4.attack.Attack;
@@ -155,10 +154,7 @@ public class GuessFactorGun extends LearningGun {
 	 * τουλάχιστον μια φορά.
 	 */
 	private static final HashMap<String, EnemyInfo> enemies = new HashMap<String, EnemyInfo>();
-	/**
-	 * Το πεδίο μάχης.
-	 */
-	private Rectangle2D.Double _battlefield;
+
 	/**
 	 * Υπολογίζει τη δύναμη της σφαίρας.
 	 */
@@ -326,10 +322,12 @@ public class GuessFactorGun extends LearningGun {
 		
 		// Υπολογίζει το βάρος εκπαίδευσης.
 		double attackLearningWeight;
+		long rollingAverageCounter= Math.min(info.rollingAverageCounter, IEnemyInfo.ROLLING_AVERAGE_COUNTER_LIMIT);
 		if (attack.isReal()) {
-			attackLearningWeight = Math.min(info.rollingAverageCounter, IEnemyInfo.REAL_ATTACK_LEARNING_HEIGHT_LIMIT);
+			
+			attackLearningWeight = guessFactorInfo.getGuessFactorRealAttackWeight();
 		} else {
-			attackLearningWeight = Math.min(info.rollingAverageCounter, IEnemyInfo.ROLLING_AVERAGE_COUNTER_LIMIT);
+			attackLearningWeight = guessFactorInfo.getGuessFactorVirtualAttackWeight();
 		}
 
 		// Ενημερώνει τα στατιστικά χρησιμοποιώντας την τεχνική "bin smoothing" και "rolling average".
@@ -340,11 +338,11 @@ public class GuessFactorGun extends LearningGun {
 				for (int distanceCount = 0; distanceCount < IEnemyInfo.DINSTANCE_BINS; distanceCount++) {
 					double distanceField = (Math.pow(distanceIndex - distanceCount, 2));
 					for (int offsetCount = 0; offsetCount < IEnemyInfo.BINS; offsetCount++) {
-						double value = rollingAvg(
-								info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount],
-								1 / ((Math.pow(factorIndex - offsetCount, 2) + distanceField + velocityField
-										+ lateralField) + 1),
-								attackLearningWeight, 1);
+						double valueNow = info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount];
+						
+						double newValue = 1 / ((Math.pow(factorIndex - offsetCount, 2) + distanceField + velocityField
+								+ lateralField) + 1);
+						double value = rollingAvg(valueNow,newValue,rollingAverageCounter,attackLearningWeight);
 						info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount] = value;
 					}
 				}
@@ -454,15 +452,6 @@ public class GuessFactorGun extends LearningGun {
 		paint.fill(at.createTransformedShape(arrowHead));
 	
 	}
-
-	/**
-	 * Ενημερώνει το όπλο για τις διαστάσεις του πεδίου μάχης.
-	 *
-	 * @param _battleField
-	 */
-	public void setBattleField(Rectangle2D.Double _battleField) {
-		this._battlefield = _battleField;
-	} // end of setBattleField(Rectangle2D.Double)
 
 	@Override
 	public void onNewTurnEvent(StatusEvent event) {
