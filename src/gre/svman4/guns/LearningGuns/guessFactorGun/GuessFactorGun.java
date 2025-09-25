@@ -326,10 +326,11 @@ public class GuessFactorGun extends LearningGun {
 		
 		// Υπολογίζει το βάρος εκπαίδευσης.
 		double attackLearningWeight;
+		long rollingAverageCounter=Math.min(info.rollingAverageCounter, IEnemyInfo.ROLLING_AVERAGE_COUNTER_LIMIT);
 		if (attack.isReal()) {
-			attackLearningWeight = Math.min(info.rollingAverageCounter, IEnemyInfo.REAL_ATTACK_LEARNING_HEIGHT_LIMIT);
+			attackLearningWeight = guessFactorInfo.getGuessFactorRealAttackWeight();
 		} else {
-			attackLearningWeight = Math.min(info.rollingAverageCounter, IEnemyInfo.ROLLING_AVERAGE_COUNTER_LIMIT);
+			attackLearningWeight = guessFactorInfo.getGuessFactorVirtualAttackWeight();
 		}
 
 		// Ενημερώνει τα στατιστικά χρησιμοποιώντας την τεχνική "bin smoothing" και "rolling average".
@@ -340,11 +341,16 @@ public class GuessFactorGun extends LearningGun {
 				for (int distanceCount = 0; distanceCount < IEnemyInfo.DINSTANCE_BINS; distanceCount++) {
 					double distanceField = (Math.pow(distanceIndex - distanceCount, 2));
 					for (int offsetCount = 0; offsetCount < IEnemyInfo.BINS; offsetCount++) {
+						
+						double valueNow = info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount];
+						
+						double newValue = 1 / ((Math.pow(factorIndex - offsetCount, 2) + distanceField + velocityField
+								+ lateralField) + 1);
 						double value = rollingAvg(
-								info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount],
-								1 / ((Math.pow(factorIndex - offsetCount, 2) + distanceField + velocityField
-										+ lateralField) + 1),
-								attackLearningWeight, 1);
+								valueNow,
+								newValue,
+								rollingAverageCounter, 
+								attackLearningWeight);
 						info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount] = value;
 					}
 				}

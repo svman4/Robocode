@@ -35,7 +35,7 @@ public class ReadAttributesFromFile {
 			myReader = new Scanner(infofile);
 			while (myReader.hasNextLine()) {
 				String data = myReader.nextLine();
-				if (data.isBlank() ||data.charAt(0)=='#') {
+				if (data.isEmpty() ||data.charAt(0)=='#') {
 					continue;
 				}
 				lineReadCount++;
