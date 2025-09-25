@@ -10,7 +10,6 @@ import java.util.Properties;
 
 import gre.svman4.guns.LearningGuns.guessFactorGun.IGuessFactorGunInfo;
 import gre.svman4.guns.LearningGuns.situationAnalyzerGun.ISituationAnalyzerInfo;
-import gre.svman4.moves.LearningMove.waveSurfer.IWaveSurferInfo;
 import gre.svman4.moves.MeleeMove.IAntigravityMovementInfo;
 import gre.svman4.moves.MeleeMove.ILastPointForceInfo;
 import gre.svman4.useful.ISpeedLimitInfo;
@@ -21,7 +20,7 @@ import robocode.BattleEndedEvent;
  * @author Manos Gerakianakis
  *
  */
-public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, IAntigravityMovementInfo, ISpeedLimitInfo,ILastPointForceInfo, ISituationAnalyzerInfo,IWaveSurferInfo {
+public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, IAntigravityMovementInfo, ISpeedLimitInfo,ILastPointForceInfo, ISituationAnalyzerInfo {
 	private static double ENEMY_ENERGY_TO_RAM = 0.2;
 	/**
 	 * Η ενέργεια κάτω απο την οποία το robot μας απαγορεύεται να εξαπολύσει
@@ -322,17 +321,5 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	@Override
 	public double getClusterTolerance() {
 		return ISituationAnalyzerInfo.clusterTolerance;
-	}
-
-	@Override
-	public double getGuessFactorVirtualAttackWeight() {
-		
-		return IGuessFactorGunInfo.GUESS_FACTOR_VIRTUAL_ATTACK_WEIGHT;
-	}
-
-	@Override
-	public double getGuessFactorRealAttackWeight() {
-		
-		return IGuessFactorGunInfo.GUESS_FACTOR_REAL_ATTACK_WEIGHT;
 	}
 } // end of class

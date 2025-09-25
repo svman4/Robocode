@@ -28,22 +28,21 @@ public abstract class Gun {
 	}
 
 	/**
-	 * Υπολογίζει έναν κινητό μέσο όρο (rolling average).
-	 * * @param value       Ο τρέχων μέσος όρος.
-	 * @param newEntry    Η νέα τιμή που θα προστεθεί στον υπολογισμό.
-	 * @param n           Το πλήθος των τιμών που περιλαμβάνονται στον τρέχοντα μέσο όρο.
-	 * @param weighting   Το βάρος της νέας τιμής. Ένα μεγαλύτερο βάρος δίνει
-	 * μεγαλύτερη σημασία στη νέα τιμή.
-	 * @return            Ο νέος κινητός μέσος όρος.
+	 * 
+	 * @param value
+	 *          Ξ— Ο„Ο�Ξ­Ο‡ΞΏΞ½ Ο„ΞΉΞΌΞ®
+	 * @param newEntry
+	 *          Ξ— Ξ½Ξ­Ξ± Ο„ΞΉΞΌΞ® Ο€ΞΏΟ… ΞΈΞ± ΞµΞΉΟƒΞ±Ο‡ΞΈΞµΞ―
+	 * @param n
+	 *          Ο„ΞΏ Ο€Ξ»Ξ®ΞΈΞΏΟ‚ Ο„Ο‰Ξ½ Ο„ΞΉΞΌΟ�Ξ½ Ο€ΞΏΟ… Ο…Ο€Ξ¬Ο�Ο‡ΞΏΟ…Ξ½
+	 * @param weighting
+	 *          Ξ¤ΞΏ Ξ²Ξ¬Ο�ΞΏΟ‚ ΞΊΞ¬ΞΈΞµ Ξ½Ξ­Ξ±Ο‚ Ο„ΞΉΞΌΞ®Ο‚.
+	 * @return
 	 */
 	public static double rollingAvg(double value, double newEntry, double n,
-	                                double weighting) {
-	    // Ο τύπος υπολογίζει τον νέο μέσο όρο:
-	    // (Συνολικό άθροισμα προηγούμενων τιμών + Συνολικό άθροισμα νέας τιμής) / (Συνολικός αριθμός τιμών)
-	    // όπου (value * n) είναι το άθροισμα των προηγούμενων τιμών
-	    // και (newEntry * weighting) είναι η νέα τιμή με το βάρος της.
-	    return (value * n + newEntry * weighting) / (n + weighting);
-	} // end of rollingAvg
+																	double weighting) {
+		return (value * n + newEntry * weighting) / (n + weighting);
+	}
 
 	public static double limit(double min, double value, double max) {
 		return Math.max(min, Math.min(value, max));

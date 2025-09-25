@@ -2,7 +2,6 @@ package gre.svman4.moves.LearningMove.waveSurfer;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-
 import gre.svman4.attack.Attack;
 import gre.svman4.attack.AttackLog;
 import gre.svman4.attack.MultipleAttacks;

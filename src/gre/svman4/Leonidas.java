@@ -24,7 +24,6 @@ import gre.svman4.guns.mellee.AreaTargetingGun;
 import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.NoMove;
-import gre.svman4.moves.LearningMove.waveSurfer.WaveSurfer;
 import gre.svman4.moves.MeleeMove.AntigravityMovement;
 import gre.svman4.moves.oneVsOneMove.RamMove;
 import gre.svman4.radars.MeleeRadar;
@@ -838,14 +837,8 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 
 		_moves[Strategy.TooManyEnemies.ordinal()] = _moves[Strategy.Melee.ordinal()];
 		// Set move for OneVsOne Strategy
-		WaveSurfer surfer=new WaveSurfer(_me, robotProps);
-		battleStatusListener.add(surfer);
-		newEnemyAttackListeners.add(surfer);
-		_moves[Strategy.OneVsOne.ordinal()] = surfer;
-		
-		
-		
-		//_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
+
+		_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
 		
 		// Set move for Nothing strategy
 		_moves[Strategy.Nothing.ordinal()] = new NoMove(_me);
