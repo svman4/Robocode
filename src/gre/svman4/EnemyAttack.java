@@ -3,6 +3,7 @@ package gre.svman4;
 import gre.svman4.attack.IEnemyAttack;
 import gre.svman4.enemies.Enemy;
 import gre.svman4.useful.FieldPoint;
+import gre.svman4.useful.MotionState;
 import gre.svman4.useful.RobotState;
 
 public class EnemyAttack implements IEnemyAttack {
@@ -10,17 +11,19 @@ public class EnemyAttack implements IEnemyAttack {
 	private double enemyEnergyAtShootingTime;
 	private double bulletPower;
 	private FieldPoint startPointOfAttack;
-	private FieldPoint targetPointAtShootingTime;
+	private MotionState targetPointAtShootingTime;
 	private String shooterName;
 	private long timeWhenShooting;
+	private MotionState shooter;
 
 	public EnemyAttack(Enemy shooter, RobotState target, long time) {
 		shooterName=shooter.name;
 		startPointOfAttack=(FieldPoint)shooter.clone();
 		enemyEnergyAtShootingTime=shooter.deltaEnergy+shooter.energy;
 		bulletPower=shooter.deltaEnergy;
-		targetPointAtShootingTime=(FieldPoint) target.clone();
+		targetPointAtShootingTime=(MotionState) target.clone();
 		timeWhenShooting=time-1;		
+		this.shooter=(MotionState) shooter.clone();
 	} // end of constructor
 
 
@@ -43,21 +46,25 @@ public class EnemyAttack implements IEnemyAttack {
 	}
 
 	@Override
-	public FieldPoint getTargetPointAtShootingTime() {
+	public MotionState getTargetPointAtShootingTime() {
 		
 		return targetPointAtShootingTime;
 	}
 
 	@Override
 	public String getEnemyName() {
-		// TODO Auto-generated method stub
 		return shooterName;
 	}
 
 	@Override
 	public long getShootingTime() {
-		// TODO Auto-generated method stub
 		return timeWhenShooting;
+	}
+
+
+	@Override
+	public MotionState getShooter() {
+		return shooter;
 	}
  
 } // end of class EnemyAttack

@@ -1,5 +1,5 @@
 package gre.svman4.moves.LearningMove.waveSurfer;
 
-public enum WaveSurferEnemyInfo {
+public class WaveSurferEnemyInfo {
 
 } // end of enum

@@ -1,6 +1,7 @@
 package gre.svman4.attack;
 
 import gre.svman4.useful.FieldPoint;
+import gre.svman4.useful.MotionState;
 
 public interface IEnemyAttack {
 
@@ -12,8 +13,10 @@ public interface IEnemyAttack {
 
 	FieldPoint getEnemyShootPoint();
 
-	FieldPoint getTargetPointAtShootingTime();
+	MotionState getTargetPointAtShootingTime();
 
 	String getEnemyName();
+
+	MotionState getShooter();
 
 } // end of interface
