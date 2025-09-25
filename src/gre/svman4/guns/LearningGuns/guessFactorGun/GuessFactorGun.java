@@ -16,7 +16,6 @@ import gre.svman4.guns.ICalculateBulletPower;
 import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.guns.LearningGuns.LearningGun;
 import gre.svman4.useful.FieldPoint;
-import gre.svman4.useful.MotionState;
 import gre.svman4.useful.RobotState;
 import robocode.Rules;
 import robocode.StatusEvent;
@@ -173,26 +172,6 @@ public class GuessFactorGun extends LearningGun {
 		this.bulletPowerCalculator = calculateBulletPower;
 	} // end of constructor(Robotstate,CalculateBulletPower)
 
-	/**
-	 * Υπολογίζει την απόσταση από το σημείο σύγκρουσης του αντιπάλου στο τοίχο, αν
-	 * συνεχίσει την πορεία που έχει.
-	 */
-	@SuppressWarnings("unused")
-	private double calculateTargetDistanceFromWall(MotionState target) {
-		if (target.velocity == 0) {
-			return 2000;
-		}
-		FieldPoint temp;
-		int i = 0;
-		do {
-			i++;
-			temp = target.project(i * target.velocity, target.heading);
-		} while (_battlefield.contains(temp));
-		// Θα βγει όταν βρεθεί το σημείο που το target βγαίνει εκτός των ορίων του
-		// πεδίου βολής.
-		return Math.abs((i - 1) * target.velocity);
-	} // end of calculateTargetDistanceFromWall(MotionState)
-
 	@Override
 	public GunInformation getFiringInformation() {
 		if (this.target == null || target.alive == false) {
@@ -313,40 +292,39 @@ public class GuessFactorGun extends LearningGun {
 		enemies.put(enemy.name, info);
 	} // end of insertEnemy(AdvancedRobot,RobotState)
 
+	/**
+	 * Εκπαιδεύει το όπλο με βάση μια ολοκληρωμένη επίθεση (πραγματική ή εικονική).
+	 * * @param attack Το αντικείμενο Attack που περιέχει τις πληροφορίες.
+	 */
 	@Override
 	public void onNewLearningAttackFound(Attack attack) {
 		AttackLog shooterLog = attack.shooterLog;
 		AttackLog targetLog = attack.targetLog;
 
-		int factorIndex;
-
+		// Υπολογίζει τον παράγοντα εικασίας (guess factor).
 		final double offsetAngle = attack.getAttackingDiffAngle();
+		final double maxEscapeAngle=targetLog.robotPoint.getMaxEscapeAngle(attack.velocity);
+		double factor = Utils.normalRelativeAngle(offsetAngle) / maxEscapeAngle;
+		factor*=shooterLog.robotPoint.getLateralDirection(targetLog.robotPoint);
 
-		final double factor = Utils.normalRelativeAngle(offsetAngle)
-				/ shooterLog.robotPoint.getMaxEscapeAngle(attack.velocity)
-				* shooterLog.robotPoint.getLateralDirection(targetLog.robotPoint);
-
-		factorIndex = (int) limit(0, factor * ((IEnemyInfo.BINS - 1) / 2) + ((IEnemyInfo.BINS - 1) / 2),
+		// Μετατρέπει τον παράγοντα εικασίας σε δείκτη "bin".
+		int factorIndex = (int) limit(0, factor * ((IEnemyInfo.BINS - 1) / 2) + ((IEnemyInfo.BINS - 1) / 2),
 				IEnemyInfo.BINS - 1);
 
-		// Υπολογίζει το distanceSegment
+		// Υπολογίζει τους δείκτες για το segmentation.
 		int distanceIndex = getIndex(shooterLog.robotPoint.distance(targetLog.robotPoint), IEnemyInfo.MAX_DISTANCE,
 				IEnemyInfo.DINSTANCE_BINS);
-
-		// Υπολογίζει το wallDistance segment
 		int lateralIndex = getIndex(attack.shooterLog.literalVelocity, 8, IEnemyInfo.LATERAL_VELOCITY_BINS);
-
-		// Υπολογιζεί το velocitySegment
 		int velocityIndex = (getIndex(Math.abs(targetLog.robotPoint.velocity), 8, IEnemyInfo.VELOCITY_BINS));
 
+		// Ανακτά τις πληροφορίες του αντιπάλου. Αν δεν υπάρχουν, δημιουργεί νέες.
 		EnemyInfo info = enemies.get(attack.targetRobot.name);
-
 		if (info == null) {
-			// Αν δεν υπάρχει λίστα με στοιχεία γι αυτόν τον αντίπαλο δημιουργεί
-			// καινούργια.
 			info = new EnemyInfo(this.guessFactorInfo);
 			enemies.put(attack.targetRobot.name, info);
 		}
+		
+		// Υπολογίζει το βάρος εκπαίδευσης.
 		double attackLearningWeight;
 		if (attack.isReal()) {
 			attackLearningWeight = Math.min(info.rollingAverageCounter, IEnemyInfo.REAL_ATTACK_LEARNING_HEIGHT_LIMIT);
@@ -354,6 +332,7 @@ public class GuessFactorGun extends LearningGun {
 			attackLearningWeight = Math.min(info.rollingAverageCounter, IEnemyInfo.ROLLING_AVERAGE_COUNTER_LIMIT);
 		}
 
+		// Ενημερώνει τα στατιστικά χρησιμοποιώντας την τεχνική "bin smoothing" και "rolling average".
 		for (int velocityCount = 0; velocityCount < IEnemyInfo.VELOCITY_BINS; velocityCount++) {
 			double velocityField = (Math.pow(velocityIndex - velocityCount, 2));
 			for (int lateralVelocityCount = 0; lateralVelocityCount < IEnemyInfo.LATERAL_VELOCITY_BINS; lateralVelocityCount++) {
@@ -372,6 +351,7 @@ public class GuessFactorGun extends LearningGun {
 			}
 		}
 
+		// Αυξάνει τον μετρητή των κυλιόμενων μέσων.
 		info.rollingAverageCounter++;
 	} // end of onNewLearningAttackFound(Attack)
 
