@@ -46,7 +46,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		super(mineRobot);
 		wallMargin = props.getWallMargin();
 		waveSurferProps = props;
-		paintPredictPoint=(FieldPoint) mineRobot.clone();
+		paintPredictPoint = (FieldPoint) mineRobot.clone();
 	} // end of constructor(RobotState)
 
 	@Override
@@ -65,7 +65,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 //			 order.movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot,
 //			 _mineRobot.heading,WallSmoothing.ORIENTATION_LEFT);
 			order.speed = 0;
-			order.distance=0;			
+			order.distance = 0;
 			return order;
 		}
 
@@ -133,7 +133,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		order.movingAngle = _mineRobot.getAngleTo(targetPos);
 		order.distance = _mineRobot.distance(targetPos);
 		order.speed = speed;
-		paintPredictPoint=targetPos;
+		paintPredictPoint = targetPos;
 		paintAngle = order.movingAngle;
 		return order;
 	} // end of run()
@@ -245,13 +245,18 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 	}
 
 	private IWave findClosestWave() {
+		return findWave(_mineRobot);
 
+	} // end of findClosestWave
+
+	private IWave findWave(FieldPoint hitBulletLocation) {
 		/* Βρίσκει την επίθεση που θα χτυπήσει πρώτη. */
 
 		final double[] minDistance = { Double.MAX_VALUE };
 		final IWave[] closestWave = { null };
 		waveList.forEach(tempWave -> {
-			double distance = tempWave.getWaveStartPoint().distance(_mineRobot) - tempWave.getDistanceTravelled();
+			double distance = tempWave.getWaveStartPoint().distance(hitBulletLocation)
+					- tempWave.getDistanceTravelled();
 
 			if (distance > tempWave.getWaveSpeed() && distance < minDistance[0]) {
 				closestWave[0] = tempWave;
@@ -260,7 +265,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 
 		});
 		return closestWave[0];
-	} // end of findClosestWave
+	}
 
 	@Override
 	public void onNewTurnEvent(StatusEvent event) {
@@ -300,12 +305,13 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		double offsetAngle = shootingAngle - directAngle;
 		double factor = Utils.normalRelativeAngle(offsetAngle)
 				/ wave.getMineRobotPointAtShooting().getMaxEscapeAngle(wave.getWaveSpeed());
-		//factor *= wave.getMineRobotPointAtShooting().getLateralDirection(wave.getShooter());
+		// factor *=
+		// wave.getMineRobotPointAtShooting().getLateralDirection(wave.getShooter());
 		double weight = 1;
-		if (isHitFromBullet==false) {
+		if (isHitFromBullet == false) {
 			return;
 		}
-		
+
 		// Υπολογίζει το βάρος της εκπαίδευσης.
 		if (isHitFromBullet) {
 			// Σημαίνει πως ο αντιπάλος μας πέτυχε. Άρα αυτή γωνία είναι αυξημένου κινδύνου.
@@ -368,7 +374,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 
 	@Override
 	public void onNewEnemyAttack(IEnemyAttack newAttack) {
-		if(enemies.containsKey(newAttack.getEnemyName())==false ){
+		if (enemies.containsKey(newAttack.getEnemyName()) == false) {
 			insertEnemy(newAttack.getEnemyName());
 		}
 		IWave wave = new Wave(newAttack);
@@ -381,80 +387,82 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		super.onPaint(paint);
 
 		// 1. Σχεδίαση όλων των ενεργών κυμάτων (όπως ήταν πριν)
-		//waveList.forEach(wave -> wave.onPaint(paint));
+		// waveList.forEach(wave -> wave.onPaint(paint));
 
-		// 2. Εντοπισμός του κύματος που ελέγχεται (το πλησιέστερο)
-		IWave currentWave = findClosestWave();
+//		// 2. Εντοπισμός του κύματος που ελέγχεται (το πλησιέστερο)
+//		IWave currentWave = findClosestWave();
+//
+//		// 3. Σχεδίαση των Factors (Bins) αν υπάρχει κύμα
+//		if (currentWave == null)
+//			return;
+		for (IWave currentWave : waveList) {
+			// --- Ανάκτηση Δεδομένων Κινδύνου ---
+			WaveSurferEnemyInfo info = enemies.get(currentWave.getShooterName());
+			if (info == null) {
+				// Δεν υπάρχουν δεδομένα εκμάθησης για αυτόν τον αντίπαλο.
+				return;
+			}
 
-		// 3. Σχεδίαση των Factors (Bins) αν υπάρχει κύμα
-		if (currentWave == null)
-			return;
+			// Υπολογισμός των factors (κινδύνων) με την ίδια λογική της getMovingInfo
+			double distanceToShooter = currentWave.getShooter().distance(currentWave.getMineRobotPointAtShooting());
+			double targetVelocity = currentWave.getMineRobotPointAtShooting().velocity;
+			double[] factors = getFactors(info, distanceToShooter, targetVelocity);
 
-		// --- Ανάκτηση Δεδομένων Κινδύνου ---
-		WaveSurferEnemyInfo info = enemies.get(currentWave.getShooterName());
-		if (info == null) {
-			// Δεν υπάρχουν δεδομένα εκμάθησης για αυτόν τον αντίπαλο.
-			return;
-		}
+			// --- Υπολογισμοί για τη Σχεδίαση ---
 
-		// Υπολογισμός των factors (κινδύνων) με την ίδια λογική της getMovingInfo
-		double distanceToShooter = currentWave.getShooter().distance(currentWave.getMineRobotPointAtShooting());
-		double targetVelocity = currentWave.getMineRobotPointAtShooting().velocity;
-		double[] factors = getFactors(info, distanceToShooter, targetVelocity);
+			FieldPoint waveOrigin = currentWave.getWaveStartPoint();
+			double maxEscapeAngle = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, currentWave.getWaveSpeed());
 
-		// --- Υπολογισμοί για τη Σχεδίαση ---
+			// Η ακτίνα του κύματος είναι η απόσταση που έχει διανύσει
+			int radius = (int) currentWave.getDistanceTravelled();
 
-		FieldPoint waveOrigin = currentWave.getWaveStartPoint();
-		double maxEscapeAngle = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, currentWave.getWaveSpeed());
+			// Η γωνία εκκίνησης είναι η ευθεία γωνία (προς το robot μας τη στιγμή της
+			// βολής)
+			double directAngle = currentWave.getDirectAngle();
 
-		// Η ακτίνα του κύματος είναι η απόσταση που έχει διανύσει
-		int radius = (int) currentWave.getDistanceTravelled();
+			// Υπολογισμός του μεγέθους κάθε bin σε μοίρες
+			// Το συνολικό εύρος είναι 2 * maxEscapeAngle (από -GF_max έως +GF_max)
+			double totalAngleRange = 2 * maxEscapeAngle;
+			double anglePerBin = totalAngleRange / factors.length;
 
-		// Η γωνία εκκίνησης είναι η ευθεία γωνία (προς το robot μας τη στιγμή της
-		// βολής)
-		double directAngle = currentWave.getDirectAngle();
+			// --- Σχεδίαση των Bins ---
 
-		// Υπολογισμός του μεγέθους κάθε bin σε μοίρες
-		// Το συνολικό εύρος είναι 2 * maxEscapeAngle (από -GF_max έως +GF_max)
-		double totalAngleRange = 2 * maxEscapeAngle;
-		double anglePerBin = totalAngleRange / factors.length;
+			// Η αρχή του GF (GF = -1.0) σε απόλυτα ακτίνια
+			double startAngleRad = directAngle - maxEscapeAngle;
 
-		// --- Σχεδίαση των Bins ---
+			// Βρίσκουμε το μέγιστο κίνδυνο για κανονικοποίηση (Normalization)
+			double maxFactorValue = 0;
+			for (double f : factors) {
+				if (f > maxFactorValue)
+					maxFactorValue = f;
+			}
 
-		// Η αρχή του GF (GF = -1.0) σε απόλυτα ακτίνια
-		double startAngleRad = directAngle - maxEscapeAngle;
+			for (int i = 0; i < factors.length; i++) {
+				double currentFactor = factors[i];
 
-		// Βρίσκουμε το μέγιστο κίνδυνο για κανονικοποίηση (Normalization)
-		double maxFactorValue = 0;
-		for (double f : factors) {
-			if (f > maxFactorValue)
-				maxFactorValue = f;
-		}
+				// Κανονικοποίηση του κινδύνου για χρωματική κλίμακα [0.0, 1.0]
+				double normalizedDanger = (maxFactorValue > 0) ? currentFactor / maxFactorValue : 0;
 
-		for (int i = 0; i < factors.length; i++) {
-			double currentFactor = factors[i];
+				// Μετατροπή της γωνίας εκκίνησης σε μοίρες (για τη μέθοδο drawArc)
+				double currentArcStartAngleDeg = Math.toDegrees(startAngleRad + (i * anglePerBin));
+				double arcSizeDeg = Math.toDegrees(anglePerBin);
 
-			// Κανονικοποίηση του κινδύνου για χρωματική κλίμακα [0.0, 1.0]
-			double normalizedDanger = (maxFactorValue > 0) ? currentFactor / maxFactorValue : 0;
+				// 4. Επιλογή Χρώματος με βάση τον Κίνδυνο
+				// Από Πράσινο (χαμηλός κίνδυνος) σε Κόκκινο (υψηλός κίνδυνος)
+				int red = (int) (normalizedDanger * 255);
+				int green = (int) ((1 - normalizedDanger) * 255);
+				int alphaChannel = (int) (100 + normalizedDanger * (255 - 100));
+				paint.setColor(new java.awt.Color(red, green, 0, alphaChannel)); // Χρησιμοποιούμε 150 για διαφάνεια
+																					// (Alpha)
 
-			// Μετατροπή της γωνίας εκκίνησης σε μοίρες (για τη μέθοδο drawArc)
-			double currentArcStartAngleDeg = Math.toDegrees(startAngleRad + (i * anglePerBin));
-			double arcSizeDeg = Math.toDegrees(anglePerBin);
-
-			// 4. Επιλογή Χρώματος με βάση τον Κίνδυνο
-			// Από Πράσινο (χαμηλός κίνδυνος) σε Κόκκινο (υψηλός κίνδυνος)
-			int red = (int) (normalizedDanger * 255);
-			int green = (int) ((1 - normalizedDanger) * 255);
-			int alphaChannel=(int)(100+normalizedDanger*(255-100));
-			paint.setColor(new java.awt.Color(red, green, 0, alphaChannel)); // Χρησιμοποιούμε 150 για διαφάνεια (Alpha)
-
-			// 5. Σχεδίαση του Τόξου
-			// Οι συντεταγμένες drawArc είναι: x, y (άνω αριστερά γωνία του ορθογωνίου που
-			// περιγράφει το τόξο),
-			// width, height (διάμετροι), startAngle (μοίρες), arcAngle (μοίρες)
-			paint.drawArc((int) waveOrigin.x - radius, (int) waveOrigin.y - radius, 2 * radius, 2 * radius,
-					(int) currentArcStartAngleDeg, (int) arcSizeDeg + 1 // +1 για να μην υπάρχουν κενά
-			);
+				// 5. Σχεδίαση του Τόξου
+				// Οι συντεταγμένες drawArc είναι: x, y (άνω αριστερά γωνία του ορθογωνίου που
+				// περιγράφει το τόξο),
+				// width, height (διάμετροι), startAngle (μοίρες), arcAngle (μοίρες)
+				paint.drawArc((int) waveOrigin.x - radius, (int) waveOrigin.y - radius, 2 * radius, 2 * radius,
+						(int) currentArcStartAngleDeg, (int) arcSizeDeg + 1 // +1 για να μην υπάρχουν κενά
+				);
+			}
 		}
 		// Δείχνει την κατεύθυνση που επιλέχθηκε.
 		paint.setColor(Color.green);
@@ -468,8 +476,8 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 	@Override
 	public void onHitByBullet() {
 		IWave wave = findClosestWave();
-		if(wave==null) {
-			//System.out.println("No wave found");
+		if (wave == null) {
+			// System.out.println("No wave found");
 			return;
 		}
 		this.waveList.remove(wave);
@@ -478,8 +486,14 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 
 	@Override
 	public void onBulletHitBullet(FieldPoint hitBulletLocation) {
-		// TODO Auto-generated method stub
-		
+		IWave wave = findWave(hitBulletLocation);
+		if (wave == null) {
+			// System.out.println("No wave found");
+			return;
+		}
+		this.waveList.remove(wave);
+		learnForWave(wave, hitBulletLocation, true);
+
 	}
 
 } // end of class WaveSurfer
