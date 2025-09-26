@@ -27,7 +27,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	 * Η ενέργεια κάτω απο την οποία το robot μας απαγορεύεται να εξαπολύσει
 	 * επίθεση.
 	 */
-	private static double ENERGY_LIMIT_TO_PREVENT_SHOOTING = 5;
+	private static double ENERGY_LIMIT_TO_PREVENT_SHOOTING = 15;
 
 	private final static String FILENAME_FOR_READ = "info.dat";
 	private static final boolean GENNETIC_ALGORITHM_OPTIMIZING = false;
@@ -55,7 +55,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	/**
 	 * Η ελάχιστη απόσταση του robot απο το τοίχο.
 	 */
-	private static double WALL_MARGIN = 20;
+	private static double WALL_MARGIN = 40;
 
 
 	public static void endOfBattle(AdvancedRobot robot, BattleEndedEvent event) {
@@ -367,12 +367,12 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	@Override
 	public double getWaveSurferNoHitAttackReward() {
-		return 0.0;
+		return IWaveSurferInfo.NO_HIT_ATTACK_REWARD;
 	}
 
 	@Override
 	public double getWaveSurferHitAttackReward() {
 
-		return 1;
+		return IWaveSurferInfo.HIT_ATTACK_REWARD;
 	}
 } // end of class
