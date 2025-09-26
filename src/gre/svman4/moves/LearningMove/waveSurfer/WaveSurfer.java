@@ -305,8 +305,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		double offsetAngle = shootingAngle - directAngle;
 		double factor = Utils.normalRelativeAngle(offsetAngle)
 				/ wave.getMineRobotPointAtShooting().getMaxEscapeAngle(wave.getWaveSpeed());
-		// factor *=
-		// wave.getMineRobotPointAtShooting().getLateralDirection(wave.getShooter());
+		factor *= wave.getMineRobotPointAtShooting().getLateralDirection(wave.getShooter());
 		double weight = 1;
 		if (isHitFromBullet == false) {
 			return;

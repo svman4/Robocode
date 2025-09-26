@@ -301,7 +301,7 @@ public class GuessFactorGun extends LearningGun {
 		final double offsetAngle = attack.getAttackingDiffAngle();
 		final double maxEscapeAngle=targetLog.robotPoint.getMaxEscapeAngle(attack.velocity);
 		double factor = Utils.normalRelativeAngle(offsetAngle) / maxEscapeAngle;
-		factor*=shooterLog.robotPoint.getLateralDirection(targetLog.robotPoint);
+		factor*=targetLog.robotPoint.getLateralDirection(shooterLog.robotPoint);
 
 		// Μετατρέπει τον παράγοντα εικασίας σε δείκτη "bin".
 		int factorIndex = (int) limit(0, factor * ((IEnemyInfo.BINS - 1) / 2) + ((IEnemyInfo.BINS - 1) / 2),
@@ -338,11 +338,12 @@ public class GuessFactorGun extends LearningGun {
 				for (int distanceCount = 0; distanceCount < IEnemyInfo.DINSTANCE_BINS; distanceCount++) {
 					double distanceField = (Math.pow(distanceIndex - distanceCount, 2));
 					for (int offsetCount = 0; offsetCount < IEnemyInfo.BINS; offsetCount++) {
+						double offsetField=(Math.pow(factorIndex - offsetCount, 2));
 						double valueNow = info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount];
 						
-						double newValue = 1 / ((Math.pow(factorIndex - offsetCount, 2) + distanceField + velocityField
-								+ lateralField) + 1);
-						double value = rollingAvg(valueNow,newValue,rollingAverageCounter,attackLearningWeight);
+						double newValue = 1 / (offsetField + distanceField + velocityField
+								+ lateralField + 1);
+						double value =rollingAvg(valueNow, newValue, rollingAverageCounter, attackLearningWeight);
 						info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount] = value;
 					}
 				}
@@ -373,7 +374,6 @@ public class GuessFactorGun extends LearningGun {
 
 	    // Αποθήκευση αρχικών ρυθμίσεων για επαναφορά
 	    java.awt.Stroke originalStroke = paint.getStroke();
-	    java.awt.Color originalColor = paint.getColor();
 
 	    double distanceToTarget = _mineRobot.distance(target) - 20;
 	    EnemyInfo info = enemies.get(target.name);
@@ -395,26 +395,27 @@ public class GuessFactorGun extends LearningGun {
 	    FieldPoint temp1 = new FieldPoint();
 	    for (int j = 0; j < bins.length; j++) {
 	        double angle = getShootingAngle(j, 3);
-	        temp1.setLocation(_mineRobot.project(distanceToTarget/4, angle));
-
-	        // Χρώμα από πράσινο (υψηλή πιθανότητα) έως κόκκινο (χαμηλή πιθανότητα)
-	        float hue = (float) ((bins[j] - minValueBins) / (maxValueBins - minValueBins) * 0.4f);
-	    
-	        drawPoint(paint,temp1,Color.getHSBColor(hue, 1.0f, 1.0f));
+	        temp1.setLocation(_mineRobot.project(distanceToTarget*8/9, angle));
+	        double normalizedDanger = (maxValueBins > 0) ? bins[j] / maxValueBins : 0;
+	        int red = (int) (normalizedDanger * 255);
+			int green = (int) ((1 - normalizedDanger) * 255);
+			int alphaChannel = (int) (100 + normalizedDanger * (255 - 100));
+			
+	        drawPoint(paint,temp1,new java.awt.Color(red, green, 0, alphaChannel));
 	    }
 
 	    // Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
 	    FieldPoint startPoint = _mineRobot.project(distanceToTarget/4 + 20, paintShootingAngle);
 	    FieldPoint endPoint = _mineRobot.project(distanceToTarget/4 - 20, paintShootingAngle);
 	    
+	  
 	    paint.setColor(Color.RED);
 	    paint.setStroke(new java.awt.BasicStroke(2));
 	    paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) endPoint.x, (int) endPoint.y);
 	    
-	    // Προσθήκη κεφαλίδας βέλους
-	    drawArrowHead(paint, startPoint.x, startPoint.y, endPoint.x, endPoint.y, 10, 10);
+	    
 	    paint.setStroke(originalStroke);
-	    paint.setColor(originalColor);
+	    
 	    
 	    paint.setColor(Color.white);
 		String confidenceText = String.format("Confidence : %.2f%%", paintConfidenceValue*100);
@@ -423,34 +424,7 @@ public class GuessFactorGun extends LearningGun {
 	
 	private void drawPoint(Graphics2D paint, FieldPoint point, Color color) {
 	    paint.setColor(color);
-	    paint.drawOval((int)point.x-3,(int)point.y-3, (int)6,(int) 6);
-	}
-
-	/**
-	 * Σχεδιάζει την κεφαλίδα ενός βέλους.
-	 * 
-	 * @param paint      Το αντικείμενο Graphics2D.
-	 * @param x1     Η x συντεταγμένη της αρχής του βέλους.
-	 * @param y1     Η y συντεταγμένη της αρχής του βέλους.
-	 * @param x2     Η x συντεταγμένη του τέλους του βέλους.
-	 * @param y2     Η y συντεταγμένη του τέλους του βέλους.
-	 * @param width  Το πλάτος της κεφαλίδας.
-	 * @param height Το ύψος της κεφαλίδας.
-	 */
-	private void drawArrowHead(Graphics2D paint, double x1, double y1, double x2, double y2, int width, int height) {
-		double dx = x2 - x1;
-		double dy = y2 - y1;
-		double angle = Math.atan2(dy, dx);
-		java.awt.geom.AffineTransform at = java.awt.geom.AffineTransform.getTranslateInstance(x2, y2);
-		at.rotate(angle - Math.PI / 2);
-
-		java.awt.Polygon arrowHead = new java.awt.Polygon();
-		arrowHead.addPoint(0, 0);
-		arrowHead.addPoint(-width / 2, -height);
-		arrowHead.addPoint(width / 2, -height);
-
-		paint.fill(at.createTransformedShape(arrowHead));
-	
+	    paint.drawOval((int)point.x-2,(int)point.y-2, (int)4,(int) 4);
 	}
 
 	@Override

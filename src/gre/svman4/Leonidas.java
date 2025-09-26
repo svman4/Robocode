@@ -276,12 +276,12 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες στόχευσης στο πεδίο μάχης.
 	 */
-	private static boolean _showGun = false;
+	private static boolean _showGun = true;
 
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες κίνησης στο πεδίο μάχης.
 	 */
-	private static boolean _showMovement = true;
+	private static boolean _showMovement = false;
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες εντοπισμού στο πεδίο μάχης.
 	 */
@@ -818,8 +818,14 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		GuessFactorGun guessFactorGun = new GuessFactorGun(robotProps, _me, new CalculateBulletPower());
 		targetSelector.addNewTargetListener(guessFactorGun);
 		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
-
 		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
+		
+//		NNGun nngun=new NNGun(_me, new CalculateBulletPower(),this);
+//		targetSelector.addNewTargetListener(nngun);
+//		virtualAttackController.addNewLearningAttackListener(nngun);
+//		battleStatusListener.add(nngun);
+//		_guns[Strategy.OneVsOne.ordinal()] = nngun;	
+		
 
 		// Ρύθμιση όπλου για την στρατηγική RAM
 		// guns[Strategy.RAM.ordinal()] = guns[Strategy.Nothing.ordinal()];
