@@ -1,5 +1,5 @@
 package gre.svman4;
-
+@Deprecated
 public class Info {
 	public static final int			ROLLINGAVERAGE_LIMIT						= 200;
 	public static final int			MAX_DISTANCE_FROM_CORNER				= 100;

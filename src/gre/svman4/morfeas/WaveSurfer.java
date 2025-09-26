@@ -81,47 +81,92 @@ public class WaveSurfer extends OneVsOneMovementStrategy {
         }
     } // end of onPaint(Graphics2D)
 
+    /**
+     * Προσομοιώνει τη μελλοντική θέση του robot ενώ προσπαθεί να κινηθεί κάθετα
+     * προς ένα επερχόμενο κύμα (Wave Surfing).
+     *
+     * @param surfWave Το κύμα σφαίρας (bullet wave) που προσπαθούμε να αποφύγουμε.
+     * @param direction Η επιθυμητή κατεύθυνση πλάγιας κίνησης: -1 (αριστερά) ή 1 (δεξιά).
+     * @return Το σημείο (FieldPoint) όπου το robot προβλέπεται ότι θα αναχαιτιστεί από το κύμα.
+     */
     private FieldPoint predictPosition(EnemyWaveBullet surfWave, int direction) {
+        // --- 1. Αρχικοποίηση Κατάστασης Προσομοίωσης (Simulation State Initialization) ---
+        // Κλωνοποιούμε την τρέχουσα θέση του robot για να ξεκινήσει η προσομοίωση από εκεί.
         FieldPoint predictedPosition = (FieldPoint) _mineRobot.clone();
+        // Αρχική ταχύτητα για την προσομοίωση.
         double predictedVelocity = _mineRobot.velocity;
+        // Αρχική κατεύθυνση (heading) για την προσομοίωση.
         double predictedHeading = _mineRobot.heading;
+        
         double maxTurning, moveAngle, moveDir;
-        int counter = 0; // number of ticks in the future
-        boolean intercepted = false;
-        do { // the rest of these code comments are rozu's
-            moveAngle = wallSmoothing(predictedPosition,
-               surfWave.fireLocation.getAngleTo(predictedPosition)
-               + (direction * (Math.PI / 2)),
-               direction) - predictedHeading;
-            moveDir = 1;
+        int counter = 0; // Ο μετρητής ticks (χρόνος) στην προσομοίωση.
+        boolean intercepted = false; // Σημαία που δείχνει αν το κύμα έχει φτάσει το robot.
 
+        // --- 2. Ο Βρόχος Προσομοίωσης (Simulation Loop) ---
+        do {
+            // --- 2.1. Υπολογισμός Επιθυμητής Στροφής και Wall Smoothing ---
+            
+            // Υπολογίζει τη γωνία που οδηγεί σε κίνηση κάθετη (±90°) στη γραμμή robot-πυροβολισμός.
+            moveAngle = wallSmoothing(
+                predictedPosition,
+                surfWave.fireLocation.getAngleTo(predictedPosition) + (direction * (Math.PI / 2)),
+                direction // Χρησιμοποιεί την κατεύθυνση για την ομαλοποίηση σε τοίχους.
+            ) - predictedHeading; // Μετατροπή της γωνίας σε σχετική προς το τρέχον heading.
+            
+            moveDir = 1; // Προεπιλογή κίνησης: Εμπρός.
+
+            // Εάν η απαιτούμενη στροφή είναι πάνω από 90°, είναι πιο αποδοτικό να κινηθεί προς τα πίσω.
             if (Math.cos(moveAngle) < 0) {
-                moveAngle += Math.PI;
-                moveDir = -1;
+                moveAngle += Math.PI; // Αλλάζει την επιθυμητή γωνία κατά 180°.
+                moveDir = -1; // Ορίζει την κίνηση ως Πίσω.
             }
-            moveAngle = Utils.normalRelativeAngle(moveAngle);
-            // maxTurning is built in like this, you can't turn more then this in one
-            // tick
+            
+            // Κανονικοποίηση της σχετικής γωνίας ώστε να είναι στο εύρος (-PI, PI].
+            moveAngle = Utils.normalRelativeAngle(moveAngle); 
+            
+            // --- 2.2. Περιορισμός και Εφαρμογή Στροφής (Turning Limitation and Application) ---
+            
+            // Υπολογίζει τη μέγιστη δυνατή στροφή σε αυτό το tick.
+            // Στο Robocode: max turn = 10 deg - 0.75 deg * abs(velocity).
             maxTurning = Math.PI / 720d * (40d - 3d * Math.abs(predictedVelocity));
+            
+            // Εφαρμόζει τη στροφή, περιορίζοντάς τη στο maxTurning.
             predictedHeading = Utils.normalRelativeAngle(predictedHeading
-               + EnemyWaveBullet.limit(-maxTurning, moveAngle, maxTurning));
-            // this one is nice ;). if predictedVelocity and moveDir have
-            // different signs you want to breack down
-            // otherwise you want to accelerate (look at the factor "2")
+                + EnemyWaveBullet.limit(-maxTurning, moveAngle, maxTurning));
+            
+            // --- 2.3. Προσαρμογή Ταχύτητας (Velocity Adjustment) ---
+            
+            // Εφαρμόζει επιτάχυνση/επιβράδυνση.
+            // Εάν αλλάζει κατεύθυνση (π.χ. από 8 σε -8), επιταχύνει/επιβραδύνει με 2 μονάδες.
+            // Αλλιώς (π.χ. από 5 σε 6), επιταχύνει με 1 μονάδα.
             predictedVelocity += (predictedVelocity * moveDir < 0 ? 2 * moveDir
-               : moveDir);
+                : moveDir);
+            
+            // Περιορίζει την ταχύτητα στα όρια του Robocode (-8 έως 8).
             predictedVelocity = EnemyWaveBullet.limit(-8, predictedVelocity, 8);
-            // calculate the new predicted position
+            
+            // --- 2.4. Υπολογισμός Νέας Θέσης (New Position Calculation) ---
+            
+            // Ενημερώνει τη θέση του robot για το τρέχον tick.
             predictedPosition = predictedPosition.project(predictedVelocity,
-               predictedHeading);
-            counter++;
+                predictedHeading);
+            
+            counter++; // Αυξάνει τον μετρητή χρόνου (tick).
+            
+            // --- 2.5. Έλεγχος Αναχαίτισης (Interception Check) ---
+            
+            // Ελέγχει αν η απόσταση του robot από το σημείο βολής είναι μικρότερη
+            // από την απόσταση που έχει διανύσει το κύμα (Wave Distance).
             if (predictedPosition
-               .distance(surfWave.fireLocation) < surfWave.distanceTraveled
-               + (counter * surfWave.bulletVelocity) + surfWave.bulletVelocity) {
-                intercepted = true;
+                .distance(surfWave.fireLocation) < surfWave.distanceTraveled
+                + (counter * surfWave.bulletVelocity) + surfWave.bulletVelocity) {
+                
+                intercepted = true; // Το κύμα έφτασε στην προβλεπόμενη θέση.
             }
-        } while (!intercepted && counter < 500);
-        return predictedPosition;
+            
+        } while (!intercepted && counter < 500); // Συνεχίζει μέχρι την αναχαίτιση ή το όριο ticks.
+        
+        return predictedPosition; // Επιστρέφει το σημείο αναχαίτισης.
     } // end of predictedPosition(EnemyWave,int)
 
     /**

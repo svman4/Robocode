@@ -10,6 +10,7 @@ import java.util.Properties;
 
 import gre.svman4.guns.LearningGuns.guessFactorGun.IGuessFactorGunInfo;
 import gre.svman4.guns.LearningGuns.situationAnalyzerGun.ISituationAnalyzerInfo;
+import gre.svman4.moves.LearningMove.waveSurfer.IWaveSurferInfo;
 import gre.svman4.moves.MeleeMove.IAntigravityMovementInfo;
 import gre.svman4.moves.MeleeMove.ILastPointForceInfo;
 import gre.svman4.useful.ISpeedLimitInfo;
@@ -20,13 +21,13 @@ import robocode.BattleEndedEvent;
  * @author Manos Gerakianakis
  *
  */
-public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, IAntigravityMovementInfo, ISpeedLimitInfo,ILastPointForceInfo, ISituationAnalyzerInfo {
+public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, IAntigravityMovementInfo, ISpeedLimitInfo,ILastPointForceInfo, ISituationAnalyzerInfo, IWaveSurferInfo {
 	private static double ENEMY_ENERGY_TO_RAM = 0.2;
 	/**
 	 * Η ενέργεια κάτω απο την οποία το robot μας απαγορεύεται να εξαπολύσει
 	 * επίθεση.
 	 */
-	private static double ENERGY_LIMIT_TO_PREVENT_SHOOTING = 5;
+	private static double ENERGY_LIMIT_TO_PREVENT_SHOOTING = 15;
 
 	private final static String FILENAME_FOR_READ = "info.dat";
 	private static final boolean GENNETIC_ALGORITHM_OPTIMIZING = false;
@@ -54,7 +55,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	/**
 	 * Η ελάχιστη απόσταση του robot απο το τοίχο.
 	 */
-	private static double WALL_MARGIN = 20;
+	private static double WALL_MARGIN = 40;
 
 
 	public static void endOfBattle(AdvancedRobot robot, BattleEndedEvent event) {
@@ -331,5 +332,47 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	@Override
 	public double getGuessFactorRealAttackWeight() {
 		return IGuessFactorGunInfo.GUESS_FACTOR_REAL_ATTACK_WEIGHT;
+	}
+
+	@Override
+	public double getWaveSurferMaxDistance() {
+		
+		return IWaveSurferInfo.MAX_DISTANCE;
+	}
+
+	@Override
+	public int getWaveSurferDistanceBins() {
+		return IWaveSurferInfo.DISTANCE_BINS;
+	}
+
+	@Override
+	public int getWaveSurferVeloctyBins() {
+
+		return IWaveSurferInfo.VELOCITY_BINS;
+	}
+
+
+
+	@Override
+	public int getWaveSurferBins() {
+		
+		return IWaveSurferInfo.BINS;
+	}
+
+	@Override
+	public int getWaveSurferRollingAverageLimit() {
+		 
+		return IWaveSurferInfo.ROLLING_AVERAGE_LIMIT;
+	}
+
+	@Override
+	public double getWaveSurferNoHitAttackReward() {
+		return IWaveSurferInfo.NO_HIT_ATTACK_REWARD;
+	}
+
+	@Override
+	public double getWaveSurferHitAttackReward() {
+
+		return IWaveSurferInfo.HIT_ATTACK_REWARD;
 	}
 } // end of class

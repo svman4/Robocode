@@ -7,6 +7,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import gre.svman4.attack.IEnemyAttackListener;
 import gre.svman4.enemies.Enemy;
 import gre.svman4.geneticFitness.MetricsManager;
 import gre.svman4.guns.CalculateBulletPower;
@@ -24,6 +25,7 @@ import gre.svman4.guns.mellee.AreaTargetingGun;
 import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.NoMove;
+import gre.svman4.moves.LearningMove.waveSurfer.WaveSurfer;
 import gre.svman4.moves.MeleeMove.AntigravityMovement;
 import gre.svman4.moves.oneVsOneMove.RamMove;
 import gre.svman4.radars.MeleeRadar;
@@ -32,6 +34,7 @@ import gre.svman4.radars.Radar;
 import gre.svman4.strategy.IStrategyChangeListener;
 import gre.svman4.strategy.Strategy;
 import gre.svman4.strategy.StrategyChangeEvent;
+import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.IBattleStatusListener;
 import gre.svman4.useful.LastPositionHolder;
 import gre.svman4.useful.RobotState;
@@ -273,12 +276,12 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες στόχευσης στο πεδίο μάχης.
 	 */
-	private static boolean _showGun = true;
+	private static boolean _showGun = false;
 
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες κίνησης στο πεδίο μάχης.
 	 */
-	private static boolean _showMovement = false;
+	private static boolean _showMovement = true;
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες εντοπισμού στο πεδίο μάχης.
 	 */
@@ -313,40 +316,42 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 
 	private Strategy _strategy = Strategy.Nothing;
 
-	private boolean temporaryNoPaintGun=false;
+	private boolean temporaryNoPaintGun = false;
 	/**
 	 * Ενεργοποιείται όταν θέλουμε να εξελίξουμε το robot με αλγορίθμους. Εξάγει
 	 * αποτελέσματα και εισάγει παραμέτρους από αρχείο.
 	 */
 
-	private static ArrayList<IStrategyChangeListener> strategyChangeListener = new ArrayList<>();
-	private static ArrayList<IBattleStatusListener> battleStatusListener = new ArrayList<>();
-	//private static ArrayList<IOnRoundEndListener> onRoundEndListeners = new ArrayList<>();
-	private static LeonidasInfo robotProps=null;
+	static ArrayList<IStrategyChangeListener> strategyChangeListener = new ArrayList<>();
+	static ArrayList<IBattleStatusListener> battleStatusListener = new ArrayList<>();
+	static ArrayList<IEnemyAttackListener> newEnemyAttackListeners = new ArrayList<IEnemyAttackListener>();
+	static ArrayList<OnHitByBulletListener> hitByBulletListers = new ArrayList<>();
+	static ArrayList<INewAttackLaunchListener> iNewAttackLaunchListener = new ArrayList<>();
+	private static LeonidasInfo robotProps = null;
 
 	private void doJobsOnBattleStart() {
 		_me.name = this.getName();
 
 		_battleField = new Rectangle2D.Double(0, 0, getBattleFieldWidth(), getBattleFieldHeight());
-		robotProps=new LeonidasInfo(this);
-		
-		minimumEnemiesForAreaTargetingGun= robotProps.getMinimumEnemiesForAreaTargetingGun();
-		maxEnemyEnergyToRam= robotProps.getEnemyEnergyToRam();
+		robotProps = new LeonidasInfo(this);
+
+		minimumEnemiesForAreaTargetingGun = robotProps.getMinimumEnemiesForAreaTargetingGun();
+		maxEnemyEnergyToRam = robotProps.getEnemyEnergyToRam();
 		// Ανεξάρτητη κίνηση του όπλου απο το σώμα του robot.
 		setAdjustGunForRobotTurn(true);
 		// Ανεξάρτητη κίνηση του radar απο το όπλο.
 		setAdjustRadarForGunTurn(true);
 
 		battleStatusListener.add(virtualAttackController);
-		
+
 		targetSelector = new TargetSelector(_enemies, Leonidas._me);
 		targetSelector.addNewTargetListener(this);
 		setRadars();
 		setGuns();
 		setMoves();
-		if(robotProps.getOptimizingStatus()) {
+		if (robotProps.getOptimizingStatus()) {
 			MetricsManager fitness = new MetricsManager(this);
-			battleStatusListener.add(fitness);		
+			battleStatusListener.add(fitness);
 			fitness.onBattleEnded(null);
 
 		}
@@ -380,11 +385,10 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		}
 
 		// Περιορίζει την ταχύτητα του robot ανάλογα με την στροφή.
-		double speed = SpeedLimitCalculator.calculate(robotProps,this);
+		double speed = SpeedLimitCalculator.calculate(robotProps, this);
 		this.setMaxVelocity(speed);
 
 	} // end of goTo(double,double)
-
 
 	/**
 	 * Εκτελεί λειτουργίες με το όπλο. Στόχευση
@@ -392,11 +396,11 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	private void gun() {
 		if (getEnergy() <= robotProps.getEnergyLimitToPreventShooting()) {
 			// Αν η ενέργεια του robot είναι μικρή τότε δεν πυροβολεί.
-			temporaryNoPaintGun=true;
+			temporaryNoPaintGun = true;
 			return;
 		}
 		selectGun();
-		if (getGunHeat()!=0.00) {
+		if (getGunHeat() != 0.00) {
 			return;
 		}
 		GunInformation info = _gun.getFiringInformation();
@@ -415,9 +419,8 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	} // end of gun()
 
 	private double gunTurnRemainingThreshold = 3;
-	ArrayList<INewAttackLaunchListener> iNewAttackLaunchListener = new ArrayList<>();
 
-
+	
 
 	/**
 	 * @param info
@@ -444,7 +447,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	private void move() {
 		if (_move != _moves[_strategy.ordinal()]) {
 			_move = _moves[_strategy.ordinal()];
-			 System.out.println("Change Move System to " + _move.getName());
+			System.out.println("Change Move System to " + _move.getName());
 		}
 		MovingOrder order;
 
@@ -463,9 +466,6 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		});
 		_enemies.clear();
 		virtualAttackController.onBattleEnded(event);
-
-		
-
 
 	} // end of onBattleEnded(BattleEndedEvent)
 
@@ -486,17 +486,20 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	public void onBulletHitBullet(BulletHitBulletEvent event) {
 		String ShooterName = event.getBullet().getName();
 		if (ShooterName.equals(this.getName())) {
-			// Η σφαίρα ήταν από επίθεση του robot μας.
-		} else {
-			Enemy enemy = _enemies.get(ShooterName);
-			if (enemy == null) {
-				// Αν ο αντίπαλος δεν υπαρχει στην λιστα τοτε τον εισάγει.
-				enemy = new Enemy(event.getBullet().getName(), _me);
-				_enemies.put(enemy.name, enemy);
-			}
-			enemy.onBulletHitBullet(event);
+			return;
 		}
+		Enemy enemy = _enemies.get(ShooterName);
+		if (enemy == null) {
+			// Αν ο αντίπαλος δεν υπαρχει στην λιστα τοτε τον εισάγει.
+			enemy = new Enemy(event.getBullet().getName(), _me);
+			_enemies.put(enemy.name, enemy);
+		}
+		enemy.onBulletHitBullet(event);
+		FieldPoint hitBulletLocation = new FieldPoint(event.getBullet().getX(), event.getBullet().getY());
+		informBulletHitByBulletListeners(hitBulletLocation);
 	} // end of onBulletHitBullet(BulletHitBulletEvent)
+
+	
 
 	@Override
 	public void onHitByBullet(HitByBulletEvent event) {
@@ -505,7 +508,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		if (enemy != null) {
 			enemy.onHitByBullet(event, _me);
 		}
-
+		informHitByBulletListeners(event);
 	} // end of onHitByBullet(HitByBulletEvent)
 
 	@Override
@@ -581,7 +584,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		} else {
 			virtualAttackController.clearPaintBuffer();
 		}
-		if (_showGun == true && temporaryNoPaintGun==false) {
+		if (_showGun == true && temporaryNoPaintGun == false) {
 			_gun.onPaint(paint);
 			// Εμφανίζει το όπλο που χρησιμοποιείται.
 
@@ -620,6 +623,8 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 
 			_enemies.put(enemy.name, enemy);
 		}
+		double looseEnergy = enemy.energy - event.getEnergy();
+
 		// Ενημερώνει τις πληροφορίες του αντιπάλου.
 		enemy.onScannedRobot(event, _me);
 
@@ -630,8 +635,32 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 
 		/* Δημιουργεί μια νέα εικονική επίθεση. */
 		virtualAttackController.createNewVirtualAttack(_me.updateTime, _me, _target, false);
+		// Δημιουργεί νέα επίθεση από τον αντίπαλο.
+		if (looseEnergy > 0 && looseEnergy < 3.01 && (looseEnergy != Math.abs(enemy.deltaVelocity) * 0.5 - 1)) {
+			EnemyAttack attack = new EnemyAttack(enemy, _me, event.getTime());
+
+			informListenerForNewEnemyAttack(attack);
+		}
 
 	} // end of onScannedRobot(ScannedRobotEvent)
+
+	private void informListenerForNewEnemyAttack(EnemyAttack attack) {
+		newEnemyAttackListeners.forEach(listener -> {
+			listener.onNewEnemyAttack(attack);
+		});
+
+	} // end of informListenetForNEwEnemyAttack
+
+	private void informHitByBulletListeners(HitByBulletEvent event) {
+		hitByBulletListers.forEach(listener -> {
+			listener.onHitByBullet();
+		});
+
+	}
+	private void informBulletHitByBulletListeners( FieldPoint hitBulletLocation) {
+		hitByBulletListers.forEach(listener->listener.onBulletHitBullet(hitBulletLocation));
+		
+	}
 
 	@Override
 	public void onSkippedTurn(SkippedTurnEvent event) {
@@ -696,15 +725,15 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		});
 		while (true) {
 			try {
-			/* Επιλέγει την στρατηγική που ακολουθεί το robot. */
-			selectStrategy();
-			/* Ελέγχει για την κατάσταση του radar */
-			radar();
-			/* Ελέγχει την κίνηση του robot */
-			move();
-			/* Ελέγχει το όπλο του robot */
-			gun();
-			} catch(Exception exp) {
+				/* Επιλέγει την στρατηγική που ακολουθεί το robot. */
+				selectStrategy();
+				/* Ελέγχει για την κατάσταση του radar */
+				radar();
+				/* Ελέγχει την κίνηση του robot */
+				move();
+				/* Ελέγχει το όπλο του robot */
+				gun();
+			} catch (Exception exp) {
 				System.out.println(exp.getMessage());
 			}
 			execute();
@@ -762,10 +791,11 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		}
 
 	} // end of selectStrategy()
-	private int minimumEnemiesForAreaTargetingGun=0;
-	
-	
-	private double maxEnemyEnergyToRam=0;
+
+	private int minimumEnemiesForAreaTargetingGun = 0;
+
+	private double maxEnemyEnergyToRam = 0;
+
 	/**
 	 * Τοποθετεί τα διαθέσιμα όπλα του robot.
 	 */
@@ -785,14 +815,12 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		_guns[Strategy.Nothing.ordinal()] = new NoGun(_me);
 
 		// Ρύθμιση όπλου για την στρατηγική OneVsOne
-		GuessFactorGun guessFactorGun = new GuessFactorGun(robotProps,_me, new CalculateBulletPower());
+		GuessFactorGun guessFactorGun = new GuessFactorGun(robotProps, _me, new CalculateBulletPower());
 		targetSelector.addNewTargetListener(guessFactorGun);
 		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
-		
-		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
-		
 
-	
+		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;
+
 		// Ρύθμιση όπλου για την στρατηγική RAM
 		// guns[Strategy.RAM.ordinal()] = guns[Strategy.Nothing.ordinal()];
 		_guns[Strategy.RAM.ordinal()] = linearTargetingGun;
@@ -826,7 +854,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		// _moves[Strategy.Melee.ordinal()] = extendedMinimumRiskMovement;
 
 		AntigravityMovement antigravity = new AntigravityMovement(_me, robotProps);
-		antigravity.setMovingArea(_battleField,robotProps.getWallMargin());
+		antigravity.setMovingArea(_battleField, robotProps.getWallMargin());
 		antigravity.setLastPositionHolder(lastPositionHolder);
 		antigravity.setEnemies(_enemies);
 
@@ -836,10 +864,16 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		// LeonidasInfo.MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN enemies or higher.
 
 		_moves[Strategy.TooManyEnemies.ordinal()] = _moves[Strategy.Melee.ordinal()];
-		// Set move for OneVsOne Strategy
 
-		_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
-		
+		// Set move for OneVsOne Strategy
+		WaveSurfer surfer = new WaveSurfer(_me, robotProps);
+		battleStatusListener.add(surfer);
+		newEnemyAttackListeners.add(surfer);
+		hitByBulletListers.add(surfer);
+		_moves[Strategy.OneVsOne.ordinal()] = surfer;
+
+		// _moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
+
 		// Set move for Nothing strategy
 		_moves[Strategy.Nothing.ordinal()] = new NoMove(_me);
 
@@ -870,7 +904,6 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 
 		// Εισαγωγή radar για στρατηγική OneVsOne
 		OneVsOneRadar oneVsOneRadar = new OneVsOneRadar(this);
-		
 
 		_radars[Strategy.OneVsOne.ordinal()] = oneVsOneRadar;
 

@@ -456,6 +456,6 @@ public class GuessFactorGun extends LearningGun {
 	@Override
 	public void onNewTurnEvent(StatusEvent event) {
 		return;
-	}
+	} // end of onNewTurnEvent
 
 } // end of class (GuessFactorGun

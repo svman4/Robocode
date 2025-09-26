@@ -11,7 +11,7 @@ public class MovingOrder {
     /**
      * Η απόσταση που πρέπει να διανύσει το robot.
      */
-    public double distance;
+    public double distance=50;
     /**
      * Η επιθυμητή γωνία κίνησης σε rad.
      */
@@ -45,4 +45,6 @@ public class MovingOrder {
         this.speed = speed;
         this.distance = distance;
     } // end of constructor(double,double,double)
+
+	
 } // end of class MovingOrder
