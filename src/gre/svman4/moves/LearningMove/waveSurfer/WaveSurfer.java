@@ -10,6 +10,7 @@ import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.WallSmoothing;
 import gre.svman4.useful.FieldPoint;
+import gre.svman4.useful.MaxEscapeAngle;
 import gre.svman4.useful.RobotState;
 import robocode.RoundEndedEvent;
 import robocode.Rules;
@@ -84,14 +85,124 @@ public class WaveSurfer extends Move implements IEnemyAttackListener {
 		double targetVelocity = wave.getMineRobotPointAtShooting().velocity;
 		double[] factors = getFactors(info, dinstanceShooterToTarget, targetVelocity);
 
+		
+		double minDanger = Double.MAX_VALUE;
+	    double bestMovingAngle = wave.getWaveStartPoint().getAngleTo(_mineRobot); // Αρχική τιμή
+
+	    // Επαναληπτική διαδικασία σε όλα τα bins/guessFactors
+	    // Υποθέτοντας ότι τα bins είναι 41 (GFIndex 0 έως 40)
+	    for (int gfIndex = 0; gfIndex < factors.length	; gfIndex++) {
+	        
+	        // 1. Υπολογισμός του κινδύνου για το τρέχον bin
+	        double currentDanger = factors[gfIndex];
+
+	        // 2. Εάν ο κίνδυνος είναι μικρότερος από τον ελάχιστο μέχρι στιγμής...
+	        if (currentDanger < minDanger) {
+	            // Μετατρέψτε το GFIndex σε GuessFactor (-1.0 έως 1.0)
+	            double guessFactor = (gfIndex - 20) / 20.0; // Υπόθεση 41 bins (0-40, κέντρο το 20)
+
+	            // 3. Προσομοίωση της θέσης για αυτό το GuessFactor
+	            // Αυτή η νέα μέθοδος αντικαθιστά την παλιά predictPosition
+	            FieldPoint predictedPos = predictPositionForBin(wave, guessFactor); 
+	            
+	            // 4. Υπολογισμός της γωνίας κίνησης προς αυτή τη θέση
+	            // Στόχος: η γωνία που οδηγεί το robot να επιτύχει τη θέση predictedPos
+	            double targetAngle = wave.getWaveStartPoint().getAngleTo(predictedPos);
+
+	            // 5. Ενημέρωση του καλύτερου αποτελέσματος
+	            minDanger = currentDanger;
+	            bestMovingAngle = targetAngle; // ή η γωνία που βγήκε από την προσομοίωση
+	        }
+	    }
+
+	    
+	    
+	
 		double speed=Rules.MAX_VELOCITY;
-		double heading=WallSmoothing.run(_movingArea, wallMargin, _mineRobot, _mineRobot.heading,
+		double heading=WallSmoothing.run(_movingArea, wallMargin, _mineRobot, bestMovingAngle,
 				WallSmoothing.ORIENTATION_LEFT);
 		order = new MovingOrder(heading, speed);
 		
 		return order;
 	} // end of run()
+	/**
+     * Προσομοιώνει τη μελλοντική θέση του robot ενώ προσπαθεί να κινηθεί 
+     * στην πορεία που αντιστοιχεί σε ένα συγκεκριμένο GuessFactor.
+     * * @param surfWave Το κύμα σφαίρας (bullet wave) που αποφεύγεται.
+     * @param guessFactor Η τιμή GuessFactor (-1.0 έως 1.0) του bin προς εξέταση.
+     * @param direction Η επιθυμητή κατεύθυνση κίνησης (-1 ή 1) για το wall smoothing.
+     * @return Το σημείο (FieldPoint) όπου το robot προβλέπεται ότι θα αναχαιτιστεί.
+     */
+    private FieldPoint predictPositionForBin(IWave surfWave, double guessFactor) {
+        
+        // 1. Αρχικοποίηση Κατάστασης
+        FieldPoint predictedPosition = (FieldPoint) _mineRobot.clone();
+        double predictedVelocity = _mineRobot.velocity;
+        double predictedHeading = _mineRobot.heading;
+        int direction=guessFactor<0?1:-1;
+        double maxTurning, moveAngle, moveDir;
+        int counter = 0; 
+        boolean intercepted = false; 
 
+        // Υπολογισμός της Μέγιστης Γωνίας Διαφυγής (Maximum Escape Angle)
+        double maxEscapeAngle = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, surfWave.getWaveSpeed());
+        
+        // 2. Υπολογισμός της Αρχικής Επιθυμητής Γωνίας (Target Angle)
+        // Αυτή είναι η απόλυτη γωνία που αντιστοιχεί στο GuessFactor.
+        double targetAngle = surfWave.getWaveStartPoint().getAngleTo(predictedPosition)
+            + (guessFactor * maxEscapeAngle);
+
+
+        // --- 3. Ο Βρόχος Προσομοίωσης (Simulation Loop) ---
+        do {
+            // Η επιθυμητή γωνία κίνησης τώρα είναι η TargetAngle, 
+            // προσαρμοσμένη για wall smoothing.
+            moveAngle =WallSmoothing.run(_movingArea,waveSurferProps.getWallMargin(),_mineRobot, targetAngle, direction)-predictedHeading; 
+            		
+                    
+            
+            // --- Λογική Στροφής και Ταχύτητας (Ίδια με την αρχική predictPosition) ---
+            
+            moveDir = 1;
+
+            if (Math.cos(moveAngle) < 0) {
+                moveAngle += Math.PI;
+                moveDir = -1;
+            }
+            moveAngle = Utils.normalRelativeAngle(moveAngle);
+            
+            // Περιορισμός στροφής
+            maxTurning = Math.PI / 720d * (40d - 3d * Math.abs(predictedVelocity));
+            predictedHeading = Utils.normalRelativeAngle(predictedHeading
+                + limit(-maxTurning, moveAngle, maxTurning));
+            
+            // Προσαρμογή ταχύτητας
+            predictedVelocity += (predictedVelocity * moveDir < 0 ? 2 * moveDir : moveDir);
+            predictedVelocity = limit(-8, predictedVelocity, 8);
+            
+            // Υπολογισμός Νέας Θέσης
+            predictedPosition = predictedPosition.project(predictedVelocity, predictedHeading);
+            
+            counter++;
+            
+            // --- 4. Επανα-υπολογισμός Target Angle (Προαιρετικό αλλά Συνιστώμενο) ---
+            // Κάθε φορά που το ρομπότ κινείται, αλλάζει η γωνία του προς την πηγή βολής,
+            // οπότε η Target Angle πρέπει να ενημερωθεί για να προσπαθεί το ρομπότ να φτάσει το GF.
+            targetAngle = surfWave.getWaveStartPoint().getAngleTo(predictedPosition)
+                        + (guessFactor * maxEscapeAngle);
+            
+            // Έλεγχος Αναχαίτισης (Ίδιος με την αρχική μέθοδο)
+            if (predictedPosition
+                .distance(surfWave.getWaveStartPoint()) < surfWave.getDistanceTravelled()
+                + (counter * surfWave.getWaveSpeed()) + surfWave.getWaveSpeed()) {
+                
+                intercepted = true;
+            }
+            
+        } while (!intercepted && counter < 500);
+        
+        return predictedPosition;
+    }
 	private double[] getFactors(WaveSurferEnemyInfo info, double distance, double targetVelocity) {
 		int distanceIndex = getIndex(distance, waveSurferProps.getWaveSurferMaxDistance(),
 				waveSurferProps.getWaveSurferDistanceBins());
