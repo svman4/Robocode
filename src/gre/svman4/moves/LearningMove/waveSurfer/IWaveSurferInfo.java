@@ -15,6 +15,12 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	int DISTANCE_BINS=6;
 	int VELOCITY_BINS=4;
 	int BINS=20;
+	int ROLLING_AVERAGE_LIMIT=200;
+	int getWaveSurferRollingAverageLimit();
+
+	double getWaveSurferNoHitAttackReward();
+
+	double getWaveSurferHitAttackReward();
 	
 
 } // end of interface

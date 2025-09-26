@@ -45,4 +45,6 @@ public class MovingOrder {
         this.speed = speed;
         this.distance = distance;
     } // end of constructor(double,double,double)
+
+	
 } // end of class MovingOrder

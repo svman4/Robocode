@@ -342,7 +342,6 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	@Override
 	public int getWaveSurferDistanceBins() {
-		// TODO Auto-generated method stub
 		return IWaveSurferInfo.DISTANCE_BINS;
 	}
 
@@ -356,7 +355,24 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	@Override
 	public int getWaveSurferBins() {
-		// TODO Auto-generated method stub
-		return 0;
+		
+		return IWaveSurferInfo.BINS;
+	}
+
+	@Override
+	public int getWaveSurferRollingAverageLimit() {
+		 
+		return IWaveSurferInfo.ROLLING_AVERAGE_LIMIT;
+	}
+
+	@Override
+	public double getWaveSurferNoHitAttackReward() {
+		return 0.0;
+	}
+
+	@Override
+	public double getWaveSurferHitAttackReward() {
+
+		return 1;
 	}
 } // end of class
