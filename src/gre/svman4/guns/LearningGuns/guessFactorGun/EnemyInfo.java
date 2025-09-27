@@ -10,11 +10,11 @@ package gre.svman4.guns.LearningGuns.guessFactorGun;
 	class EnemyInfo implements IEnemyInfo {
 
 		// public double factors[][][][] = new
-		// double[VELOCITY_BINS][WALL_DISTANCE_BINS][DINSTANCE_BINS][BINS];
+		// double[VELOCITY_BINS][LATERAL_VELOCITY_BINS][DINSTANCE_BINS][BINS];
 		public double	factors[][][][];
 		public long		rollingAverageCounter	= 0;
 		public EnemyInfo(IGuessFactorGunInfo info) {
-			factors = new double[info.getGuessFactorVelocityBins()][info.getGuessFactorWallDistanceBins()][info.getGuessFactorDistanceBins()][info.getGuessFactorBins()];
+			factors = new double[info.getGuessFactorVelocityBins()][info.getGuessFactorLateralVelocityBins()][info.getGuessFactorDistanceBins()][info.getGuessFactorBins()];
 		} // end of constructor()
 
 	} // end of EnemyInfo

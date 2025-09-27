@@ -5,10 +5,12 @@ import java.awt.Graphics2D;
 
 import gre.svman4.attack.IEnemyAttack;
 import gre.svman4.useful.FieldPoint;
+import gre.svman4.useful.MaxEscapeAngle;
 import gre.svman4.useful.MotionState;
 import robocode.Rules;
+import robocode.util.Utils;
 
-public class Wave implements IWave{
+public class Wave implements IWave {
 
 	private long fireTime;
 	private double enemyEnergy;
@@ -52,9 +54,9 @@ public class Wave implements IWave{
 		distanceTravelled = waveSpeed;
 		enemyEnergy = newAttack.getEnemyEnergy();
 		mineRobotPointAtShooting = newAttack.getTargetPointAtShootingTime();
-		directAngleBetweenShooterAndTarget=waveStartPoint.getAngleTo(mineRobotPointAtShooting);
-		shooter=(MotionState) newAttack.getShooter();
-		
+		directAngleBetweenShooterAndTarget = waveStartPoint.getAngleTo(mineRobotPointAtShooting);
+		shooter = (MotionState) newAttack.getShooter();
+
 	} // end of constructor(IEnemyAttack)
 
 	public String getShooterName() {
@@ -67,9 +69,9 @@ public class Wave implements IWave{
 
 	public void onPaint(Graphics2D paint) {
 		paint.setColor(Color.red);
-		FieldPoint tempPoint=waveStartPoint.project(distanceTravelled,directAngleBetweenShooterAndTarget);
-		paint.drawLine((int)waveStartPoint.x,(int)waveStartPoint.y,(int)tempPoint.x,(int)tempPoint.y);
-		return ;
+		FieldPoint tempPoint = waveStartPoint.project(distanceTravelled, directAngleBetweenShooterAndTarget);
+		paint.drawLine((int) waveStartPoint.x, (int) waveStartPoint.y, (int) tempPoint.x, (int) tempPoint.y);
+		return;
 	}
 
 	@Override
@@ -80,6 +82,21 @@ public class Wave implements IWave{
 	@Override
 	public MotionState getShooter() {
 		return shooter;
+	}
+
+	@Override
+	public double getFactor(FieldPoint targetLocation) {
+		int lateralDirection = getLateralDirection();
+		double offsetAngle = (waveStartPoint.getAngleTo(targetLocation) - getDirectAngle());
+		double maxEscapeAngle = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, waveSpeed);
+		double factor = Utils.normalRelativeAngle(offsetAngle) / maxEscapeAngle * lateralDirection;
+		return factor;
+
+	} // end of getFactor
+
+	@Override
+	public int getLateralDirection() {
+		return mineRobotPointAtShooting.getLateralDirection(shooter);
 	}
 
 } // end of class
