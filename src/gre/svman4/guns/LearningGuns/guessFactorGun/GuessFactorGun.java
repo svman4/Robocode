@@ -405,8 +405,8 @@ public class GuessFactorGun extends LearningGun {
 	    }
 
 	    // Σχεδίαση της επιλεγμένης γωνίας στόχευσης με κόκκινο βέλος
-	    FieldPoint startPoint = _mineRobot.project(distanceToTarget/4 + 20, paintShootingAngle);
-	    FieldPoint endPoint = _mineRobot.project(distanceToTarget/4 - 20, paintShootingAngle);
+	    FieldPoint startPoint = _mineRobot.project(distanceToTarget*8/9-20, paintShootingAngle);
+	    FieldPoint endPoint = _mineRobot.project(distanceToTarget*8/9, paintShootingAngle);
 	    
 	  
 	    paint.setColor(Color.RED);
