@@ -23,4 +23,7 @@ public interface IWave {
 	public MotionState getMineRobotPointAtShooting();
 
 	MotionState getShooter();
+
+	double getFactor(FieldPoint targetLocation);
+	int getLateralDirection();
  } // end of interface
