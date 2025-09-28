@@ -475,7 +475,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		super.onPaint(paint);
 		Stroke defaultStroke = paint.getStroke();
 		// 1. Σχεδίαση όλων των ενεργών κυμάτων (όπως ήταν πριν)
-		// waveList.forEach(wave -> wave.onPaint(paint));
+		 waveList.forEach(wave -> wave.onPaint(paint));
 
 //		// 2. Εντοπισμός του κύματος που ελέγχεται (το πλησιέστερο)
 //		IWave currentWave = findClosestWave();
