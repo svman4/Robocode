@@ -322,7 +322,7 @@ public class GuessFactorGun extends LearningGun {
 		
 		// Υπολογίζει το βάρος εκπαίδευσης.
 		double attackLearningWeight;
-		long rollingAverageCounter= Math.min(info.rollingAverageCounter, IEnemyInfo.ROLLING_AVERAGE_COUNTER_LIMIT);
+		long rollingAverageCounter= info.rollingAverageCounter;
 		if (attack.isReal()) {
 			
 			attackLearningWeight = guessFactorInfo.getGuessFactorRealAttackWeight();
@@ -349,9 +349,10 @@ public class GuessFactorGun extends LearningGun {
 				}
 			}
 		}
-
-		// Αυξάνει τον μετρητή των κυλιόμενων μέσων.
-		info.rollingAverageCounter++;
+		if(info.rollingAverageCounter<guessFactorInfo.getGuessFactorRollingAverageCounterLimit()) {
+			// Αυξάνει τον μετρητή των κυλιόμενων μέσων.
+			info.rollingAverageCounter++;
+		}
 	} // end of onNewLearningAttackFound(Attack)
 
 	@Override
