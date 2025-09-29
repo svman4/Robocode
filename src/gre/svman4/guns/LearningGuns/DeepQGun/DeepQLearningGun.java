@@ -58,10 +58,11 @@ public class DeepQLearningGun extends LearningGun implements IBattleStatusListen
 	}
 
 	@Override
-	public void onNewLearningAttackFound(IAttack attack) {
-		if (attack == null ) {
+	public void onNewLearningAttackFound(IAttack att) {
+		if (!(att instanceof IDeepQLearningAttack)) {
 			return;
 		}
+		IDeepQLearningAttack attack=(IDeepQLearningAttack) att;
 		/**
 		 * Η γωνία που θα έπρεπε να έχει επιλέξει το robot.
 		 */

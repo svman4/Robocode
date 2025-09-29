@@ -84,4 +84,5 @@ public interface IGuessFactorGunInfo {
 	double GUESS_FACTOR_VIRTUAL_ATTACK_WEIGHT=1.0;
 	public int getGuessFactorAttackSpeedBins();
 	int GUESS_FACTOR_ATTACK_VELOCITY_BINS=4;
+	
 } // end of interface

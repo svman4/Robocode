@@ -67,5 +67,9 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	double HIT_ATTACK_REWARD = 1;
 	/** Προεπιλεγμένος αριθμός γωνιών προς έλεγχο. */
 	int NUMBER_OF_ANGLE_FOR_PREDICTION = 6;
+	double getWaveSurferkeepDistance();
+	double getWaveSurferKeepDistanceAngle();
+	int KEEP_DISTANCE=600;
+	double KEEP_DISTANCE_ANGLE=0.5;
 
 } // end of interface

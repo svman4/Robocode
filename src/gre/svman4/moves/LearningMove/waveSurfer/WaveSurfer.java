@@ -136,7 +136,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 						WallSmoothing.ORIENTATION_LEFT);
 			}
 		}
-
+		
 		// Ορίζει την κίνηση προς την ασφαλέστερη κατεύθυνση με μέγιστη ταχύτητα.
 		order.movingAngle = targetAngle;
 		order.speed = Rules.MAX_VELOCITY;
@@ -144,6 +144,8 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		paintAngle = order.movingAngle; // Αποθήκευση για οπτικοποίηση
 		return order;
 	} // end of getMovingInfo()
+
+	
 
 	/**
 	 * Αξιολογεί τον κίνδυνο για μια δεδομένη μελλοντική θέση, με βάση τα
@@ -167,7 +169,12 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 				wave.getMineRobotPointAtShooting().velocity);
 
 		// Ο κίνδυνος είναι η τιμή που είναι αποθηκευμένη στο αντίστοιχο bin.
-		return factors[factorIndex];
+		double danger= factors[factorIndex];
+		
+		return danger;
+		
+		
+		
 	}
 
 	/**
@@ -204,7 +211,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 					_mineRobot, targetAngle, direction);
 
 			moveAngle = desiredAngleAfterSmoothing - predictedHeading;
-
+			
 			// Λογική κίνησης και στροφής σύμφωνα με τους κανόνες του Robocode.
 			moveDir = 1;
 			if (Math.cos(moveAngle) < 0) {
@@ -225,7 +232,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 			predictedPosition = predictedPosition.project(predictedVelocity, predictedHeading);
 
 			counter++;
-
+			
 			// Έλεγχos αν το κύμα έχει φτάσει την προσομοιωμένη θέση.
 			if (predictedPosition.distance(surfWave.getWaveStartPoint()) < surfWave.getDistanceTravelled()
 					+ (counter * surfWave.getWaveSpeed()) + surfWave.getWaveSpeed()) {

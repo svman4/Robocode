@@ -371,4 +371,14 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 		return IWaveSurferInfo.NUMBER_OF_ANGLE_FOR_PREDICTION;
 	}
 
+	@Override
+	public double getWaveSurferkeepDistance() {
+		return IWaveSurferInfo.KEEP_DISTANCE;
+	}
+
+	@Override
+	public double getWaveSurferKeepDistanceAngle() {
+		return IWaveSurferInfo.KEEP_DISTANCE_ANGLE;
+	}
+
 } // end of class
