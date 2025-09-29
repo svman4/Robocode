@@ -27,7 +27,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	 * Η ενέργεια κάτω απο την οποία το robot μας απαγορεύεται να εξαπολύσει
 	 * επίθεση.
 	 */
-	private static double ENERGY_LIMIT_TO_PREVENT_SHOOTING = 15;
+	private static double ENERGY_LIMIT_TO_PREVENT_SHOOTING = 5;
 
 	private final static String FILENAME_FOR_READ = "info.dat";
 	private static final boolean GENNETIC_ALGORITHM_OPTIMIZING = false;

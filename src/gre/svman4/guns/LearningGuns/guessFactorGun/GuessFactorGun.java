@@ -109,7 +109,7 @@ public class GuessFactorGun extends LearningGun {
 	 */
 	private void drawPoint(Graphics2D paint, FieldPoint point, Color color) {
 		paint.setColor(color);
-		paint.drawOval((int) point.x - 2, (int) point.y - 2, (int) 4, (int) 4);
+		paint.fillOval((int) point.x - 2, (int) point.y - 2, (int) 4, (int) 4);
 	}
 
 	/**
@@ -175,12 +175,10 @@ public class GuessFactorGun extends LearningGun {
 		// Αυτό είναι το σημείο όπου, στατιστικά, είναι πιο πιθανό να πάει ο εχθρός.
 		int mostVisitedBin = ((guessFactorInfo.getGuessFactorBins() - 1) / 2); // Αρχικοποίηση στο κεντρικό bin
 
-		double bestValue = factors[mostVisitedBin];
 		double sumFactorsValue = 0;
 		for (int i = 0; i < guessFactorInfo.getGuessFactorBins(); i++) {
 
-			if (factors[i] > bestValue) {
-				bestValue = factors[i];
+			if (factors[i] > factors[mostVisitedBin]) {
 				mostVisitedBin = i;
 			}
 			sumFactorsValue += factors[i];
@@ -275,10 +273,7 @@ public class GuessFactorGun extends LearningGun {
 	 */
 	@Override
 	public void onNewLearningAttackFound(IAttack attack) {
-//		AttackLog shooterLog = attack.shooterLog;
-//		AttackLog targetLog = attack.targetLog;
-//		
-		
+
 		// Υπολογίζει τον πραγματικό "Παράγοντα Πρόβλεψης" (Guess Factor) για αυτή τη
 		// βολή.
 		final double offsetAngle = attack.getAttackingDiffAngle();
@@ -411,10 +406,11 @@ public class GuessFactorGun extends LearningGun {
 
 		// Σχεδιάζει έναν κύκλο για κάθε bin, που αντιπροσωπεύει μια πιθανή γωνία
 		// στόχευσης.
+		double distanceToShowAttackDetail=distanceToTarget -10;
 		FieldPoint temp1 = new FieldPoint();
 		for (int j = 0; j < bins.length; j++) {
 			double angle = getShootingAngle(j, 3); // Υπολογίζει τη γωνία για αυτό το bin
-			temp1.setLocation(_mineRobot.project(distanceToTarget * 8 / 9, angle));
+			temp1.setLocation(_mineRobot.project(distanceToShowAttackDetail, angle));
 			// Το χρώμα του κύκλου εξαρτάται από τη βαθμολογία του bin (πράσινο=χαμηλή,
 			// κόκκινο=υψηλή).
 			double normalizedDanger = (maxValueBins > 0) ? bins[j] / maxValueBins : 0;
@@ -427,8 +423,9 @@ public class GuessFactorGun extends LearningGun {
 
 		// Σχεδιάζει μια κόκκινη γραμμή που δείχνει την τελική επιλεγμένη γωνία
 		// στόχευσης.
-		FieldPoint startPoint = _mineRobot.project(distanceToTarget * 8 / 9 - 20, paintShootingAngle);
-		FieldPoint endPoint = _mineRobot.project(distanceToTarget * 8 / 9, paintShootingAngle);
+		
+		FieldPoint startPoint = _mineRobot.project(distanceToShowAttackDetail- 10, paintShootingAngle);
+		FieldPoint endPoint = _mineRobot.project(distanceToShowAttackDetail, paintShootingAngle);
 
 		paint.setColor(Color.RED);
 		paint.setStroke(new java.awt.BasicStroke(2));

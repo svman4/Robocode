@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Χρονολόγιο Εξέλιξης του Robot "Leonidas"</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background: #007bff;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1px;
+        }
+        .timeline-item {
+            padding: 20px 40px;
+            position: relative;
+            background: inherit;
+            width: 50%;
+        }
+        .timeline-item.left {
+            left: 0;
+            padding-right: 60px;
+            text-align: right;
+        }
+        .timeline-item.right {
+            left: 50%;
+            padding-left: 60px;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            right: -10px;
+            background: white;
+            border: 4px solid #007bff;
+            top: 20px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .timeline-item.left::after {
+            right: -11px;
+        }
+        .timeline-item.right::after {
+            left: -9px;
+        }
+        .content {
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #0056b3;
+        }
+        h2 {
+            color: #0056b3;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #17a2b8;
+        }
+        p {
+            margin-bottom: 10px;
+        }
+        .commit-info {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+        code {
+            background-color: #e9ecef;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Χρονολόγιο Εξέλιξης του Robot "Leonidas"</h1>
+
+    <div class="timeline">
+        <div class="timeline-item left">
+            <div class="content">
+                <h2>Αρχική Δημιουργία (Initial Commit)</h2>
+                <p class="commit-info">Commit: <code>e1c175ef</code></p>
+                <p>Η πρώτη έκδοση του "Leonidas" δεν ήταν καθόλου απλή. Εξαρχής σχεδιάστηκε με ένα εξελιγμένο σύστημα στρατηγικής που του επέτρεπε να προσαρμόζει τη συμπεριφορά του ανάλογα με τον αριθμό των αντιπάλων.</p>
+                <h3>Βασικές Τεχνικές:</h3>
+                <ul>
+                    <li><strong>Σύστημα Στρατηγικής:</strong> Διαχωρισμός συμπεριφοράς για <code>OneVsOne</code>, <code>Melee</code>, και <code>RAM</code>.</li>
+                    <li><strong>Στόχευση (Guns):</strong>
+                        <ul>
+                            <li><code>OneVsOne</code>: Χρήση <strong>GuessFactorGun</strong>, ένα στατιστικό όπλο που προβλέπει την κίνηση του εχθρού.</li>
+                            <li><code>Melee</code>: Χρήση <strong>LinearTargetingGun</strong> για απλή γραμμική στόχευση.</li>
+                            <li><code>TooManyEnemies</code>: Χρήση <strong>AreaTargetingGun</strong> για στόχευση σε "πυκνοκατοικημένες" περιοχές.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Κίνηση (Movement):</strong>
+                        <ul>
+                            <li><code>OneVsOne/Melee</code>: <strong>AntigravityMovement</strong> για αποφυγή τοίχων και εχθρών.</li>
+                            <li><code>RAM</code>: <strong>RamMove</strong> για εμβολισμό αντιπάλων με χαμηλή ενέργεια.</li>
+                        </ul>
+                    </li>
+                </ul>
+                <p>Από την πρώτη στιγμή, το ρομπότ είχε τη δυνατότητα "εκμάθησης" μέσω του <code>VirtualAttackController</code>, θέτοντας τα θεμέλια για μελλοντικές βελτιώσεις AI.</p>
+            </div>
+        </div>
+
+        <div class="timeline-item right">
+            <div class="content">
+                <h2>Εισαγωγή Deep Q-Learning</h2>
+                <p class="commit-info">Commit: <code>08c94074</code></p>
+                <p>Αυτό το commit σηματοδοτεί ένα τεράστιο άλμα: την εισαγωγή της μηχανικής μάθησης στη στόχευση. Το ρομπότ αρχίζει να μαθαίνει, αντί απλώς να ακολουθεί κανόνες.</p>
+                <h3>Τεχνική Αναβάθμιση:</h3>
+                <ul>
+                    <li><strong>Αντικατάσταση Όπλου:</strong> Το <code>DeepQLearningGun</code> αντικαθιστά το <code>GuessFactorGun</code> για τη στρατηγική <code>OneVsOne</code>.</li>
+                    <li><strong>Μηχανισμός Μάθησης:</strong> Το νέο όπλο χρησιμοποιεί ένα μοντέλο Deep Q-Learning. Δεν βασίζεται πλέον σε στατιστικά, αλλά μαθαίνει την καλύτερη γωνία βολής μέσω δοκιμής και σφάλματος (trial-and-error). Παρατηρεί τα αποτελέσματα των "εικονικών" επιθέσεων και προσαρμόζει τη στρατηγική του για να μεγιστοποιήσει τις μελλοντικές επιτυχίες.</li>
+                </ul>
+                <p>Ο "Leonidas" μετατρέπεται από ένα ρομπότ κανόνων σε έναν μαθητευόμενο κυνηγό.</p>
+            </div>
+        </div>
+
+        <div class="timeline-item left">
+            <div class="content">
+                <h2>Εισαγωγή Wave Surfer</h2>
+                <p class="commit-info">Commit: <code>63983760</code></p>
+                <p>Μετά την αναβάθμιση της επίθεσης, σειρά είχε η άμυνα. Το Wave Surfing είναι μια από τις πιο αποτελεσματικές τεχνικές αποφυγής στο Robocode.</p>
+                <h3>Τεχνική Αναβάθμιση:</h3>
+                <ul>
+                    <li><strong>Αντικατάσταση Κίνησης:</strong> Το <code>WaveSurfer</code> αντικαθιστά το <code>AntigravityMovement</code> για τη στρατηγική <code>OneVsOne</code>.</li>
+                    <li><strong>Ευφυής Αποφυγή:</strong> Το ρομπότ δεν προσπαθεί απλώς να μείνει μακριά από τον εχθρό. Τώρα:
+                        <ol>
+                            <li>Ανιχνεύει τη στιγμή της βολής του αντιπάλου.</li>
+                            <li>Δημιουργεί ένα "κύμα" που αναπαριστά την πορεία της σφαίρας.</li>
+                            <li>Προβλέπει, βάσει ιστορικού, το πιο πιθανό σημείο στόχευσης του αντιπάλου πάνω σε αυτό το κύμα.</li>
+                            <li>Κινείται ενεργά προς το σημείο του κύματος με τη <em>μικρότερη</em> πιθανότητα χτυπήματος.</li>
+                        </ol>
+                    </li>
+                </ul>
+                <p>Η επιβίωση του "Leonidas" σε μονομαχίες αυξάνεται δραματικά, καθώς πλέον "διαβάζει" τις προθέσεις του αντιπάλου και τις χρησιμοποιεί εναντίον του.</p>
+            </div>
+        </div>
+
+        <div class="timeline-item right">
+            <div class="content">
+                <h2>Εισαγωγή Situation Analyzer Gun</h2>
+                <p class="commit-info">Commit: <code>7444ce5a</code></p>
+                <p>Η εξέλιξη της στόχευσης φτάνει στο αποκορύφωμά της. Το ρομπότ πλέον δεν μαθαίνει απλώς μια γενική στρατηγική, αλλά αναγνωρίζει και αντιδρά σε συγκεκριμένα μοτίβα συμπεριφοράς.</p>
+                <h3>Τεχνική Αναβάθμιση:</h3>
+                <ul>
+                    <li><strong>Νέο Προηγμένο Όπλο:</strong> Το <code>SituationAnalyzerGun</code> γίνεται το κύριο όπλο για μάχες <code>OneVsOne</code>.</li>
+                    <li><strong>Ανάλυση Καταστάσεων:</strong> Αυτό το όπλο είναι ένας πανίσχυρος μηχανισμός αναγνώρισης προτύπων.
+                        <ul>
+                            <li>Καταγράφει πολυδιάστατες "καταστάσεις" (απόσταση, ταχύτητα, κατεύθυνση, χρόνος από την τελευταία αλλαγή ταχύτητας, κ.ά.).</li>
+                            <li>Χρησιμοποιεί αλγορίθμους ομαδοποίησης (clustering) για να βρει τις πιο παρόμοιες καταστάσεις που έχει συναντήσει στο παρελθόν.</li>
+                            <li>Επιλέγει τη γωνία βολής που είχε την υψηλότερη απόδοση σε αυτές τις παρόμοιες, παρελθοντικές καταστάσεις.</li>
+                        </ul>
+                    </li>
+                </ul>
+                <p>Ο "Leonidas" έχει πλέον τη δυνατότητα να εκμεταλλεύεται τις επαναλαμβανόμενες συνήθειες και αδυναμίες του κάθε αντιπάλου, πετυχαίνοντας ένα επίπεδο προσαρμοστικότητας που αγγίζει την τελειότητα.</p>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
