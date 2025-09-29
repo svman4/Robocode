@@ -112,9 +112,9 @@ public abstract class Move implements IBattleStatusListener{
 				movingArea.getHeight() - 2 * offset);
 	} // end of setMovingArea(Rectangle2D)
 
-	public static double rollingAvg(double value, double newEntry, double n,
+	public static double rollingAvg(double currentValue, double newValue, double n,
 																	double weighting) {
-		return (value * n + newEntry * weighting) / (n + weighting);
+		return (currentValue * n + newValue * weighting) / (n + weighting);
 	}
 
 	public static double limit(double min, double value, double max) {
