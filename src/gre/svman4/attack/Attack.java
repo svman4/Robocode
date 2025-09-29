@@ -321,7 +321,6 @@ public class Attack implements IAttack {
      * Επιστρέφει την κατεύθυνση (heading) του στόχου σε μοίρες τη στιγμή της βολής.
      * @return Η κατεύθυνση του στόχου σε μοίρες.
      */
-	@Override
 	public double getTargetHeadingWhenShooting() {
 		return targetLog.robotPoint.heading;
 	}
@@ -408,14 +407,7 @@ public class Attack implements IAttack {
 		return targetLog.robotEnergy;
 	}
 
-	/**
-     * Επιστρέφει την αλλαγή στην κατεύθυνση του στόχου από την προηγούμενη κατάσταση, τη στιγμή της βολής.
-     * @return Η αλλαγή κατεύθυνσης σε ακτίνια.
-     */
-	@Override
-	public double getTargetDeltaHeadingWhenShooting() {
-		return targetLog.robotPoint.deltaHeading;
-	}
+	
 
 	/**
      * Επιστρέφει την αλλαγή στην ταχύτητα του στόχου από την προηγούμενη κατάσταση, τη στιγμή της βολής.
@@ -435,4 +427,10 @@ public class Attack implements IAttack {
 	public FieldPoint getTargetPointWhenHitting() {
 		return (FieldPoint) hitTargetLog.robotPoint.clone();
 	}
+
+	@Override
+	public double getTargetTurningRatioWhenShooting() {
+		return targetLog.robotPoint.deltaHeading;
+	}
+	
 } // end of class Attack

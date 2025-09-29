@@ -21,7 +21,8 @@ import robocode.BattleEndedEvent;
  * @author Manos Gerakianakis
  *
  */
-public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, IAntigravityMovementInfo, ISpeedLimitInfo,ILastPointForceInfo, ISituationAnalyzerInfo, IWaveSurferInfo {
+public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, IAntigravityMovementInfo,
+		ISpeedLimitInfo, ILastPointForceInfo, ISituationAnalyzerInfo, IWaveSurferInfo {
 	private static double ENEMY_ENERGY_TO_RAM = 0.2;
 	/**
 	 * Η ενέργεια κάτω απο την οποία το robot μας απαγορεύεται να εξαπολύσει
@@ -47,7 +48,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	public static int MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN = 9;
 
 	/**
-
+	 * 
 	 * Η ταχύτητα όταν το robot στρίβει.
 	 */
 	public static double SPEED_ON_ROBOT_TURN = 3;
@@ -56,7 +57,6 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	 * Η ελάχιστη απόσταση του robot απο το τοίχο.
 	 */
 	private static double WALL_MARGIN = 40;
-
 
 	public static void endOfBattle(AdvancedRobot robot, BattleEndedEvent event) {
 
@@ -79,12 +79,9 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	private int guessFactorDistanceBins = IGuessFactorGunInfo.GUESS_FACTOR_DISTANCE_BINS;
 
-	private int guessFactorLateralVelocityBins = IGuessFactorGunInfo.GUESS_FACTOR_LATERAL_VELOCITY_BINS;
-
 	private double guessFactorMaxDistance = IGuessFactorGunInfo.GUESS_FACTOR_MAX_DISTANCE;
 
 	private int guessFactorRollingAveragetCounterLimit = IGuessFactorGunInfo.GUESS_FACTOR_ROLLING_AVERAGE_COUNTER_LIMIT;
-
 
 	private int guessFactorVelocityBins = IGuessFactorGunInfo.GUESS_FACTOR_VELOCITY_BINS;
 	private int guessFactorWallDistanceBins = IGuessFactorGunInfo.GUESS_FACTOR_WALL_DISTANCE_BINS;
@@ -93,13 +90,13 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	private double leonidasGunTurnRemainingThreshold = GUN_TURN_REMAINING_THRESHOLD;
 
-	private double lastPointForceDampingFactor=ILastPointForceInfo.LAST_POINT_FORCE_DAMPING_FACTOR;
+	private double lastPointForceDampingFactor = ILastPointForceInfo.LAST_POINT_FORCE_DAMPING_FACTOR;
 
 	private double maxDistanceForSaveNewLastPosition = MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION;
 
 	private double maxTimeForSaveNewLastPosition = MAX_TIME_FOR_SAVE_NEW_LAST_POSITION;
 
-	private double minAngleRadianToLowSpeed=ISpeedLimitInfo.MIN_RADIAN_TO_LOW_SPEED;
+	private double minAngleRadianToLowSpeed = ISpeedLimitInfo.MIN_RADIAN_TO_LOW_SPEED;
 
 	private int leonidasMinimumEnemiesForAreaTargetingGun = MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN;
 
@@ -107,7 +104,6 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	private double leonidasWallMargin = WALL_MARGIN;
 
-	
 	public LeonidasInfo(AdvancedRobot _robot) {
 		if (GENNETIC_ALGORITHM_OPTIMIZING) {
 			readFromFile(_robot);
@@ -134,8 +130,8 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	}
 
 	@Override
-	public int getGuessFactorLateralVelocityBins() {
-		return guessFactorLateralVelocityBins;
+	public int getGuessFactorTurningRatioBins() {
+		return IGuessFactorGunInfo.GUESS_FACTOR_TURNING_RATIO_BINS;
 	}
 
 	@Override
@@ -195,20 +191,22 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	public int getMinimumEnemiesForAreaTargetingGun() {
 		return leonidasMinimumEnemiesForAreaTargetingGun;
 	}
+
 	public boolean getOptimizingStatus() {
 		return GENNETIC_ALGORITHM_OPTIMIZING;
 	}
+
 	@Override
 	public double getSpeedOnRobotTurn() {
 		return speedOnRobotTurn;
 	}
+
 	@Override
 	public double getWallMargin() {
 		return leonidasWallMargin;
 	}
 
 	public void readFromFile(AdvancedRobot robot) {
-
 
 		try {
 			java.io.File file = robot.getDataFile(FILENAME_FOR_READ);
@@ -218,45 +216,33 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 				Properties props = new Properties();
 				props.load(in);
 				in.close();
-				
-				leonidasWallMargin=getDoubleFromProperty(props,"WALL_MARGIN",WALL_MARGIN);
-				speedOnRobotTurn=getDoubleFromProperty(props,"SPEED_ON_ROBOT_TURN", SPEED_ON_ROBOT_TURN);
-				maxTimeForSaveNewLastPosition=getDoubleFromProperty(props,"MAX_TIME_FOR_SAVE_NEW_LAST_POSITION",MAX_TIME_FOR_SAVE_NEW_LAST_POSITION);
-				
-				maxDistanceForSaveNewLastPosition=getDoubleFromProperty(props,"MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION",MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION);
-				lastPointForceDampingFactor=getDoubleFromProperty(props, "LAST_POINT_FORCE_DAMPING_FACTOR", LAST_POINT_FORCE_DAMPING_FACTOR);
-				leonidasGunTurnRemainingThreshold=getDoubleFromProperty(props, "GUN_TURN_REMAINING_THRESHOLD", GUN_TURN_REMAINING_THRESHOLD);
-				leonidasEnergyLimitToPreventShooting=getDoubleFromProperty(props, "ENERGY_LIMIT_TO_PREVENT_SHOOTING", ENERGY_LIMIT_TO_PREVENT_SHOOTING);
-				leonidasEnemyEnergyToRam=getDoubleFromProperty(props, "ENEMY_ENERGY_TO_RAM",ENEMY_ENERGY_TO_RAM);
-				
-				/*
-				
-            <chromosome>
-                <name>MIN_ANGLE_TO_LOW_SPEED_DEGREES</name>
-                <min>0</min>
-                <max>200</max>
-                <initial>120</initial>
-            </chromosome>
-            <chromosome>
-                <name></name>
-                <min>0</min>
-                <max>10</max>
-                <initial>7.57</initial>
-            </chromosome>
-            <chromosome>
-                <name></name>
-                <min>0</min>
-                <max>10</max>
-                <initial>5</initial>
-            </chromosome>
-            <chromosome>
-                <name>ENEMY_ENERGY_TO_RAM</name>
-                <min>0</min>
-                <max>10</max>
-                <initial>1</initial>
-            </chromosome>
 
-            */
+				leonidasWallMargin = getDoubleFromProperty(props, "WALL_MARGIN", WALL_MARGIN);
+				speedOnRobotTurn = getDoubleFromProperty(props, "SPEED_ON_ROBOT_TURN", SPEED_ON_ROBOT_TURN);
+				maxTimeForSaveNewLastPosition = getDoubleFromProperty(props, "MAX_TIME_FOR_SAVE_NEW_LAST_POSITION",
+						MAX_TIME_FOR_SAVE_NEW_LAST_POSITION);
+
+				maxDistanceForSaveNewLastPosition = getDoubleFromProperty(props,
+						"MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION", MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION);
+				lastPointForceDampingFactor = getDoubleFromProperty(props, "LAST_POINT_FORCE_DAMPING_FACTOR",
+						LAST_POINT_FORCE_DAMPING_FACTOR);
+				leonidasGunTurnRemainingThreshold = getDoubleFromProperty(props, "GUN_TURN_REMAINING_THRESHOLD",
+						GUN_TURN_REMAINING_THRESHOLD);
+				leonidasEnergyLimitToPreventShooting = getDoubleFromProperty(props, "ENERGY_LIMIT_TO_PREVENT_SHOOTING",
+						ENERGY_LIMIT_TO_PREVENT_SHOOTING);
+				leonidasEnemyEnergyToRam = getDoubleFromProperty(props, "ENEMY_ENERGY_TO_RAM", ENEMY_ENERGY_TO_RAM);
+
+				/*
+				 * 
+				 * <chromosome> <name>MIN_ANGLE_TO_LOW_SPEED_DEGREES</name> <min>0</min>
+				 * <max>200</max> <initial>120</initial> </chromosome> <chromosome>
+				 * <name></name> <min>0</min> <max>10</max> <initial>7.57</initial>
+				 * </chromosome> <chromosome> <name></name> <min>0</min> <max>10</max>
+				 * <initial>5</initial> </chromosome> <chromosome>
+				 * <name>ENEMY_ENERGY_TO_RAM</name> <min>0</min> <max>10</max>
+				 * <initial>1</initial> </chromosome>
+				 * 
+				 */
 				// Διάβασε τις τιμές από το Properties και χρησιμοποίησε τις default αν λείπουν
 				leonidasGunTurnRemainingThreshold = getDoubleFromProperty(props, "GUN_TURN_REMAINING_THRESHOLD",
 						GUN_TURN_REMAINING_THRESHOLD);
@@ -282,7 +268,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 		}
 
 	} // end of readFromFile();
-	
+
 	// implement of ISituationAnalyzerInfo
 	@Override
 	public int getHistorySize() {
@@ -335,8 +321,13 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	}
 
 	@Override
+	public int getGuessFactorAttackSpeedBins() {
+		return IGuessFactorGunInfo.GUESS_FACTOR_ATTACK_VELOCITY_BINS;
+	}
+
+	@Override
 	public double getWaveSurferMaxDistance() {
-		
+
 		return IWaveSurferInfo.MAX_DISTANCE;
 	}
 
@@ -351,17 +342,15 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 		return IWaveSurferInfo.VELOCITY_BINS;
 	}
 
-
-
 	@Override
 	public int getWaveSurferBins() {
-		
+
 		return IWaveSurferInfo.BINS;
 	}
 
 	@Override
 	public int getWaveSurferRollingAverageLimit() {
-		 
+
 		return IWaveSurferInfo.ROLLING_AVERAGE_LIMIT;
 	}
 
@@ -378,7 +367,8 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	@Override
 	public int getNumberOfAngleForPrediction() {
-		
+
 		return IWaveSurferInfo.NUMBER_OF_ANGLE_FOR_PREDICTION;
 	}
+
 } // end of class
