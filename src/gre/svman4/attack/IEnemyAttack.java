@@ -7,14 +7,14 @@ public interface IEnemyAttack {
 
 	long getShootingTime();
 
-	double getEnemyEnergy();
+	
 
 	double getBulletPower();
 
 	FieldPoint getEnemyShootPoint();
 
 	MotionState getTargetPointAtShootingTime();
-
+	double getEnemyEnergy();
 	String getEnemyName();
 
 	MotionState getShooter();

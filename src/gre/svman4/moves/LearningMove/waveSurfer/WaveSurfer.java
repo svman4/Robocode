@@ -419,14 +419,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 				+ ((waveSurferProps.getWaveSurferBins() - 1) / 2), waveSurferProps.getWaveSurferBins() - 1);
 		// Ανακτά τις πληροφορίες του αντιπάλου. Αν δεν υπάρχουν, δημιουργεί νέες.
 		WaveSurferEnemyInfo info = enemies.get(wave.getShooterName());
-		if (info == null) {
-			// Αν δεν υπάρχει ο αντίπαλος, τότε τον εισάγει και επιστρέφει τις
-			// πληροφορίες.
-			// Προστασία σε περίπτωση που δεν έχει εισαχθεί ο στόχος με την
-			// insertEnemy
-			insertEnemy(wave.getShooterName());
-			info = enemies.get(wave.getShooterName());
-		}
+
 		long rollingAverageCounter = info.getRollingAverageCounter();
 		for (int velocityCount = 0; velocityCount < waveSurferProps.getWaveSurferVeloctyBins(); velocityCount++) {
 			double velocityField = (Math.pow(velocityIndex - velocityCount, 2));
@@ -474,7 +467,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		super.onPaint(paint);
 		Stroke defaultStroke = paint.getStroke();
 		// 1. Σχεδίαση όλων των ενεργών κυμάτων (όπως ήταν πριν)
-		// waveList.forEach(wave -> wave.onPaint(paint));
+		 waveList.forEach(wave -> wave.onPaint(paint));
 
 //		// 2. Εντοπισμός του κύματος που ελέγχεται (το πλησιέστερο)
 //		IWave currentWave = findClosestWave();
