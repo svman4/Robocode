@@ -1,5 +1,6 @@
 package gre.svman4.guns.LearningGuns;
 
+import gre.svman4.guns.LearningGuns.guessFactorGun.IGuessFactorAttack;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.MotionState;
 import gre.svman4.useful.RobotState;
@@ -10,7 +11,7 @@ import gre.svman4.useful.RobotState;
  * και τις προβλεπόμενες τιμές τη στιγμή της πρόσκρουσης (when hitting).
  * Αυτά τα δεδομένα χρησιμοποιούνται από τα "έξυπνα" όπλα (learning guns) για να εκπαιδευτούν και να βελτιώσουν τη στόχευσή τους.
  */
-public interface IAttack  {
+public interface IAttack  extends IGuessFactorAttack{
 
     /**
      * Επιστρέφει τη διαφορά γωνίας μεταξύ της κατεύθυνσης του όπλου μας και της κατεύθυνσης προς τον στόχο τη στιγμή της βολής.
