@@ -26,6 +26,7 @@ import robocode.util.Utils;
  * @author Manos Gerakianakis
  *
  */
+@Deprecated
 public class EnemyShootLog extends EnemyLog {
 	protected class EnemyGunGuessAttack extends Attack {
 		/**

@@ -199,11 +199,11 @@ public class GuessFactorGun extends LearningGun {
 		// Θεωρούμε το μεσαίο πιο σημαντικό, μέχρι να βρεθεί το σημαντικότερο.
 		// Σημαντικότερο είναι αυτό με την μεγαλύτερη αξία, μιας και σε αυτή τη
 		// γωνία έχει εμφανιστεί περισσότερες φορές ο στόχος.
-		int mostVisitedBin = ((IEnemyInfo.BINS - 1) / 2);
+		int mostVisitedBin = ((guessFactorInfo.getGuessFactorBins() - 1) / 2);
 
 		double bestValue = factors[mostVisitedBin];
 		double sumFactorsValue=0;
-		for (int i = 0; i < IEnemyInfo.BINS; i++) {
+		for (int i = 0; i < guessFactorInfo.getGuessFactorBins(); i++) {
 
 			if (factors[i] > bestValue) {
 				bestValue = factors[i];
@@ -233,10 +233,10 @@ public class GuessFactorGun extends LearningGun {
 	private double getShootingAngle(int mostVisitedBin, double bulletPower) {
 		double directAngle = _mineRobot.getAngleTo(target);
 
-		double binWidth = target.getMaxEscapeAngle(Rules.getBulletSpeed(bulletPower)) / (double) ((IEnemyInfo.BINS - 1) / 2);
+		double binWidth = target.getMaxEscapeAngle(Rules.getBulletSpeed(bulletPower)) / (double) ((guessFactorInfo.getGuessFactorBins() - 1) / 2);
 
 		double angle = _mineRobot.getLateralDirection(target) * binWidth
-				* (mostVisitedBin - ((IEnemyInfo.BINS - 1) / 2));
+				* (mostVisitedBin - ((guessFactorInfo.getGuessFactorBins() - 1) / 2));
 
 		double shootingAngle = directAngle + angle;
 		return shootingAngle;
@@ -249,12 +249,12 @@ public class GuessFactorGun extends LearningGun {
 	private double[] getFactors(RobotState _target, EnemyInfo info) {
 
 		final int lateralVelocityIndex = getIndex(_mineRobot.getLateralVelocity(_target), 8,
-				IEnemyInfo.LATERAL_VELOCITY_BINS);
+				guessFactorInfo.getGuessFactorLateralVelocityBins());
 
-		final int distanceIndex = getIndex(_mineRobot.distance(_target), IEnemyInfo.MAX_DISTANCE,
-				IEnemyInfo.DINSTANCE_BINS);
+		final int distanceIndex = getIndex(_mineRobot.distance(_target),guessFactorInfo.getGuessFactorMaxDistance(),
+				guessFactorInfo.getGuessFactorDistanceBins());
 
-		final int velocityIndex = getIndex(_target.velocity, 8, IEnemyInfo.VELOCITY_BINS);
+		final int velocityIndex = getIndex(_target.velocity, 8, guessFactorInfo.getGuessFactorLateralVelocityBins());
 		assert info.factors != null;
 		return info.factors[velocityIndex][lateralVelocityIndex][distanceIndex];
 	} // end of getFactors(Robotstate,EnemyInfo
@@ -304,14 +304,14 @@ public class GuessFactorGun extends LearningGun {
 		factor*=targetLog.robotPoint.getLateralDirection(shooterLog.robotPoint);
 
 		// Μετατρέπει τον παράγοντα εικασίας σε δείκτη "bin".
-		int factorIndex = (int) limit(0, factor * ((IEnemyInfo.BINS - 1) / 2) + ((IEnemyInfo.BINS - 1) / 2),
-				IEnemyInfo.BINS - 1);
+		int factorIndex = (int) limit(0, factor * ((guessFactorInfo.getGuessFactorBins() - 1) / 2) + ((guessFactorInfo.getGuessFactorBins() - 1) / 2),
+				guessFactorInfo.getGuessFactorBins() - 1);
 
 		// Υπολογίζει τους δείκτες για το segmentation.
-		int distanceIndex = getIndex(shooterLog.robotPoint.distance(targetLog.robotPoint), IEnemyInfo.MAX_DISTANCE,
-				IEnemyInfo.DINSTANCE_BINS);
-		int lateralIndex = getIndex(attack.shooterLog.literalVelocity, 8, IEnemyInfo.LATERAL_VELOCITY_BINS);
-		int velocityIndex = (getIndex(Math.abs(targetLog.robotPoint.velocity), 8, IEnemyInfo.VELOCITY_BINS));
+		int distanceIndex = getIndex(shooterLog.robotPoint.distance(targetLog.robotPoint), guessFactorInfo.getGuessFactorMaxDistance(),
+				guessFactorInfo.getGuessFactorDistanceBins());
+		int lateralIndex = getIndex(attack.shooterLog.literalVelocity, 8, guessFactorInfo.getGuessFactorLateralVelocityBins());
+		int velocityIndex = (getIndex(Math.abs(targetLog.robotPoint.velocity), 8, guessFactorInfo.getGuessFactorVelocityBins()));
 
 		// Ανακτά τις πληροφορίες του αντιπάλου. Αν δεν υπάρχουν, δημιουργεί νέες.
 		EnemyInfo info = enemies.get(attack.targetRobot.name);
@@ -331,13 +331,13 @@ public class GuessFactorGun extends LearningGun {
 		}
 
 		// Ενημερώνει τα στατιστικά χρησιμοποιώντας την τεχνική "bin smoothing" και "rolling average".
-		for (int velocityCount = 0; velocityCount < IEnemyInfo.VELOCITY_BINS; velocityCount++) {
+		for (int velocityCount = 0; velocityCount < guessFactorInfo.getGuessFactorLateralVelocityBins(); velocityCount++) {
 			double velocityField = (Math.pow(velocityIndex - velocityCount, 2));
-			for (int lateralVelocityCount = 0; lateralVelocityCount < IEnemyInfo.LATERAL_VELOCITY_BINS; lateralVelocityCount++) {
+			for (int lateralVelocityCount = 0; lateralVelocityCount < guessFactorInfo.getGuessFactorLateralVelocityBins(); lateralVelocityCount++) {
 				double lateralField = (Math.pow(lateralIndex - lateralVelocityCount, 2));
-				for (int distanceCount = 0; distanceCount < IEnemyInfo.DINSTANCE_BINS; distanceCount++) {
+				for (int distanceCount = 0; distanceCount < guessFactorInfo.getGuessFactorDistanceBins() ; distanceCount++) {
 					double distanceField = (Math.pow(distanceIndex - distanceCount, 2));
-					for (int offsetCount = 0; offsetCount < IEnemyInfo.BINS; offsetCount++) {
+					for (int offsetCount = 0; offsetCount < guessFactorInfo.getGuessFactorBins(); offsetCount++) {
 						double offsetField=(Math.pow(factorIndex - offsetCount, 2));
 						double valueNow = info.factors[velocityCount][lateralVelocityCount][distanceCount][offsetCount];
 						

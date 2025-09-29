@@ -7,7 +7,7 @@ package gre.svman4.guns.LearningGuns.guessFactorGun;
 	 * @author Manos Gerakianakis
 	 *
 	 */
-	class EnemyInfo implements IEnemyInfo {
+	class EnemyInfo  {
 
 		// public double factors[][][][] = new
 		// double[VELOCITY_BINS][LATERAL_VELOCITY_BINS][DINSTANCE_BINS][BINS];

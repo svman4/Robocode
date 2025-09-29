@@ -317,10 +317,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	private Strategy _strategy = Strategy.Nothing;
 
 	private boolean temporaryNoPaintGun = false;
-	/**
-	 * Ενεργοποιείται όταν θέλουμε να εξελίξουμε το robot με αλγορίθμους. Εξάγει
-	 * αποτελέσματα και εισάγει παραμέτρους από αρχείο.
-	 */
+	
 
 	static ArrayList<IStrategyChangeListener> strategyChangeListener = new ArrayList<>();
 	static ArrayList<IBattleStatusListener> battleStatusListener = new ArrayList<>();
