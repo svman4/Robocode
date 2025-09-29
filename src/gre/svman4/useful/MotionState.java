@@ -75,13 +75,19 @@ public class MotionState extends FieldPoint {
      */
     public double velocity;
 
+	public double deltaVelocity;
+
+	public double deltaHeading;
+
     public MotionState() {
 
     } // end of constructor()
 
     public MotionState(MotionState motionState) {
         super(motionState.x, motionState.y);
-        this.heading = motionState.heading;
+        this.deltaHeading=motionState.heading-heading;
+        this.heading = motionState.heading;        
+        this.deltaVelocity=motionState.velocity-velocity;
         this.velocity = motionState.velocity;
         return;
     } // end of constructor(MotionState)

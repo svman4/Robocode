@@ -8,10 +8,10 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
-import gre.svman4.attack.Attack;
 import gre.svman4.guns.CalculateBulletPower;
 import gre.svman4.guns.GunInformation;
 import gre.svman4.guns.ICalculateBulletPower;
+import gre.svman4.guns.LearningGuns.IAttack;
 import gre.svman4.guns.LearningGuns.LearningGun;
 import gre.svman4.guns.LearningGuns.NeuralNetwork;
 import gre.svman4.useful.IBattleStatusListener;
@@ -58,8 +58,8 @@ public class DeepQLearningGun extends LearningGun implements IBattleStatusListen
 	}
 
 	@Override
-	public void onNewLearningAttackFound(Attack attack) {
-		if (attack == null || attack.targetLog == null || attack.shooterLog == null || (attack.hitTargetLog == null)) {
+	public void onNewLearningAttackFound(IAttack attack) {
+		if (attack == null ) {
 			return;
 		}
 		/**
@@ -69,13 +69,13 @@ public class DeepQLearningGun extends LearningGun implements IBattleStatusListen
 		int currectAction = getActionFromAngle(offsetAngle);
 		// Κατασκευή της αρχικής κατάστασης (state) από την επίθεση
 		double[] initialState = new double[NUM_INPUTS];
-		double distance = attack.shooterLog.robotPoint.distance(attack.targetLog.robotPoint);
-		double velocity = attack.targetLog.robotPoint.velocity;
-		double heading = attack.targetLog.robotPoint.heading;
-		double advancingVelocity = attack.targetLog.advancingVelocity;
-		double bulletPower = this.getBulletPower(attack.velocity);
+		double distanceWhenShooting = attack.getDistanceWhenShooting();
+		double velocityWhenShooting = attack.getTargetVelocityWhenShooting();
+		double headingWhenShooting = attack.getTargetHeadingWhenShooting();
+		double advancingVelocityWhenShooting = attack.getTargetAdvancingVelocityWhenShooting();
+		double bulletPower = this.getBulletPower(attack.getAttackVelocity());
 		// Το αρχικό state
-		initialState = getState(distance, velocity, heading, advancingVelocity, bulletPower);
+		initialState = getState(distanceWhenShooting, velocityWhenShooting, headingWhenShooting, advancingVelocityWhenShooting, bulletPower);
 
 		int action = selectAction(initialState, true);
 		/**
@@ -90,10 +90,14 @@ public class DeepQLearningGun extends LearningGun implements IBattleStatusListen
 		double reward = getRewards(attack.isReal(), isHit);
 
 		successRateMonitor.insertRate(isHit);
+		double distanceWhenHitting = attack.getDistanceWhenHitting();
+		double velocityWhenHitting = attack.getTargetVelocityWhenHitting();
+		double headingWhenSHitting = attack.getTargetHeadingWhenHitting();
+		double advancingVelocityWhenHitting = attack.getTargetAdvancingVelocityWhenHitting();
 		// Κατασκευή της νέας κατάστασης (nextState) από την επίθεση
-		double[] nextState = getState(attack.shooterLog.robotPoint.distance(attack.hitTargetLog.robotPoint),
-				attack.hitTargetLog.robotPoint.velocity, attack.hitTargetLog.robotPoint.heading,
-				attack.hitTargetLog.advancingVelocity, bulletPower);
+		double[] nextState = getState(distanceWhenHitting,
+				velocityWhenHitting, headingWhenSHitting,
+				advancingVelocityWhenHitting, bulletPower);
 		// Υπολογισμός του μέγιστου Q-value για την nextState
 		double[] nextQValues = nn.predict(nextState);
 		double maxNextQ = Double.NEGATIVE_INFINITY;

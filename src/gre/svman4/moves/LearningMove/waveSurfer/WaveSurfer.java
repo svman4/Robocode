@@ -21,32 +21,63 @@ import robocode.Rules;
 import robocode.StatusEvent;
 import robocode.util.Utils;
 
+/**
+ * Υλοποιεί την προηγμένη στρατηγική κίνησης "Wave Surfing".
+ * <p>
+ * Η κεντρική ιδέα είναι να αντιμετωπίζονται οι εχθρικές σφαίρες ως "κύματα" που
+ * επεκτείνονται από το σημείο βολής. Το robot παρακολουθεί αυτά τα κύματα και
+ * προσπαθεί να κινηθεί σε σημεία (που αντιστοιχούν σε "Guess Factors") όπου,
+ * σύμφωνα με τα στατιστικά που έχει συλλέξει, είναι λιγότερο πιθανό να το
+ * χτυπήσει η σφαίρα.
+ * </p>
+ * <p>
+ * Για κάθε εχθρικό κύμα, το robot αξιολογεί έναν αριθμό πιθανών κατευθύνσεων
+ * κίνησης. Για κάθε κατεύθυνση, προσομοιώνει τη μελλοντική του θέση τη στιγμή
+ * της "συνάντησης" με το κύμα. Στη συνέχεια, αξιολογεί τον "κίνδυνο" αυτής της
+ * θέσης με βάση τα αποθηκευμένα στατιστικά και επιλέγει να κινηθεί προς την
+ * κατεύθυνση με τον μικρότερο κίνδυνο.
+ * </p>
+ * <p>
+ * Η εκμάθηση γίνεται όταν μια σφαίρα χτυπά το robot. Το σημείο πρόσκρουσης
+ * χρησιμοποιείται για να ενημερωθούν τα στατιστικά, αυξάνοντας τον "κίνδυνο"
+ * για το συγκεκριμένο "Guess Factor" υπό τις συγκεκριμένες συνθήκες (απόσταση,
+ * ταχύτητα κ.λπ.).
+ * </p>
+ */
 public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBulletListener {
 
 	/**
-	 * Περιέχονται όλες οι πληροφορίες για τον τρόπο στόχευσης κάθε αντιπάλου. Για
-	 * να υπάρχουν στοιχεία γι αυτόν τον αντίπαλο θα πρέπει το όπλο να έχει
-	 * εκπαιδευτεί για τον συγκεκριμμένο αντίπαλο τουλάχιστον μια φορά.
+	 * Αποθηκεύει τα στατιστικά δεδομένα κίνησης (surfing stats) για κάθε εχθρό
+	 * ξεχωριστά. Το κλειδί είναι το όνομα του εχθρού και η τιμή ένα αντικείμενο
+	 * WaveSurferEnemyInfo.
 	 */
 	private static final HashMap<String, WaveSurferEnemyInfo> enemies = new HashMap<String, WaveSurferEnemyInfo>();
 
+	/** Το περιθώριο ασφαλείας από τους τοίχους. */
 	private double wallMargin;
-	/**
-	 * Οι ενεργές επιθέσεις των αντιπάλων, πιθανών προς το robot μας.
-	 */
 
+	/**
+	 * Η λίστα με τα ενεργά εχθρικά "κύματα" (βολές) που ταξιδεύουν στο πεδίο της
+	 * μάχης.
+	 */
 	private ArrayList<IWave> waveList = new ArrayList<IWave>();
 
+	/** Αντικείμενο που παρέχει τις παραμέτρους διαμόρφωσης για το WaveSurfer. */
 	private IWaveSurferInfo waveSurferProps;
 
+	/** Μεταβλητή για την οπτικοποίηση της επιλεγμένης γωνίας κίνησης. */
 	private double paintAngle;
-//	private double[] testAnglesDanger;
 
+	/**
+	 * Κατασκευαστής του WaveSurfer.
+	 * 
+	 * @param mineRobot Η κατάσταση του δικού μας robot.
+	 * @param props     Οι παράμετροι διαμόρφωσης.
+	 */
 	public WaveSurfer(RobotState mineRobot, IWaveSurferInfo props) {
 		super(mineRobot);
 		wallMargin = props.getWallMargin();
 		waveSurferProps = props;
-//		testAnglesDanger=new double[props.getNumberOfAngleForPrediction()];
 	} // end of constructor(RobotState)
 
 	@Override
@@ -54,35 +85,30 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		return "Wave surfer";
 	} // end of getName()
 
+	/**
+	 * Η κύρια μέθοδος που αποφασίζει την κίνηση του robot.
+	 * 
+	 * @return Ένα αντικείμενο MovingOrder με τις εντολές κίνησης.
+	 */
 	@Override
 	public MovingOrder getMovingInfo() {
-		/* Η επίθεση που θα προσπαθήσει να αποφύγει το robot. */
+		// Βρίσκει το πιο κοντινό (πιο επικίνδυνο) κύμα που κατευθύνεται προς το robot.
 		IWave wave = findClosestWave();
 		MovingOrder order = new MovingOrder();
 		if (wave == null) {
-			/* Αν δε βρεθεί επίθεση τότε δεν υπάρχει λόγος κίνησης του robot. */
-			order.movingAngle = _mineRobot.heading;
-//			 order.movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot,
-//			 _mineRobot.heading,WallSmoothing.ORIENTATION_LEFT);
-			order.speed = 0;
-			order.distance = 0;
+			// Αν δεν υπάρχει ενεργό κύμα.
+			order.movingAngle =  WallSmoothing.run(_movingArea, wallMargin, _mineRobot,
+					order.movingAngle, WallSmoothing.ORIENTATION_LEFT);
+			order.speed = 8;
+			order.distance = 50;
 			return order;
 		}
 
-		/* Περιέχει τις πληροφορίες για τον τρόπο στόχευσης του αντιπάλου. */
-		WaveSurferEnemyInfo info = null;
-
-		/*
-		 * Ανασύρει απο την μνήμη της πληροφορίες στόχευσης για τον συγκέκριμμένο
-		 * αντίπαλο.
-		 */
-		info = enemies.get(wave.getShooterName());
+		// Ανακτά τα στατιστικά για τον εχθρό που εκτόξευσε το κύμα.
+		WaveSurferEnemyInfo info = enemies.get(wave.getShooterName());
 
 		if (info == null) {
-			/*
-			 * Αν δε βρεθούν στατιστικά στοιχεία για τον αντίπαλο τότε το robot συνεχίζει
-			 * την κίνηση ευθεία.
-			 */
+			// Αν δεν υπάρχουν στατιστικά, κινείται απλά ευθεία με αποφυγή τοίχων.
 			order.speed = 0;
 			order.movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot, order.movingAngle,
 					WallSmoothing.ORIENTATION_LEFT);
@@ -90,227 +116,133 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		}
 
 		double minDanger = Double.MAX_VALUE;
-
 		double targetAngle = _mineRobot.heading;
+
+		// Ελέγχει έναν αριθμό από πιθανές γωνίες κίνησης γύρω από το robot.
 		for (int angleIndex = 0; angleIndex < waveSurferProps.getNumberOfAngleForPrediction(); angleIndex++) {
 
-			// 1. Υπολογισμός του κινδύνου για το τρέχον bin
-			double testAngle = angleIndex * (2 * Math.PI / waveSurferProps.getNumberOfAngleForPrediction());
+			// Υπολογίζει μια υποψήφια γωνία κίνησης.
+			double testAngle =_mineRobot.heading+ angleIndex * (2 * Math.PI / waveSurferProps.getNumberOfAngleForPrediction());
+			// Προσομοιώνει τη θέση του robot αν προσπαθούσε να κινηθεί προς αυτή τη γωνία.
 			FieldPoint testPoint = predictPositionForAngle(wave, testAngle);
-			double testDanger = checkDanger(wave,testPoint);
-			//testAnglesDanger[angleIndex]=testDanger;
-			// 2. Εάν ο κίνδυνος είναι μικρότερος από τον ελάχιστο μέχρι στιγμής...
-			if (testDanger < minDanger) {
-				// Υπολογισμός του κέντρου των bins. Χρησιμοποιούμε 2.0 για να εξασφαλίσουμε
-				// διαίρεση κινητής υποδιαστολής.
+			// Αξιολογεί τον κίνδυνο σε εκείνη τη μελλοντική θέση.
+			double testDanger = checkDanger(wave, testPoint, info);
 
+			// Αν βρεθεί μια κατεύθυνση με μικρότερο κίνδυνο, την αποθηκεύει.
+			if (testDanger < minDanger) {
 				minDanger = testDanger;
+				// Εφαρμόζει και αποφυγή τοίχων στην καλύτερη γωνία που βρέθηκε.
 				targetAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot, testAngle,
 						WallSmoothing.ORIENTATION_LEFT);
 			}
 		}
-		double speed = Rules.MAX_VELOCITY;
-		
+
+		// Ορίζει την κίνηση προς την ασφαλέστερη κατεύθυνση με μέγιστη ταχύτητα.
 		order.movingAngle = targetAngle;
-		//order.distance = _mineRobot.distance(targetPos);
-		order.speed = speed;
+		order.speed = Rules.MAX_VELOCITY;
 
-		paintAngle = order.movingAngle;
+		paintAngle = order.movingAngle; // Αποθήκευση για οπτικοποίηση
 		return order;
-	} // end of run()
-
-	private double checkDanger(IWave wave,FieldPoint testPoint) {
-		double factor = wave.getFactor(testPoint);
-		int halfBins=waveSurferProps.getWaveSurferBins()-1;
-		return limit(0,
-				factor*(halfBins)+halfBins,
-				waveSurferProps.getWaveSurferBins());
-	}
+	} // end of getMovingInfo()
 
 	/**
-	 * Προσομοιώνει τη μελλοντική θέση του robot ενώ προσπαθεί να κινηθεί στην
-	 * πορεία που αντιστοιχεί σε ένα συγκεκριμένο GuessFactor. * @param surfWave Το
-	 * κύμα σφαίρας (bullet wave) που αποφεύγεται.
+	 * Αξιολογεί τον κίνδυνο για μια δεδομένη μελλοντική θέση, με βάση τα
+	 * στατιστικά.
 	 * 
-	 * @param guessFactor Η τιμή GuessFactor (-1.0 έως 1.0) του bin προς εξέταση.
-	 * @param direction   Η επιθυμητή κατεύθυνση κίνησης (-1 ή 1) για το wall
-	 *                    smoothing.
-	 * @return Το σημείο (FieldPoint) όπου το robot προβλέπεται ότι θα αναχαιτιστεί.
+	 * @param wave      Το κύμα που αποφεύγουμε.
+	 * @param testPoint Η υποθετική μελλοντική θέση του robot.
+	 * @param info      Τα στατιστικά του εχθρού.
+	 * @return Μια τιμή που αναπαριστά τον κίνδυνο.
 	 */
-	@SuppressWarnings("unused")
-	private FieldPoint predictPositionForBin(final IWave surfWave, final double guessFactor) {
+	private double checkDanger(IWave wave, FieldPoint testPoint, WaveSurferEnemyInfo info) {
+		// Υπολογίζει το Guess Factor για την υποθετική θέση.
+		double factor = wave.getFactor(testPoint);
 
-		// 1. Αρχικοποίηση Κατάστασης
-		FieldPoint predictedPosition = (FieldPoint) _mineRobot.clone();
-		double predictedVelocity = _mineRobot.velocity;
-		double predictedHeading = _mineRobot.heading;
+		// Μετατρέπει το factor (-1 έως 1) σε δείκτη πίνακα (bin index).
+		int factorIndex = (int) limit(0, factor * ((waveSurferProps.getWaveSurferBins() - 1) / 2)
+				+ ((waveSurferProps.getWaveSurferBins() - 1) / 2), waveSurferProps.getWaveSurferBins() - 1);
 
-		// Η κατεύθυνση για το WallSmoothing πρέπει να βασίζεται στην πλάγια κίνηση
-		// που αντιστοιχεί στο GF. Αν GF < 0 (αριστερή πλευρά), η κίνηση είναι προς τα
-		// δεξιά.
-		// Αν GF >= 0 (δεξιά πλευρά), η κίνηση είναι προς τα αριστερά.
-		// Υποθέτουμε ότι το WallSmoothing.ORIENTATION_LEFT/RIGHT αντιστοιχεί σε 1/-1.
-		// Εάν το WallSmoothing.ORIENTATION_LEFT είναι 1, τότε:
-		int direction = (guessFactor >= 0) ? WallSmoothing.ORIENTATION_RIGHT : WallSmoothing.ORIENTATION_LEFT;
+		// Ανακτά τον πίνακα στατιστικών για την τρέχουσα κατάσταση (τμηματοποίηση).
+		double[] factors = getFactors(info, wave.getWaveStartPoint().distance(wave.getMineRobotPointAtShooting()),
+				wave.getMineRobotPointAtShooting().velocity);
 
-		double maxTurning, moveAngle, moveDir;
-		int counter = 0;
-		boolean intercepted = false;
-
-		// Υπολογισμός της Μέγιστης Γωνίας Διαφυγής (Maximum Escape Angle)
-		double maxEscapeAngle = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, surfWave.getWaveSpeed());
-
-		// 2. Υπολογισμός της Αρχικής Επιθυμητής Γωνίας (Target Angle)
-		// Αυτή είναι η απόλυτη γωνία που αντιστοιχεί στο GuessFactor.
-		double targetAngle = surfWave.getWaveStartPoint().getAngleTo(predictedPosition)
-				+ (guessFactor * maxEscapeAngle);
-
-		// --- 3. Ο Βρόχος Προσομοίωσης (Simulation Loop) ---
-		do {
-			// Η επιθυμητή γωνία κίνησης τώρα είναι η TargetAngle,
-			// προσαρμοσμένη για wall smoothing.
-			moveAngle = WallSmoothing.run(_movingArea, waveSurferProps.getWallMargin(), _mineRobot, targetAngle,
-					direction) - predictedHeading;
-
-			// --- Λογική Στροφής και Ταχύτητας (Ίδια με την αρχική predictPosition) ---
-
-			moveDir = 1;
-
-			if (Math.cos(moveAngle) < 0) {
-				moveAngle += Math.PI;
-				moveDir = -1;
-			}
-			moveAngle = Utils.normalRelativeAngle(moveAngle);
-
-			// Περιορισμός στροφής
-			maxTurning = Math.PI / 720d * (40d - 3d * Math.abs(predictedVelocity));
-			predictedHeading = Utils.normalRelativeAngle(predictedHeading + limit(-maxTurning, moveAngle, maxTurning));
-
-			// Προσαρμογή ταχύτητας
-			predictedVelocity += (predictedVelocity * moveDir < 0 ? 2 * moveDir : moveDir);
-			predictedVelocity = limit(-8, predictedVelocity, 8);
-
-			// Υπολογισμός Νέας Θέσης
-			predictedPosition = predictedPosition.project(predictedVelocity, predictedHeading);
-
-			counter++;
-
-			// --- 4. Επανα-υπολογισμός Target Angle (Προαιρετικό αλλά Συνιστώμενο) ---
-			// Κάθε φορά που το ρομπότ κινείται, αλλάζει η γωνία του προς την πηγή βολής,
-			// οπότε η Target Angle πρέπει να ενημερωθεί για να προσπαθεί το ρομπότ να
-			// φτάσει το GF.
-			targetAngle = surfWave.getWaveStartPoint().getAngleTo(predictedPosition) + (guessFactor * maxEscapeAngle);
-
-			// Έλεγχος Αναχαίτισης (Ίδιος με την αρχική μέθοδο)
-			if (predictedPosition.distance(surfWave.getWaveStartPoint()) < surfWave.getDistanceTravelled()
-					+ (counter * surfWave.getWaveSpeed()) + surfWave.getWaveSpeed()) {
-
-				intercepted = true;
-			}
-
-		} while (!intercepted && counter < 500);
-
-		return predictedPosition;
+		// Ο κίνδυνος είναι η τιμή που είναι αποθηκευμένη στο αντίστοιχο bin.
+		return factors[factorIndex];
 	}
 
 	/**
-	 * Προσομοιώνει τη μελλοντική θέση του robot ενώ προσπαθεί να κινηθεί στην
-	 * πορεία που αντιστοιχεί σε μια συγκεκριμένη απόλυτη γωνία.
+	 * Προσομοιώνει τη μελλοντική θέση του robot, υποθέτοντας ότι προσπαθεί να
+	 * κινηθεί προς μια συγκεκριμένη απόλυτη γωνία.
 	 * 
-	 * @param surfWave Το κύμα σφαίρας (bullet wave) που αποφεύγεται.
-	 * @param angle    Η επιθυμητή απόλυτη γωνία κίνησης του robot μας (σε ακτίνια).
-	 * @return Το σημείο (FieldPoint) όπου το robot προβλέπεται ότι θα αναχαιτιστεί.
+	 * @param surfWave Το κύμα που προσπαθούμε να αποφύγουμε.
+	 * @param angle    Η απόλυτη γωνία (σε rad) προς την οποία θέλουμε να κινηθούμε.
+	 * @return Το σημείο (FieldPoint) όπου προβλέπεται ότι το robot θα συναντήσει το
+	 *         κύμα.
 	 */
 	private FieldPoint predictPositionForAngle(IWave surfWave, double angle) {
 
-		// 1. Αρχικοποίηση Κατάστασης
+		// Αρχικοποίηση της προσομοίωσης με την τρέχουσα κατάσταση του robot.
 		FieldPoint predictedPosition = (FieldPoint) _mineRobot.clone();
 		double predictedVelocity = _mineRobot.velocity;
 		double predictedHeading = _mineRobot.heading;
 
-		// Ορίζουμε την κατεύθυνση (προς τα αριστερά ή δεξιά) για το WallSmoothing.
-		// Αυτό μπορεί να βασίζεται στο αν η επιθυμητή γωνία είναι "αριστερά" ή "δεξιά"
-		// από την τρέχουσα κατεύθυνση του ρομπότ ή απλά σε μια σταθερή κατεύθυνση
-		// αν η γωνία αφορά το κέντρο του ρομπότ (όπως συμβαίνει στην getMovingInfo).
-		// Για απλοποίηση, μπορούμε να χρησιμοποιήσουμε μια σταθερή κατεύθυνση, π.χ.,
-		// LEFT,
-		// ή να το αφήσουμε να αποφασίσει το WallSmoothing με βάση την targetAngle.
-		// Ωστόσο, το WallSmoothing.run παίρνει μια direction. Εφόσον η `angle` είναι
-		// η επιθυμητή γωνία κίνησης, η wall smoothing direction θα πρέπει να
-		// βοηθάει στην επίτευξη αυτής της γωνίας.
-		// Εδώ θα χρησιμοποιήσουμε την ORΙΕΝΤΑΤΙΟΝ_LEFT (1) ή ORΙΕΝΤΑΤΙΟΝ_RIGHT (-1)
-		// ανάλογα με το αν η `angle` βρίσκεται αριστερά ή δεξιά του ρομπότ.
-
-		// Υπολογισμός της σχετικής γωνίας κίνησης
+		// Καθορισμός της κατεύθυνσης για το Wall Smoothing.
 		double relativeAngleToTarget = Utils.normalRelativeAngle(angle - predictedHeading);
-		// Αν η relativeAngle είναι θετική, η στροφή είναι αριστερά (ORIENTATION_LEFT =
-		// 1)
-		// Αν είναι αρνητική, η στροφή είναι δεξιά (ORIENTATION_RIGHT = -1)
 		int direction = (relativeAngleToTarget >= 0) ? WallSmoothing.ORIENTATION_LEFT : WallSmoothing.ORIENTATION_RIGHT;
 
 		double maxTurning, moveAngle, moveDir;
 		int counter = 0;
 		boolean intercepted = false;
 
-		// Η αρχική Target Angle είναι η επιθυμητή γωνία, προσαρμοσμένη για wall
-		// smoothing.
 		double targetAngle = angle;
 
-		// --- 3. Ο Βρόχος Προσομοίωσης (Simulation Loop) ---
+		// Βρόχος προσομοίωσης: εκτελείται μέχρι το κύμα να "χτυπήσει" την προσομοιωμένη
+		// θέση.
 		do {
-			// 1. Υπολογισμός της επιθυμητής γωνίας κίνησης, προσαρμοσμένη για wall
-			// smoothing.
-			// Η targetAngle ΔΕΝ ενημερώνεται με βάση το GF, αλλά παραμένει η αρχική
-			// `angle`.
+			// Εφαρμογή αποφυγής τοίχων στην επιθυμητή γωνία.
 			double desiredAngleAfterSmoothing = WallSmoothing.run(_movingArea, waveSurferProps.getWallMargin(),
 					_mineRobot, targetAngle, direction);
 
-			// Η moveAngle είναι η σχετική γωνία που πρέπει να στρέψει ο robot
 			moveAngle = desiredAngleAfterSmoothing - predictedHeading;
 
-			// --- Λογική Στροφής και Ταχύτητας ---
-
+			// Λογική κίνησης και στροφής σύμφωνα με τους κανόνες του Robocode.
 			moveDir = 1;
-
-			// Αν η moveAngle είναι μεγαλύτερη από 90 ή μικρότερη από -90 μοίρες, το ρομπότ
-			// θα πρέπει να κινηθεί προς τα πίσω για να στρίψει πιο γρήγορα
 			if (Math.cos(moveAngle) < 0) {
 				moveAngle += Math.PI;
 				moveDir = -1;
 			}
 			moveAngle = Utils.normalRelativeAngle(moveAngle);
 
-			// Περιορισμός στροφής (Robocode Rules)
+			// Περιορισμός στροφής.
 			maxTurning = Math.PI / 720d * (40d - 3d * Math.abs(predictedVelocity));
 			predictedHeading = Utils.normalRelativeAngle(predictedHeading + limit(-maxTurning, moveAngle, maxTurning));
 
-			// Προσαρμογή ταχύτητας
+			// Προσαρμογή ταχύτητας.
 			predictedVelocity += (predictedVelocity * moveDir < 0 ? 2 * moveDir : moveDir);
 			predictedVelocity = limit(-8, predictedVelocity, 8);
 
-			// Υπολογισμός Νέας Θέσης
+			// Υπολογισμός νέας θέσης.
 			predictedPosition = predictedPosition.project(predictedVelocity, predictedHeading);
 
 			counter++;
 
-			// *** ΣΗΜΑΝΤΙΚΗ ΔΙΑΦΟΡΑ ***:
-			// Η targetAngle ΔΕΝ ενημερώνεται εδώ. Το ρομπότ συνεχίζει να στοχεύει την
-			// αρχική `angle`.
-			// Αν θέλαμε να ακολουθεί την γωνία του στόχου, θα χρησιμοποιούσαμε την λογική
-			// της predictPositionForBin.
-
-			// Έλεγχος Αναχαίτισης
+			// Έλεγχos αν το κύμα έχει φτάσει την προσομοιωμένη θέση.
 			if (predictedPosition.distance(surfWave.getWaveStartPoint()) < surfWave.getDistanceTravelled()
 					+ (counter * surfWave.getWaveSpeed()) + surfWave.getWaveSpeed()) {
 
 				intercepted = true;
 			}
 
-		} while (!intercepted && counter < 500); // Μέγιστος αριθμός βημάτων προσομοίωσης
+		} while (!intercepted && counter < 500); // Όριο ασφαλείας για τον βρόχο
 
 		return predictedPosition;
 	}
 
+	/**
+	 * Επιλέγει τον κατάλληλο μονοδιάστατο πίνακα στατιστικών (bins) από τον
+	 * πολυδιάστατο πίνακα, με βάση την τρέχουσα απόσταση και ταχύτητα
+	 * (τμηματοποίηση).
+	 */
 	private double[] getFactors(WaveSurferEnemyInfo info, double distance, double targetVelocity) {
 		int distanceIndex = getIndex(distance, waveSurferProps.getWaveSurferMaxDistance(),
 				waveSurferProps.getWaveSurferDistanceBins());
@@ -320,32 +252,33 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 	}
 
 	/**
-	 * Επιστρέφει το δείκτη που ανήκει ο αριθμός.
-	 * 
-	 * @param value    Ο αριθμός που μας νοιάζει.
-	 * @param maxValue Ο μέγιστος αριθμός που μπορεί να πάρει.
-	 * @param bins     Σε πόσα διαφορετικά εύρη τιμών μπορεί να χωριστεί.
-	 * @return
+	 * Μετατρέπει μια συνεχόμενη τιμή σε έναν ακέραιο δείκτη πίνακα.
 	 */
 	private int getIndex(double value, double maxValue, int bins) {
 		double index = value * bins / maxValue;
 		return (int) Math.floor(limit(1, index, bins) - 1);
 	}
 
+	/**
+	 * Βρίσκει το πιο κοντινό (και άρα πιο άμεσα επικίνδυνο) κύμα στο robot.
+	 */
 	private IWave findClosestWave() {
 		return findWave(_mineRobot);
 
 	} // end of findClosestWave
 
+	/**
+	 * Βρίσκει το κύμα που είναι πιο κοντά σε ένα δεδομένο σημείο.
+	 */
 	private IWave findWave(FieldPoint hitBulletLocation) {
-		/* Βρίσκει την επίθεση που θα χτυπήσει πρώτη. */
-
 		final double[] minDistance = { Double.MAX_VALUE };
 		final IWave[] closestWave = { null };
 		waveList.forEach(tempWave -> {
+			// Υπολογίζει πόσο απέχει το μέτωπο του κύματος από το σημείο.
 			double distance = tempWave.getWaveStartPoint().distance(hitBulletLocation)
 					- tempWave.getDistanceTravelled();
 
+			// Επιλέγει το κύμα που είναι μπροστά από το robot και πιο κοντά σε αυτό.
 			if (distance > tempWave.getWaveSpeed() && distance < minDistance[0]) {
 				closestWave[0] = tempWave;
 				minDistance[0] = distance;
@@ -355,22 +288,28 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		return closestWave[0];
 	}
 
+	/**
+	 * Καλείται σε κάθε γύρο για να ενημερώσει την κατάσταση των κυμάτων.
+	 */
 	@Override
 	public void onNewTurnEvent(StatusEvent event) {
 
+		// Ενημερώνει τη θέση (ακτίνα) κάθε ενεργού κύματος.
 		waveList.forEach(wave -> wave.onNewTurn());
 
-		// Αφαιρεί τα κύματα επιθέσεων που έχουν περάσει το robot μας.
+		// Εντοπίζει τα κύματα που έχουν ήδη προσπεράσει το robot.
 		ArrayList<IWave> waveForDelete = new ArrayList<IWave>();
 		this.waveList.forEach(wave -> {
 			double distancefromStartPointToMineRobot = wave.getWaveStartPoint().distance(_mineRobot);
-			// Αν η απόσταση που έχει διανύσει το κύμα είναι μεγαλύτερη από την απόσταση από
-			// την αρχή του κύματος έως το robot μας τότε διαγράφεται.
 			if (wave.getDistanceTravelled() > (distancefromStartPointToMineRobot + 50)) {
 				waveForDelete.add(wave);
 			}
 		});
+		// Αφαιρεί τα παλιά κύματα από τη λίστα.
 		if (!waveForDelete.isEmpty()) {
+			// Σημείωση: Η εκμάθηση από κύματα που απλά μας προσπερνούν είναι
+			// απενεργοποιημένη
+			// στην τρέχουσα υλοποίηση (βλ. learnForWave).
 			FieldPoint whereIsTheTargetWhenTheWaveHit = (FieldPoint) _mineRobot.clone();
 			waveForDelete.forEach(wave -> {
 				WaveSurfer.this.learnForWave(wave, whereIsTheTargetWhenTheWaveHit, false);
@@ -381,34 +320,30 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 	} // end of onNewTurnEvent(StatusEvent)
 
 	/**
-	 * Χρησιμοποιώντας το wave που μόλις πέρασε, καταγράφει πληροφορίες για την
-	 * εξέλιξη του robot.
+	 * Η μέθοδος εκμάθησης. Ενημερώνει τα στατιστικά με βάση το αποτέλεσμα ενός
+	 * κύματος.
 	 * 
-	 * @param wave
-	 * @param whereIsTheTargetWhenTheWaveHit
+	 * @param wave                           Το κύμα από το οποίο μαθαίνουμε.
+	 * @param whereIsTheTargetWhenTheWaveHit Η θέση του robot όταν το κύμα το
+	 *                                       έφτασε.
+	 * @param isHitFromBullet                True αν το κύμα ήταν επιτυχής βολή,
+	 *                                       False διαφορετικά.
 	 */
 	private void learnForWave(IWave wave, FieldPoint whereIsTheTargetWhenTheWaveHit, boolean isHitFromBullet) {
-		double directAngle = wave.getDirectAngle();
-		double shootingAngle = wave.getWaveStartPoint().getAngleTo(whereIsTheTargetWhenTheWaveHit);
-		double offsetAngle = shootingAngle - directAngle;
-		double factor = Utils.normalRelativeAngle(offsetAngle)
-				/ wave.getMineRobotPointAtShooting().getMaxEscapeAngle(wave.getWaveSpeed());
-		factor *= wave.getMineRobotPointAtShooting().getLateralDirection(wave.getShooter());
-		double weight = 1;
+		// Στην τρέχουσα έκδοση, η εκμάθηση είναι απενεργοποιημένη για τις περιπτώσεις
+		// που η σφαίρα απλώς μας προσπερνά. Μόνο τα χτυπήματα καταγράφονται.
 		if (isHitFromBullet == false) {
 			return;
 		}
 
-		// Υπολογίζει το βάρος της εκπαίδευσης.
-		if (isHitFromBullet) {
-			// Σημαίνει πως ο αντιπάλος μας πέτυχε. Άρα αυτή γωνία είναι αυξημένου κινδύνου.
-			weight = waveSurferProps.getWaveSurferHitAttackReward();
-		} else {
-			// Σημαίνει πως ο αντιπάλος δε μας πέτυχε. Άρα αυτή γωνία φαίνεται να είναι μια
-			// ασφαλής γωνία.
-			weight = waveSurferProps.getWaveSurferNoHitAttackReward();
-		}
-		// Υπολογίζει τους δείκτες για το segmentation.
+		// Υπολογίζει το Guess Factor όπου βρέθηκε το robot.
+		double factor = wave.getFactor(whereIsTheTargetWhenTheWaveHit);
+
+		// Καθορίζει το "βάρος" της εκμάθησης. Τα χτυπήματα έχουν θετικό βάρος (αυξάνουν
+		// τον κίνδυνο).
+		double weight = waveSurferProps.getWaveSurferHitAttackReward();
+
+		// Υπολογίζει τους δείκτες τμηματοποίησης (απόσταση, ταχύτητα).
 		int distanceIndex = getIndex(wave.getWaveStartPoint().distance(wave.getMineRobotPointAtShooting()),
 				waveSurferProps.getWaveSurferMaxDistance(), waveSurferProps.getWaveSurferDistanceBins());
 
@@ -417,9 +352,11 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 
 		int factorIndex = (int) limit(0, factor * ((waveSurferProps.getWaveSurferBins() - 1) / 2)
 				+ ((waveSurferProps.getWaveSurferBins() - 1) / 2), waveSurferProps.getWaveSurferBins() - 1);
-		// Ανακτά τις πληροφορίες του αντιπάλου. Αν δεν υπάρχουν, δημιουργεί νέες.
+
 		WaveSurferEnemyInfo info = enemies.get(wave.getShooterName());
 
+		// Εφαρμόζει "bin smoothing" και "rolling average" για να ενημερώσει τα
+		// στατιστικά.
 		long rollingAverageCounter = info.getRollingAverageCounter();
 		for (int velocityCount = 0; velocityCount < waveSurferProps.getWaveSurferVeloctyBins(); velocityCount++) {
 			double velocityField = (Math.pow(velocityIndex - velocityCount, 2));
@@ -429,7 +366,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 					double factorField = Math.pow(factorIndex - offsetBin, 2);
 					double valueNow = info.getFactor(distanceIndex, velocityCount)[offsetBin];
 					double newValue = 1 / (factorField + distanceField + velocityField + 1);
-					double value = rollingAvg(newValue, valueNow, rollingAverageCounter, weight);
+					double value = rollingAvg(valueNow, newValue, rollingAverageCounter, weight);
 					info.getFactor(distanceCount, velocityCount)[offsetBin] = value;
 
 				}
@@ -441,76 +378,60 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 
 	} // end of learnForWave
 
+	/**
+	 * Δημιουργεί μια νέα εγγραφή στατιστικών για έναν νέο εχθρό.
+	 */
 	private void insertEnemy(String enemyName) {
 		WaveSurferEnemyInfo waveSurferEnemyInfo = new WaveSurferEnemyInfo(waveSurferProps);
-
 		enemies.put(enemyName, waveSurferEnemyInfo);
 	}
 
 	@Override
 	public void onRoundEnded(RoundEndedEvent event) {
-		waveList.clear();
+		waveList.clear(); // Καθαρίζει τα κύματα στο τέλος του γύρου.
 	}
 
+	/**
+	 * Καλείται όταν ανιχνεύεται μια νέα εχθρική βολή.
+	 */
 	@Override
 	public void onNewEnemyAttack(IEnemyAttack newAttack) {
 		if (enemies.containsKey(newAttack.getEnemyName()) == false) {
 			insertEnemy(newAttack.getEnemyName());
 		}
+		// Δημιουργεί ένα νέο αντικείμενο Wave και το προσθέτει στη λίστα.
 		IWave wave = new Wave(newAttack);
 		waveList.add(wave);
 
 	} // end of onNewEnemyAttack
 
+	/**
+	 * Μέθοδος για την οπτικοποίηση των δεδομένων του WaveSurfer (debugging).
+	 */
 	@Override
 	public void onPaint(Graphics2D paint) {
 		super.onPaint(paint);
 		Stroke defaultStroke = paint.getStroke();
-		// 1. Σχεδίαση όλων των ενεργών κυμάτων (όπως ήταν πριν)
-		 waveList.forEach(wave -> wave.onPaint(paint));
+		// Σχεδιάζει όλα τα ενεργά κύματα.
+		waveList.forEach(wave -> wave.onPaint(paint));
 
-//		// 2. Εντοπισμός του κύματος που ελέγχεται (το πλησιέστερο)
-//		IWave currentWave = findClosestWave();
-//
-//		// 3. Σχεδίαση των Factors (Bins) αν υπάρχει κύμα
-//		if (currentWave == null)
-//			return;
+		// Για κάθε κύμα, σχεδιάζει τα "bins" κινδύνου ως χρωματιστά τόξα.
 		for (IWave currentWave : waveList) {
-			// --- Ανάκτηση Δεδομένων Κινδύνου ---
 			WaveSurferEnemyInfo info = enemies.get(currentWave.getShooterName());
 			if (info == null) {
-				// Δεν υπάρχουν δεδομένα εκμάθησης για αυτόν τον αντίπαλο.
-				return;
+				continue; // Παράλειψη αν δεν υπάρχουν δεδομένα.
 			}
 
-			// Υπολογισμός των factors (κινδύνων) με την ίδια λογική της getMovingInfo
-			double distanceToShooter = currentWave.getShooter().distance(currentWave.getMineRobotPointAtShooting());
-			double targetVelocity = currentWave.getMineRobotPointAtShooting().velocity;
-			double[] factors = getFactors(info, distanceToShooter, targetVelocity);
-
-			// --- Υπολογισμοί για τη Σχεδίαση ---
+			double[] factors = getFactors(info,
+					currentWave.getShooter().distance(currentWave.getMineRobotPointAtShooting()),
+					currentWave.getMineRobotPointAtShooting().velocity);
 
 			FieldPoint waveOrigin = currentWave.getWaveStartPoint();
 			double maxEscapeAngle = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, currentWave.getWaveSpeed());
-
-			// Η ακτίνα του κύματος είναι η απόσταση που έχει διανύσει
 			int radius = (int) currentWave.getDistanceTravelled();
-
-			// Η γωνία εκκίνησης είναι η ευθεία γωνία (προς το robot μας τη στιγμή της
-			// βολής)
 			double directAngle = currentWave.getDirectAngle();
 
-			// Υπολογισμός του μεγέθους κάθε bin σε μοίρες
-			// Το συνολικό εύρος είναι 2 * maxEscapeAngle (από -GF_max έως +GF_max)
-			double totalAngleRange = 2 * maxEscapeAngle;
-			double anglePerBin = totalAngleRange / factors.length;
-
-			// --- Σχεδίαση των Bins ---
-
-			// Η αρχή του GF (GF = -1.0) σε απόλυτα ακτίνια
-			double startAngleRad = directAngle - maxEscapeAngle;
-
-			// Βρίσκουμε το μέγιστο κίνδυνο για κανονικοποίηση (Normalization)
+			// Βρίσκει τη μέγιστη τιμή κινδύνου για να κανονικοποιήσει τα χρώματα.
 			double maxFactorValue = 0;
 			for (double f : factors) {
 				if (f > maxFactorValue)
@@ -519,103 +440,101 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 
 			for (int i = 0; i < factors.length; i++) {
 				double currentFactor = factors[i];
-
-				// Κανονικοποίηση του κινδύνου για χρωματική κλίμακα [0.0, 1.0]
 				double normalizedDanger = (maxFactorValue > 0) ? currentFactor / maxFactorValue : 0;
 
-				// Μετατροπή της γωνίας εκκίνησης σε μοίρες (για τη μέθοδο drawArc)
-				double currentArcStartAngleDeg = Math.toDegrees(startAngleRad + (i * anglePerBin));
-				double arcSizeDeg = Math.toDegrees(anglePerBin);
-
-				// 4. Επιλογή Χρώματος με βάση τον Κίνδυνο
-				// Από Πράσινο (χαμηλός κίνδυνος) σε Κόκκινο (υψηλός κίνδυνος)
-				final int LOW_ALPHA = 50;
+				// Το χρώμα του τόξου εξαρτάται από τον κίνδυνο (Πράσινο=Ασφαλές,
+				// Κόκκινο=Επικίνδυνο).
 				int red = (int) (normalizedDanger * 255);
 				int green = (int) ((1 - normalizedDanger) * 255);
-				int alphaChannel = (int) (LOW_ALPHA + normalizedDanger * (255 - LOW_ALPHA));
+				int alphaChannel = (int) (50 + normalizedDanger * (255 - 50));
 				float stroke = (float) (normalizedDanger * 5);
 				paint.setColor(new java.awt.Color(red, green, 0, alphaChannel));
 				paint.setStroke(new BasicStroke(stroke));
-				// 5. Σχεδίαση του Τόξου
-				// Οι συντεταγμένες drawArc είναι: x, y (άνω αριστερά γωνία του ορθογωνίου που
-				// περιγράφει το τόξο),
-				// width, height (διάμετροι), startAngle (μοίρες), arcAngle (μοίρες)
+
+				// Σχεδίαση του τόξου που αντιστοιχεί στο bin.
+				double anglePerBin = (2 * maxEscapeAngle) / factors.length;
+				double startAngleRad = directAngle - maxEscapeAngle;
+				double currentArcStartAngleDeg = Math.toDegrees(startAngleRad + (i * anglePerBin));
+				double arcSizeDeg = Math.toDegrees(anglePerBin);
 				paint.drawArc((int) waveOrigin.x - radius, (int) waveOrigin.y - radius, 2 * radius, 2 * radius,
-						(int) currentArcStartAngleDeg, (int) arcSizeDeg + 1 // +1 για να μην υπάρχουν κενά
-				);
+						(int) currentArcStartAngleDeg, (int) arcSizeDeg + 1);
 			}
 		}
+		
 		paint.setStroke(defaultStroke);
-//		//Δείχνει τις γωνίες που ελέχθησαν.
-//		// --- Σχεδίαση των ελεγχόμενων γωνιών κινδύνου ---
-//
-//				// 1. Εύρεση της μέγιστης τιμής για κανονικοποίηση
-//				double maxTestDanger = 0;
-//				for (double danger : testAnglesDanger) {
-//					if (danger > maxTestDanger) {
-//						maxTestDanger = danger;
-//					}
-//				}
-//
-//				// 2. Σχεδίαση κάθε γωνίας
-//				final int MAX_LINE_LENGTH = 70; // Μέγιστο μήκος γραμμής σε pixels
-//				final int LOW_ALPHA_LINE = 100; // Χαμηλότερη τιμή alpha (διαφάνειας)
-//
-//				for (int angleIndex = 0; angleIndex < testAnglesDanger.length; angleIndex++) {
-//					double testAngle = angleIndex * (2 * Math.PI / testAnglesDanger.length);
-//					double currentDanger = testAnglesDanger[angleIndex];
-//
-//					// Κανονικοποίηση: [0.0, 1.0]
-//					double normalizedTestDanger = (maxTestDanger > 0) ? currentDanger / maxTestDanger : 0;
-//
-//					// Υπολογισμός μήκους: όσο μεγαλύτερος ο κίνδυνος, τόσο μεγαλύτερη η γραμμή
-//					int lineLength = (int) (normalizedTestDanger * MAX_LINE_LENGTH);
-//					lineLength = Math.max(10, lineLength); // Ελάχιστο μήκος για ορατότητα
-//
-//					// Επιλογή Χρώματος: Από Πράσινο (ασφαλές) σε Κόκκινο (επικίνδυνο)
-//					int red = (int) (normalizedTestDanger * 255);
-//					int green = (int) ((1 - normalizedTestDanger) * 255);
-//					int alphaChannel = (int) (LOW_ALPHA_LINE + normalizedTestDanger * (255 - LOW_ALPHA_LINE));
-//
-//					paint.setColor(new java.awt.Color(red, green, 0, alphaChannel));
-//					paint.setStroke(new BasicStroke(2.0f)); // Σταθερό πάχος γραμμής
-//
-//					// Υπολογισμός τελικού σημείου
-//					FieldPoint endPoint = _mineRobot.project(lineLength, testAngle);
-//
-//					// Σχεδίαση της γραμμής
-//					paint.drawLine((int) _mineRobot.x, (int) _mineRobot.y, (int) endPoint.x, (int) endPoint.y);
-//				}
-		// Δείχνει την κατεύθυνση που επιλέχθηκε.
+
+		// Σχεδιάζει μια πράσινη γραμμή που δείχνει την τελικά επιλεγμένη κατεύθυνση
+		// κίνησης.
 		paint.setColor(Color.green);
 		FieldPoint tempPoint = _mineRobot.project(40, paintAngle);
-
 		paint.drawLine((int) _mineRobot.x, (int) _mineRobot.y, (int) tempPoint.x, (int) tempPoint.y);
-
-//		paint.fillOval((int) paintPredictPoint.x - 5, (int) paintPredictPoint.y - 5, 10, 10);
 	} // end of onPaint(Graphics2D)
 
+	/**
+	 * Καλείται όταν το robot χτυπηθεί από σφαίρα.
+	 */
 	@Override
 	public void onHitByBullet() {
 		IWave wave = findClosestWave();
 		if (wave == null) {
-			// System.out.println("No wave found");
 			return;
 		}
-		this.waveList.remove(wave);
+		// Μαθαίνει από το χτύπημα και αφαιρεί το κύμα.
 		learnForWave(wave, _mineRobot, true);
+		this.waveList.remove(wave);
 	} // end of onHitByBullet
 
+	/**
+	 * Καλείται όταν μια σφαίρα του robot μας συγκρουστεί με εχθρική σφαίρα.
+	 */
 	@Override
 	public void onBulletHitBullet(FieldPoint hitBulletLocation) {
 		IWave wave = findWave(hitBulletLocation);
 		if (wave == null) {
-			// System.out.println("No wave found");
 			return;
 		}
-		this.waveList.remove(wave);
+		// Αντιμετωπίζεται ως επιτυχές χτύπημα για σκοπούς εκμάθησης.
 		learnForWave(wave, hitBulletLocation, true);
+		this.waveList.remove(wave);
+	}
 
+	// --- Βοηθητικές Μέθοδοι ---
+	// Η παρακάτω μέθοδος είναι μια εναλλακτική για την προσομοίωση, αλλά δεν
+	// χρησιμοποιείται στην τρέχουσα υλοποίηση.
+	@SuppressWarnings("unused")
+	private FieldPoint predictPositionForBin(final IWave surfWave, final double guessFactor) {
+		FieldPoint predictedPosition = (FieldPoint) _mineRobot.clone();
+		double predictedVelocity = _mineRobot.velocity;
+		double predictedHeading = _mineRobot.heading;
+		int direction = (guessFactor >= 0) ? WallSmoothing.ORIENTATION_RIGHT : WallSmoothing.ORIENTATION_LEFT;
+		double maxTurning, moveAngle, moveDir;
+		int counter = 0;
+		boolean intercepted = false;
+		double maxEscapeAngle = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, surfWave.getWaveSpeed());
+		double targetAngle = surfWave.getWaveStartPoint().getAngleTo(predictedPosition)
+				+ (guessFactor * maxEscapeAngle);
+		do {
+			moveAngle = WallSmoothing.run(_movingArea, waveSurferProps.getWallMargin(), _mineRobot, targetAngle,
+					direction) - predictedHeading;
+			moveDir = 1;
+			if (Math.cos(moveAngle) < 0) {
+				moveAngle += Math.PI;
+				moveDir = -1;
+			}
+			moveAngle = Utils.normalRelativeAngle(moveAngle);
+			maxTurning = Math.PI / 720d * (40d - 3d * Math.abs(predictedVelocity));
+			predictedHeading = Utils.normalRelativeAngle(predictedHeading + limit(-maxTurning, moveAngle, maxTurning));
+			predictedVelocity += (predictedVelocity * moveDir < 0 ? 2 * moveDir : moveDir);
+			predictedVelocity = limit(-8, predictedVelocity, 8);
+			predictedPosition = predictedPosition.project(predictedVelocity, predictedHeading);
+			counter++;
+			targetAngle = surfWave.getWaveStartPoint().getAngleTo(predictedPosition) + (guessFactor * maxEscapeAngle);
+			if (predictedPosition.distance(surfWave.getWaveStartPoint()) < surfWave.getDistanceTravelled()
+					+ (counter * surfWave.getWaveSpeed()) + surfWave.getWaveSpeed()) {
+				intercepted = true;
+			}
+		} while (!intercepted && counter < 500);
+		return predictedPosition;
 	}
 
 } // end of class WaveSurfer

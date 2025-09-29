@@ -679,8 +679,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 			listener.onNewTurnEvent(event);
 		});
 
-		// virtualAttackController.onNewTurnEvent(event);
-		// ;
+		
 	} // onStatus(StatusEvent)
 
 	@Override
