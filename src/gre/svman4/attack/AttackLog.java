@@ -42,6 +42,7 @@ public class AttackLog {
 	 * σημαίνει ότι απομακρύνεται.
 	 */
 	public double advancingVelocity;
+	public double deltaVelocity;
 
 	/**
 	 * Δημιουργεί ένα νέο αρχείο καταγραφής (Log) αντιγράφοντας την τρέχουσα

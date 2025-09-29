@@ -9,9 +9,9 @@ import java.util.Deque;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import gre.svman4.attack.Attack;
 import gre.svman4.guns.GunInformation;
 import gre.svman4.guns.ICalculateBulletPower;
+import gre.svman4.guns.LearningGuns.IAttack;
 import gre.svman4.guns.LearningGuns.LearningGun;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.IBattleStatusListener;
@@ -144,19 +144,20 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 	 * @param attack Το αντικείμενο της επίθεσης.
 	 */
 	@Override
-	public void onNewLearningAttackFound(Attack attack) {
+	public void onNewLearningAttackFound(IAttack attack) {
 		// Δημιουργία αντικειμένου Situation από τα δεδομένα της επίθεσης
 		Situation situation = new Situation();
-		situation.distance = attack.shooterLog.robotPoint.distance(attack.targetLog.robotPoint);
-		situation.heading = attack.targetRobot.heading;
-		situation.velocity = attack.targetRobot.velocity;
-		situation.deltaHeading = attack.targetRobot.deltaHeading;
-		situation.deltaVelocity = attack.targetRobot.deltaVelocity;
-		
+		situation.distance = attack.getDistanceWhenShooting();
+		situation.heading = attack.getTargetHeadingWhenShooting(); 
+		situation.velocity = attack.getTargetVelocityWhenShooting();
+		situation.deltaHeading = attack.getTargetDeltaHeadingWhenShooting();
+		situation.deltaVelocity = attack.getTargetDeltaVelocityWhenShooting();
+		FieldPoint targetOnStartAttack=attack.getTargetPointWhenShooting();
+		FieldPoint targetOnEndOfAttack=attack.getTargetPointWhenHitting();
 
 		// Υπολογισμός των χαρακτηριστικών της επιτυχημένης βολής
-		double targetMovingDistance = attack.targetLog.robotPoint.distance(attack.hitTargetLog.robotPoint);
-		double targetMovingAngleOffset = attack.targetLog.robotPoint.getAngleTo(attack.hitTargetLog.robotPoint)-attack.targetLog.robotPoint.heading;
+		double targetMovingDistance = targetOnStartAttack.distance(targetOnEndOfAttack);
+		double targetMovingAngleOffset = targetOnStartAttack.getAngleTo(targetOnEndOfAttack);
 		TargetMovement targetMovement = new TargetMovement();
 		targetMovement.movingDistance = targetMovingDistance;
 		targetMovement.movingAngleOffset = targetMovingAngleOffset;

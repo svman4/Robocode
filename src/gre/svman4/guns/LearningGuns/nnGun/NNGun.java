@@ -7,9 +7,9 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
-import gre.svman4.attack.Attack;
 import gre.svman4.guns.GunInformation;
 import gre.svman4.guns.ICalculateBulletPower;
+import gre.svman4.guns.LearningGuns.IAttack;
 import gre.svman4.guns.LearningGuns.LearningGun;
 import gre.svman4.guns.LearningGuns.NeuralNetwork;
 import gre.svman4.useful.FieldPoint;
@@ -65,14 +65,14 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 		}
 	}
 	@Override
-	public void onNewLearningAttackFound(Attack attack) {
-		double bulletPower = bulletPowerCalculator.calculate(attack.shootingRobot,attack.targetRobot);
-		double heading = attack.targetLog.robotPoint.heading;
-		double lateralVelocity = attack.targetLog.literalVelocity;
-		double advancedVelocity = attack.targetLog.advancingVelocity;
-		double enemyEnergy = attack.targetLog.robotEnergy;
+	public void onNewLearningAttackFound(IAttack attack) {
+		double bulletPower = bulletPowerCalculator.calculate(attack.getShooterMotionStateWhenShooting(),attack.getTargetPointWhenShooting());
+		double heading = attack.getTargetHeadingWhenShooting();
+		double lateralVelocity = attack.getTargetLateralVelocityWhenShooting();
+		double advancedVelocity = attack.getTargetAdvancingVelocityWhenShooting();
+		double enemyEnergy = attack.getTargetEnergyWhenShooting();
 		double state[] = getNormalizedState(bulletPower, heading, lateralVelocity, advancedVelocity, enemyEnergy);
-		int lateralDirection=attack.shooterLog.robotPoint.getLateralDirection(attack.targetLog.robotPoint);
+		int lateralDirection=attack.getTargetLateralDirectionWhenShooting();
 		double nnGuess[] = nn.predict(state);
 		/**
 		 * Σε αυτό το bins έπρεπε να έχει επιλέξει το nn.
@@ -81,8 +81,9 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 
 		final double offsetAngle = attack.getAttackingDiffAngle();
 
-		final double factor = (Utils.normalRelativeAngle(offsetAngle)
-				/ attack.shooterLog.robotPoint.getMaxEscapeAngle(attack.velocity))*lateralDirection;
+		double factor = (Utils.normalRelativeAngle(offsetAngle)
+				/ attack.getTargetMaxEscapeAngleWhenShooting());
+		factor*=lateralDirection;
 		
 		factorIndex = (int) limit(0, factor * ((NUM_ACTIONS - 1) / 2) + ((NUM_ACTIONS - 1) / 2),
 				NUM_ACTIONS - 1);

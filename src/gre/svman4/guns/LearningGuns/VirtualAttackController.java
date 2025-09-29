@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-import gre.svman4.INewLearningAttackFoundListener;
+
 import gre.svman4.attack.Attack;
 import gre.svman4.enemies.Enemy;
 import gre.svman4.guns.CalculateBulletPower;

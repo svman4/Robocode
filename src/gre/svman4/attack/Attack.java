@@ -1,5 +1,9 @@
 package gre.svman4.attack;
 
+import gre.svman4.guns.LearningGuns.IAttack;
+import gre.svman4.useful.FieldPoint;
+import gre.svman4.useful.MaxEscapeAngle;
+import gre.svman4.useful.MotionState;
 import gre.svman4.useful.RobotState;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -21,7 +25,7 @@ import robocode.StatusEvent;
  * @date 30 Μαΐ 2015
  * @author Manos Gerakianakis
  */
-public class Attack {
+public class Attack implements IAttack {
 
 	/** 
 	 * Σημαία (flag) που καθορίζει αν η επίθεση θα σχεδιαστεί στην οθόνη. 
@@ -252,4 +256,103 @@ public class Attack {
 		// Υπολογισμός της διαφοράς γωνίας.
 		return onEndAngle - startAngle;
 	} // end of getAttackingDiffAngle
+
+
+	@Override
+	public double getTargetMaxEscapeAngleWhenShooting() {
+		return MaxEscapeAngle.getMaxEscapeAngle(targetLog.literalVelocity,this.velocity);
+	}
+
+	@Override
+	public double getDistanceWhenShooting() {
+		
+		return shooterLog.robotPoint.distance(targetLog.robotPoint);
+	}
+
+	@Override
+	public double getTargetLateralVelocityWhenShooting() {
+		return targetLog.literalVelocity;
+	}
+
+	@Override
+	public double getTargetVelocityWhenShooting() {
+		return targetLog.robotPoint.velocity;
+	}
+
+	@Override
+	public int getTargetLateralDirectionWhenShooting() {
+		
+		return shooterLog.robotPoint.getLateralDirection(hitTargetLog.robotPoint);
+	}
+
+	@Override
+	public String getTargetName() {
+		return this.targetRobot.name;
+	}
+
+	@Override
+	public double getTargetHeadingWhenShooting() {
+		return targetLog.robotPoint.heading;
+	}
+
+	@Override
+	public double getTargetAdvancingVelocityWhenShooting() {
+		return targetLog.advancingVelocity;
+	}
+
+	@Override
+	public double getAttackVelocity() {
+		return velocity;
+	}
+
+	@Override
+	public double getDistanceWhenHitting() {
+		return coverDistance;
+	}
+
+	@Override
+	public double getTargetVelocityWhenHitting() {
+		return hitTargetLog.robotPoint.velocity;
+	}
+
+	@Override
+	public double getTargetHeadingWhenHitting() {
+		return hitTargetLog.robotPoint.heading;
+	}
+
+	@Override
+	public double getTargetAdvancingVelocityWhenHitting() {
+		return hitTargetLog.advancingVelocity;
+	}
+
+	@Override
+	public RobotState getTargetPointWhenShooting() {
+		return (RobotState) targetLog.robotPoint;
+	}
+
+	@Override
+	public MotionState getShooterMotionStateWhenShooting() {
+		return (MotionState) shootingRobot.clone();
+	}
+
+	@Override
+	public double getTargetEnergyWhenShooting() {
+		return targetLog.robotEnergy;
+	}
+
+	@Override
+	public double getTargetDeltaHeadingWhenShooting() {
+		return targetLog.robotPoint.deltaHeading;
+	}
+
+	@Override
+	public double getTargetDeltaVelocityWhenShooting() {
+		
+		return targetLog.robotPoint.deltaVelocity;
+	}
+
+	@Override
+	public FieldPoint getTargetPointWhenHitting() {
+		return (FieldPoint) hitTargetLog.robotPoint.clone();
+	}
 } // end of class Attack

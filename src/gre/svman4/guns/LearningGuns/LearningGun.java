@@ -4,7 +4,6 @@ package gre.svman4.guns.LearningGuns;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-import gre.svman4.INewLearningAttackFoundListener;
 import gre.svman4.guns.Gun;
 import gre.svman4.guns.INewTargetListener;
 import gre.svman4.guns.NewTargetEvent;
