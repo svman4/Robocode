@@ -4,14 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3fc91d24-08c4-454a-8505-35892553db64" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/INewLearningAttackFoundListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/INewLearningAttackFoundListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/attack/Attack.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/attack/Attack.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/LearningGun.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/LearningGun.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/VirtualAttackController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/VirtualAttackController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/GuessFactorGun.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/GuessFactorGun.java" afterDir="false" />
-    </list>
+    <list default="true" id="3fc91d24-08c4-454a-8505-35892553db64" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />

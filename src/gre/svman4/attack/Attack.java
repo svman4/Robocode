@@ -258,99 +258,179 @@ public class Attack implements IAttack {
 	} // end of getAttackingDiffAngle
 
 
+	/**
+     * Επιστρέφει τη μέγιστη γωνία διαφυγής που μπορεί να έχει ο στόχος.
+     * Αυτό εξαρτάται από την ταχύτητα της σφαίρας και την απόσταση.
+     * @return Η μέγιστη γωνία διαφυγής σε ακτίνια (radians).
+     */
 	@Override
 	public double getTargetMaxEscapeAngleWhenShooting() {
 		return MaxEscapeAngle.getMaxEscapeAngle(targetLog.literalVelocity,this.velocity);
 	}
 
+	/**
+     * Επιστρέφει την απόσταση από τον στόχο τη στιγμή της βολής.
+     * @return Η απόσταση σε pixels.
+     */
 	@Override
 	public double getDistanceWhenShooting() {
 		
 		return shooterLog.robotPoint.distance(targetLog.robotPoint);
 	}
 
+	/**
+     * Επιστρέφει την πλευρική ταχύτητα του στόχου τη στιγμή της βολής.
+     * Η πλευρική ταχύτητα είναι η ταχύτητα που είναι κάθετη στη γραμμή μεταξύ του ρομπότ μας και του στόχου.
+     * Είναι κρίσιμη για τη στόχευση GuessFactor.
+     * @return Η πλευρική ταχύτητα (θετική για δεξιά, αρνητική για αριστερά).
+     */
 	@Override
 	public double getTargetLateralVelocityWhenShooting() {
 		return targetLog.literalVelocity;
 	}
 
+	/**
+     * Επιστρέφει τη συνολική ταχύτητα του στόχου τη στιγμή της βολής.
+     * @return Η ταχύτητα σε pixels/tick.
+     */
 	@Override
 	public double getTargetVelocityWhenShooting() {
 		return targetLog.robotPoint.velocity;
 	}
 
+	/**
+     * Επιστρέφει την κατεύθυνση της πλευρικής κίνησης του στόχου (1 για δεξιά, -1 για αριστερά, 0 για καμία) τη στιγμή της βολής.
+     * @return 1, -1, ή 0.
+     */
 	@Override
 	public int getTargetLateralDirectionWhenShooting() {
 		
 		return shooterLog.robotPoint.getLateralDirection(hitTargetLog.robotPoint);
 	}
 
+	/**
+     * Επιστρέφει το όνομα του στοχευμένου ρομπότ.
+     * @return Το όνομα του αντιπάλου.
+     */
 	@Override
 	public String getTargetName() {
 		return this.targetRobot.name;
 	}
 
+	/**
+     * Επιστρέφει την κατεύθυνση (heading) του στόχου σε μοίρες τη στιγμή της βολής.
+     * @return Η κατεύθυνση του στόχου σε μοίρες.
+     */
 	@Override
 	public double getTargetHeadingWhenShooting() {
 		return targetLog.robotPoint.heading;
 	}
 
+	/**
+     * Επιστρέφει την ταχύτητα προσέγγισης του στόχου.
+     * Θετική τιμή σημαίνει ότι ο στόχος πλησιάζει, αρνητική ότι απομακρύνεται.
+     * @return Η ταχύτητα προσέγγισης.
+     */
 	@Override
 	public double getTargetAdvancingVelocityWhenShooting() {
 		return targetLog.advancingVelocity;
 	}
 
+	/**
+     * Επιστρέφει την ταχύτητα της σφαίρας που εκτοξεύτηκε.
+     * @return Η ταχύτητα της σφαίρας.
+     */
 	@Override
 	public double getAttackVelocity() {
 		return velocity;
 	}
 
+	/**
+     * Επιστρέφει την προβλεπόμενη απόσταση από τον στόχο τη στιγμή της πρόσκρουσης.
+     * @return Η προβλεπόμενη απόσταση.
+     */
 	@Override
 	public double getDistanceWhenHitting() {
 		return coverDistance;
 	}
 
+	/**
+     * Επιστρέφει την προβλεπόμενη ταχύτητα του στόχου τη στιγμή της πρόσκρουσης.
+     * @return Η προβλεπόμενη ταχύτητα.
+     */
 	@Override
 	public double getTargetVelocityWhenHitting() {
 		return hitTargetLog.robotPoint.velocity;
 	}
 
+	/**
+     * Επιστρέφει την προβλεπόμενη κατεύθυνση του στόχου τη στιγμή της πρόσκρουσης.
+     * @return Η προβλεπόμενη κατεύθυνση σε μοίρες.
+     */
 	@Override
 	public double getTargetHeadingWhenHitting() {
 		return hitTargetLog.robotPoint.heading;
 	}
 
+	/**
+     * Επιστρέφει την προβλεπόμενη ταχύτητα προσέγγισης του στόχου τη στιγμή της πρόσκρουσης.
+     * @return Η προβλεπόμενη ταχύτητα προσέγγισης.
+     */
 	@Override
 	public double getTargetAdvancingVelocityWhenHitting() {
 		return hitTargetLog.advancingVelocity;
 	}
 
+	/**
+     * Επιστρέφει την κατάσταση (θέση, ταχύτητα, κλπ.) του στόχου τη στιγμή της βολής.
+     * @return Ένα αντικείμενο RobotState που περιγράφει τον στόχο.
+     */
 	@Override
 	public RobotState getTargetPointWhenShooting() {
 		return (RobotState) targetLog.robotPoint;
 	}
 
+	/**
+     * Επιστρέφει την κατάσταση κίνησης του δικού μας ρομπότ τη στιγμή της βολής.
+     * @return Ένα αντικείμενο MotionState που περιγράφει το ρομπότ μας.
+     */
 	@Override
 	public MotionState getShooterMotionStateWhenShooting() {
 		return (MotionState) shootingRobot.clone();
 	}
 
+	/**
+     * Επιστρέφει την ενέργεια του στόχου τη στιγμή της βολής.
+     * @return Η ενέργεια του στόχου.
+     */
 	@Override
 	public double getTargetEnergyWhenShooting() {
 		return targetLog.robotEnergy;
 	}
 
+	/**
+     * Επιστρέφει την αλλαγή στην κατεύθυνση του στόχου από την προηγούμενη κατάσταση, τη στιγμή της βολής.
+     * @return Η αλλαγή κατεύθυνσης σε ακτίνια.
+     */
 	@Override
 	public double getTargetDeltaHeadingWhenShooting() {
 		return targetLog.robotPoint.deltaHeading;
 	}
 
+	/**
+     * Επιστρέφει την αλλαγή στην ταχύτητα του στόχου από την προηγούμενη κατάσταση, τη στιγμή της βολής.
+     * @return Η αλλαγή ταχύτητας.
+     */
 	@Override
 	public double getTargetDeltaVelocityWhenShooting() {
 		
 		return targetLog.robotPoint.deltaVelocity;
 	}
 
+	/**
+     * Επιστρέφει το προβλεπόμενο σημείο (συντεταγμένες) πρόσκρουσης της σφαίρας στον στόχο.
+     * @return Ένα αντικείμενο FieldPoint με τις συντεταγμένες πρόσκρουσης.
+     */
 	@Override
 	public FieldPoint getTargetPointWhenHitting() {
 		return (FieldPoint) hitTargetLog.robotPoint.clone();
