@@ -182,19 +182,21 @@ public class GuessFactorGun extends LearningGun {
 	private double[] getFactors(RobotState _target, EnemyInfo info) {
 
 		// Υπολογισμός των δεικτών για κάθε "διάσταση" της τμηματοποίησης.
-		final int lateralVelocityIndex = getIndex(_mineRobot.getLateralVelocity(_target), 8,
-				guessFactorInfo.getGuessFactorLateralVelocityBins());
+		final int lateralVelocityIndex = getVelocityIndex(_mineRobot.getLateralVelocity(_target),guessFactorInfo.getGuessFactorLateralVelocityBins());
 
 		final int distanceIndex = getIndex(_mineRobot.distance(_target),guessFactorInfo.getGuessFactorMaxDistance(),
 				guessFactorInfo.getGuessFactorDistanceBins());
 
-		final int velocityIndex = getIndex(_target.velocity, 8, guessFactorInfo.getGuessFactorLateralVelocityBins());
+		final int velocityIndex = getVelocityIndex(_target.velocity, guessFactorInfo.getGuessFactorVelocityBins());
 		
 		assert info.factors != null;
 		// Επιστροφή του σωστού "slice" του πίνακα στατιστικών.
 		return info.factors[velocityIndex][lateralVelocityIndex][distanceIndex];
 	} // end of getFactors(Robotstate,EnemyInfo
-
+	private int getVelocityIndex(double velocity,int bins) {
+		double velocityForIndex=velocity+Rules.MAX_VELOCITY;
+		return getIndex(velocityForIndex, 2*Rules.MAX_VELOCITY, bins);
+	}
 	/**
 	 * Μετατρέπει μια συνεχόμενη τιμή (π.χ. ταχύτητα) σε έναν ακέραιο δείκτη πίνακα (index).
 	 * @param value Η τιμή προς μετατροπή.
@@ -245,8 +247,8 @@ public class GuessFactorGun extends LearningGun {
 		// Υπολογίζει τους δείκτες τμηματοποίησης (segmentation) που αντιστοιχούν στη στιγμή της βολής.
 		int distanceIndex = getIndex(shooterLog.robotPoint.distance(targetLog.robotPoint), guessFactorInfo.getGuessFactorMaxDistance(),
 				guessFactorInfo.getGuessFactorDistanceBins());
-		int lateralIndex = getIndex(attack.shooterLog.literalVelocity, 8, guessFactorInfo.getGuessFactorLateralVelocityBins());
-		int velocityIndex = (getIndex(Math.abs(targetLog.robotPoint.velocity), 8, guessFactorInfo.getGuessFactorVelocityBins()));
+		int lateralIndex = getVelocityIndex(attack.shooterLog.literalVelocity,guessFactorInfo.getGuessFactorLateralVelocityBins());
+		int velocityIndex = getVelocityIndex(targetLog.robotPoint.velocity, guessFactorInfo.getGuessFactorVelocityBins());
 
 		// Ανακτά τις πληροφορίες του αντιπάλου.
 		EnemyInfo info = enemies.get(attack.targetRobot.name);
