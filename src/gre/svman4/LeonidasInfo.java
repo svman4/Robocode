@@ -75,21 +75,21 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	private double leonidasEnergyLimitToPreventShooting = ENERGY_LIMIT_TO_PREVENT_SHOOTING;
 
-	private int guessFactorBins = GUESS_FACTOR_BINS;
+	private int guessFactorBins = IGuessFactorGunInfo.GUESS_FACTOR_BINS;
 
-	private int guessFactorDistanceBins = GUESS_FACTOR_DISTANCE_BINS;
+	private int guessFactorDistanceBins = IGuessFactorGunInfo.GUESS_FACTOR_DISTANCE_BINS;
 
-	private int guessFactorLateralVelocityBins = GUESS_FACTOR_LATERAL_VELOCITY_BINS;
+	private int guessFactorLateralVelocityBins = IGuessFactorGunInfo.GUESS_FACTOR_LATERAL_VELOCITY_BINS;
 
-	private double guessFactorMaxDistance = GUESS_FACTOR_MAX_DISTANCE;
+	private double guessFactorMaxDistance = IGuessFactorGunInfo.GUESS_FACTOR_MAX_DISTANCE;
 
-	private int guessFactorRollingAveragetCounterLimit = GUESS_FACTOR_ROLLING_AVERAGE_COUNTER_LIMIT;
+	private int guessFactorRollingAveragetCounterLimit = IGuessFactorGunInfo.GUESS_FACTOR_ROLLING_AVERAGE_COUNTER_LIMIT;
 
 
-	private int guessFactorVelocityBins = GUESS_FACTOR_VELOCITY_BINS;
-	private int guessFactorWallDistanceBins = GUESS_FACTOR_WALL_DISTANCE_BINS;
+	private int guessFactorVelocityBins = IGuessFactorGunInfo.GUESS_FACTOR_VELOCITY_BINS;
+	private int guessFactorWallDistanceBins = IGuessFactorGunInfo.GUESS_FACTOR_WALL_DISTANCE_BINS;
 
-	private double guessFactorWallMaxDistance = GUESS_FACTOR_WALL_MAX_DISTANCE;
+	private double guessFactorWallMaxDistance = IGuessFactorGunInfo.GUESS_FACTOR_WALL_MAX_DISTANCE;
 
 	private double leonidasGunTurnRemainingThreshold = GUN_TURN_REMAINING_THRESHOLD;
 

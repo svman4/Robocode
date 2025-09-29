@@ -21,7 +21,7 @@ import robocode.control.events.BattleCompletedEvent;
 import robocode.control.events.BattleErrorEvent;
 
 public class battle {
-	final static boolean ROBOCODE_VISIBLE = true;
+	final static boolean ROBOCODE_VISIBLE = false;
 
 	public static void main(String[] args) {
 
@@ -77,7 +77,7 @@ public class battle {
 		String myRobotSpec = myRobotName + "*";
 
 		// Run a battle between myRobot and each opponent from the config file
-		for (int i = 0; i < 200; i++) {
+		for (int i = 0; i < 1; i++) {
 			System.out.println("round : " + i + 1);
 
 			for (String opponentName : opponents) {
