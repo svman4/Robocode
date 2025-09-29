@@ -57,5 +57,11 @@ public interface IGuessFactorAttack{
      * @return Η ταχύτητα της σφαίρας.
      */
 	double getAttackVelocity();
+	/**
+     * Επιστρέφει την αλλαγή στην κατεύθυνση του στόχου από την προηγούμενη κατάσταση, τη στιγμή της βολής.
+     * @return Η αλλαγή κατεύθυνσης σε ακτίνια.
+     */
+	
+	public double getTargetTurningRatioWhenShooting();
 
 }

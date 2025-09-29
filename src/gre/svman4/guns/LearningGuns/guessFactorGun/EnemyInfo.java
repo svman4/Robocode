@@ -14,7 +14,7 @@ class EnemyInfo {
 
     /**
      * Ένας πολυδιάστατος πίνακας που αποθηκεύει τα στατιστικά δεδομένα (factors) για τη στόχευση.
-     * Η δομή του είναι: [ταχύτητα σφαίρας][ταχύτητα][πλευρική ταχύτητα][απόσταση][guess factor bins].
+     * Η δομή του είναι: [ταχύτητα σφαίρας][ταχύτητα][Ρυθμός περιστροφής][απόσταση][guess factor bins].
      * Κάθε κελί του πίνακα περιέχει έναν "βαθμό" που αντιπροσωπεύει πόσο πιθανό είναι
      * ο εχθρός να κινηθεί σε ένα συγκεκριμένο σημείο (guess factor) υπό συγκεκριμένες συνθήκες.
      */
@@ -36,7 +36,7 @@ class EnemyInfo {
      *             ρυθμίσεις για τις διαστάσεις του πίνακα στατιστικών.
      */
     public EnemyInfo(IGuessFactorGunInfo info) {
-        factors = new double[info.getGuessFactorAttackSpeedBins()][info.getGuessFactorVelocityBins()][info.getGuessFactorLateralVelocityBins()][info.getGuessFactorDistanceBins()][info.getGuessFactorBins()];
+        factors = new double[info.getGuessFactorAttackSpeedBins()][info.getGuessFactorVelocityBins()][info.getGuessFactorTurningRatioBins()][info.getGuessFactorDistanceBins()][info.getGuessFactorBins()];
     } // end of constructor()
 
 } // end of EnemyInfo

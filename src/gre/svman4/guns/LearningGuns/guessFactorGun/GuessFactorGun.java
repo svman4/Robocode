@@ -128,8 +128,8 @@ public class GuessFactorGun extends LearningGun {
 	private double[] getFactors(RobotState _target,double bulletPower, EnemyInfo info) {
 		final int bulletVelocity=getIndex(Rules.getBulletSpeed(bulletPower),Rules.getBulletSpeed(Rules.MIN_BULLET_POWER),guessFactorInfo.getGuessFactorAttackSpeedBins());
 		// Υπολογισμός των δεικτών για κάθε "διάσταση" της τμηματοποίησης.
-		final int lateralVelocityIndex = getVelocityIndex(_mineRobot.getLateralVelocity(_target),
-				guessFactorInfo.getGuessFactorLateralVelocityBins());
+		final int turningIndex = getIndex(_target.deltaHeading,Rules.MAX_TURN_RATE_RADIANS,
+				guessFactorInfo.getGuessFactorTurningRatioBins());
 
 		final int distanceIndex = getIndex(_mineRobot.distance(_target), guessFactorInfo.getGuessFactorMaxDistance(),
 				guessFactorInfo.getGuessFactorDistanceBins());
@@ -138,7 +138,7 @@ public class GuessFactorGun extends LearningGun {
 
 		assert info.factors != null;
 		// Επιστροφή του σωστού "slice" του πίνακα στατιστικών.
-		return info.factors[bulletVelocity][velocityIndex][lateralVelocityIndex][distanceIndex];
+		return info.factors[bulletVelocity][velocityIndex][turningIndex][distanceIndex];
 	} // end of getFactors(Robotstate,EnemyInfo
 
 	/**
@@ -297,7 +297,7 @@ public class GuessFactorGun extends LearningGun {
 		// Υπολογίζει τους δείκτες τμηματοποίησης (segmentation) που αντιστοιχούν στη
 		// στιγμή της βολής.
 		double distanceOnHit = attack.getDistanceWhenShooting();
-		double targetLateralSpeed = attack.getTargetLateralVelocityWhenShooting();
+
 		double targetVelocityOnShoot = attack.getTargetVelocityWhenShooting();
 		double attackSpeed = attack.getAttackVelocity();
 		String enemyName = attack.getTargetName();
@@ -307,7 +307,7 @@ public class GuessFactorGun extends LearningGun {
 		int attackSpeedIndex = getIndex(attackSpeed, Rules.getBulletSpeed(Rules.MAX_BULLET_POWER),
 				guessFactorInfo.getGuessFactorAttackSpeedBins());
 
-		int lateralIndex = getVelocityIndex(targetLateralSpeed, guessFactorInfo.getGuessFactorLateralVelocityBins());
+		int turningIndex = getIndex(attack.getTargetTurningRatioWhenShooting(),Rules.MAX_TURN_RATE_RADIANS, guessFactorInfo.getGuessFactorTurningRatioBins());
 		int velocityIndex = getVelocityIndex(targetVelocityOnShoot, guessFactorInfo.getGuessFactorVelocityBins());
 
 		// Ανακτά τις πληροφορίες του αντιπάλου.
@@ -337,11 +337,11 @@ public class GuessFactorGun extends LearningGun {
 			double BulletField = (Math.pow(attackSpeedIndex - bulletSpeedCount, 2));
 
 			for (int velocityCount = 0; velocityCount < guessFactorInfo
-					.getGuessFactorLateralVelocityBins(); velocityCount++) {
+					.getGuessFactorVelocityBins(); velocityCount++) {
 				double velocityField = (Math.pow(velocityIndex - velocityCount, 2));
 				for (int lateralVelocityCount = 0; lateralVelocityCount < guessFactorInfo
-						.getGuessFactorLateralVelocityBins(); lateralVelocityCount++) {
-					double lateralField = (Math.pow(lateralIndex - lateralVelocityCount, 2));
+						.getGuessFactorTurningRatioBins(); lateralVelocityCount++) {
+					double lateralField = (Math.pow(turningIndex - lateralVelocityCount, 2));
 					for (int distanceCount = 0; distanceCount < guessFactorInfo
 							.getGuessFactorDistanceBins(); distanceCount++) {
 						double distanceField = (Math.pow(distanceIndex - distanceCount, 2));

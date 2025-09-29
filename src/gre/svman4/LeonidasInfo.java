@@ -79,8 +79,6 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	private int guessFactorDistanceBins = IGuessFactorGunInfo.GUESS_FACTOR_DISTANCE_BINS;
 
-	private int guessFactorLateralVelocityBins = IGuessFactorGunInfo.GUESS_FACTOR_LATERAL_VELOCITY_BINS;
-
 	private double guessFactorMaxDistance = IGuessFactorGunInfo.GUESS_FACTOR_MAX_DISTANCE;
 
 	private int guessFactorRollingAveragetCounterLimit = IGuessFactorGunInfo.GUESS_FACTOR_ROLLING_AVERAGE_COUNTER_LIMIT;
@@ -132,8 +130,8 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	}
 
 	@Override
-	public int getGuessFactorLateralVelocityBins() {
-		return guessFactorLateralVelocityBins;
+	public int getGuessFactorTurningRatioBins() {
+		return IGuessFactorGunInfo.GUESS_FACTOR_TURNING_RATIO_BINS;
 	}
 
 	@Override
