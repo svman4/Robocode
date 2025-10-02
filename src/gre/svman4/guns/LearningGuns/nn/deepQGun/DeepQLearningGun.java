@@ -1,4 +1,4 @@
-package gre.svman4.guns.LearningGuns.DeepQGun;
+package gre.svman4.guns.LearningGuns.nn.deepQGun;
 
 import java.awt.BasicStroke;
 import java.awt.Color;

@@ -1,4 +1,4 @@
-package gre.svman4.guns.LearningGuns.nnGun;
+package gre.svman4.guns.LearningGuns.nn.nnGun;
 
 import java.awt.Color;
 import java.awt.Graphics2D;

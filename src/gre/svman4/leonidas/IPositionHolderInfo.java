@@ -1,4 +1,4 @@
-package gre.svman4;
+package gre.svman4.leonidas;
 
 public interface IPositionHolderInfo {
 

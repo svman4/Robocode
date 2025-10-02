@@ -1,6 +1,5 @@
 package gre.svman4.morfeas;
 
-import gre.svman4.Morfeas;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.MotionState;
 import java.awt.Color;

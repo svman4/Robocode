@@ -2,7 +2,7 @@
  * 24 Δεκ 2020 - 7:41:54 μ.μ.
  *
  */
-package gre.svman4;
+package gre.svman4.leonidas;
 
 import java.io.FileInputStream;
 import java.io.IOException;
