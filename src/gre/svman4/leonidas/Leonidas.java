@@ -860,6 +860,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		antigravity.setMovingArea(_battleField, robotProps.getWallMargin());
 		antigravity.setLastPositionHolder(lastPositionHolder);
 		antigravity.setEnemies(_enemies);
+		targetSelector.addNewTargetListener(antigravity);
 
 		_moves[Strategy.Melee.ordinal()] = antigravity;
 
@@ -874,10 +875,10 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		newEnemyAttackListeners.add(surfer);
 		hitByBulletListers.add(surfer);
 		
-		SegmentedMovement segmentMovement=new SegmentedMovement(robotProps, _me, surfer, antigravity);
+//		SegmentedMovement segmentMovement=new SegmentedMovement(robotProps, _me, surfer, antigravity);
 		_moves[Strategy.OneVsOne.ordinal()] = segmentMovement;
 
-		// _moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
+		 //_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
 
 		// Set move for Nothing strategy
 		_moves[Strategy.Nothing.ordinal()] = new NoMove(_me);

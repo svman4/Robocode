@@ -16,11 +16,11 @@ import gre.svman4.useful.RobotState;
  */
 public class LastPointForce extends Force {
 
-	private double lastPointForceDampingFactor;
 
-	public LastPointForce(ILastPointForceInfo props) {
-		lastPointForceDampingFactor=(double)props.getLastPointForceDampingFactor();
+	public LastPointForce(double multiplier) {
+		super(multiplier);
 	}
+	
 	/**
 	 * @param mineRobot
 	 * @param fieldPoints
@@ -43,7 +43,7 @@ public class LastPointForce extends Force {
 			 * Πόσο αδιάφορο είναι το σημείο ανάλογα με την θέση. (Όσο πιο μεγάλο το i
 			 * τόσο πιο παλιό το σημείο
 			 */
-			double dampingParameter = (1) / (Math.pow(lastPointForceDampingFactor+Double.MIN_NORMAL, (index)));
+			double dampingParameter = (1) / (Math.pow(multiplier+Double.MIN_NORMAL, (index)));
 			xForce += (-Math.sin(angle) / (distanceSq + 1)) * dampingParameter;
 			yForce += (-Math.cos(angle) / (distanceSq + 1)) * dampingParameter;
 		}

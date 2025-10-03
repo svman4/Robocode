@@ -5,6 +5,8 @@ package gre.svman4.moves.MeleeMove;
 
 import java.awt.Graphics2D;
 
+import gre.svman4.guns.INewTargetListener;
+import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.WallSmoothing;
 import gre.svman4.useful.FieldPoint;
@@ -40,16 +42,21 @@ import robocode.Rules;
  *
  * @author svman4
  */
-public class AntigravityMovement extends MeleeMove {
-	private WallForce wallForce = new WallForce();
-	private EnemyForce enemyForce = new EnemyForce();
+public class AntigravityMovement extends MeleeMove implements INewTargetListener {
+	private WallForce wallForce;
+	private EnemyForce enemyForce;
 	private LastPointForce lastPointForce = null;
+	private KeepDistanceFromTarget keepDistanceFromTarget;
 	private double wallMargin;
 
 	public AntigravityMovement(RobotState _robot, IAntigravityMovementInfo props) {
 		super(_robot);
-		lastPointForce = new LastPointForce(props);
+		lastPointForce = new LastPointForce(props.getLastPointForceDampingFactor());
+		wallForce = new WallForce(props.getAntigravityWallForceMultiplier());
+		enemyForce = new EnemyForce(props.getAntigravityEnemyForceMultiplier());
+		keepDistanceFromTarget = new KeepDistanceFromTarget( props.getKeepDistanceFromTargetMultiplier(),props.getPreferredDistanceFromTarget());
 		wallMargin = props.getWallMargin();
+
 	}
 
 	@Override
@@ -58,44 +65,53 @@ public class AntigravityMovement extends MeleeMove {
 	} // end of getName
 
 	private LastPositionHolder lastPositionHolder;
+
 	public double getMovingAngle() {
 		// Calculate force from the walls
-				double wallForceVector[] = wallForce.calculate(_mineRobot, _movingArea, Force.SAVE_INFO);
+		double wallForceVector[] = wallForce.calculate(_mineRobot, _movingArea, Force.SAVE_INFO);
 
-				// Calculate force from enemies
-				double enemyForceVector[] = enemyForce.calculate(_enemies, _mineRobot, Force.SAVE_INFO);
-				// calculate force from lastPosition
-				double lastPositionForceVector[] = { 0.0, 0.0 };
-				if (lastPositionHolder != null) {
-					lastPositionForceVector = lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
-							Force.SAVE_INFO);
-				}
+		// Calculate force from enemies
+		double enemyForceVector[] = enemyForce.calculate(_enemies, _mineRobot, Force.SAVE_INFO);
+		// calculate force from lastPosition
 
-				// Connecting and calculate the movingAngle.
+		// calculate forcefromKeepDistance
+		double keepDistanceVector[] = keepDistanceFromTarget.calculate(_mineRobot);
 
-				double xForce = 0;
-				xForce += wallForceVector[0];
-				xForce += enemyForceVector[0];
-				xForce += lastPositionForceVector[0];
+		double lastPositionForceVector[] = { 0.0, 0.0 };
+		assert lastPositionHolder != null;
 
-				double yForce = 0;
-				yForce += wallForceVector[1];
-				yForce += enemyForceVector[1];
-				yForce += lastPositionForceVector[1];
-				if (xForce == 0 && yForce == 0) {
-					return Double.MAX_VALUE;
-				}
-				if (xForce == Double.NaN || yForce == Double.NaN)
-					System.out.println("NaN value on Forces");
-				double angle = Math.atan2(xForce, yForce);
-				return angle;
-					
+		lastPositionForceVector = lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
+				Force.SAVE_INFO);
+
+		// Connecting and calculate the movingAngle.
+
+		double xForce = 0;
+		xForce += wallForceVector[0];
+		xForce += enemyForceVector[0];
+		xForce += lastPositionForceVector[0];
+		xForce += keepDistanceVector[0];
+
+		double yForce = 0;
+		yForce += wallForceVector[1];
+		yForce += enemyForceVector[1];
+		yForce += lastPositionForceVector[1];
+		yForce += keepDistanceVector[1];
+
+		if (xForce == 0 && yForce == 0) {
+			return Double.MAX_VALUE;
+		}
+		if (xForce == Double.NaN || yForce == Double.NaN)
+			System.out.println("NaN value on Forces");
+		double angle = Math.atan2(xForce, yForce);
+		return angle;
+
 	}
+
 	@Override
 	public MovingOrder getMovingInfo() {
-		
-		double angle =getMovingAngle();
-		if (angle==Double.MAX_VALUE) { 
+
+		double angle = getMovingAngle();
+		if (angle == Double.MAX_VALUE) {
 			return null;
 		}
 		_movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot, angle, WallSmoothing.ORIENTATION_LEFT);
@@ -203,6 +219,12 @@ public class AntigravityMovement extends MeleeMove {
 
 	public void setLastPositionHolder(LastPositionHolder _lastPositionHolder) {
 		lastPositionHolder = _lastPositionHolder;
+	}
+
+	@Override
+	public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
+		keepDistanceFromTarget.onNewTargetEvent(newTargetEvent);
+
 	}
 
 } // end of class AntigravityMovement

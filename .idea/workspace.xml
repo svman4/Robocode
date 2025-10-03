@@ -4,15 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3fc91d24-08c4-454a-8505-35892553db64" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+    <list default="true" id="3fc91d24-08c4-454a-8505-35892553db64" name="Changes" comment="Refactors the segmented movement logic and introduces the&#10;ISegmentedMovementInfo interface to standardize data flow.&#10;&#10;The main Leonidas robot is updated to use the new implementation.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/leonidas/LeonidasInfo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/leonidas/LeonidasInfo.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/moves/MeleeMove/AntigravityMovement.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/moves/MeleeMove/AntigravityMovement.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/moves/MeleeMove/MelleeMove.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/moves/MeleeMove/MeleeMove.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/moves/MeleeMove/MinimumRiskMovement.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/moves/MeleeMove/MinimumRiskMovement.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/moves/segmentMovement/ISegmentedMovementInfo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/moves/segmentMovement/ISegmentedMovementInfo.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/moves/segmentMovement/SegmentedMovement.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/moves/segmentMovement/SegmentedMovement.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/GuessFactorGun.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/GuessFactorGun.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/IGuessFactorGunInfo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/IGuessFactorGunInfo.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -30,17 +25,17 @@
   <component name="GitHubPullRequestSearchHistory">{
   &quot;lastFilter&quot;: {}
 }</component>
-  <component name="GitHubPullRequestState">{
-  &quot;prStates&quot;: [
+  <component name="GitHubPullRequestState"><![CDATA[{
+  "prStates": [
     {
-      &quot;id&quot;: {
-        &quot;id&quot;: &quot;PR_kwDOE8tHXM6kFbYc&quot;,
-        &quot;number&quot;: 2
+      "id": {
+        "id": "PR_kwDOE8tHXM6kFbYc",
+        "number": 2
       },
-      &quot;lastSeen&quot;: 1757317371027
+      "lastSeen": 1759487598671
     }
   ]
-}</component>
+}]]></component>
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/svman4/Robocode.git&quot;,
@@ -58,16 +53,16 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "improve-segmented-Movement",
-    "ignore.virus.scanning.warn.message": "true",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/svman4/RobocodeTournament"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;improve-segmented-Movement&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/svman4/RobocodeTournament&quot;
   }
-}]]></component>
+}</component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
