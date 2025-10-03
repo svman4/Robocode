@@ -4,28 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3fc91d24-08c4-454a-8505-35892553db64" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/gre/svman4/leonidas/EnemyAttack.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/gre/svman4/leonidas/IPositionHolderInfo.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/gre/svman4/leonidas/Leonidas.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/gre/svman4/leonidas/LeonidasInfo.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/gre/svman4/leonidas/OnHitByBulletListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.settings/org.eclipse.core.resources.prefs" beforeDir="false" afterPath="$PROJECT_DIR$/.settings/org.eclipse.core.resources.prefs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/EnemyAttack.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/IPositionHolderInfo.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/Info.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/Leonidas.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/LeonidasInfo.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/Logs/EnemyShootLog.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/Morfeas.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/OnHitByBulletListener.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/Straight.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/morfeas/CircularTargetingGun.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/morfeas/CircularTargetingGun.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/moves/LearningMove/waveSurfer/WaveSurfer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/moves/LearningMove/waveSurfer/WaveSurfer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/useful/LastPositionHolder.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/useful/LastPositionHolder.java" afterDir="false" />
-    </list>
+    <list default="true" id="3fc91d24-08c4-454a-8505-35892553db64" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
