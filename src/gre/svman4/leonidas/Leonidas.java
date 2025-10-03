@@ -25,7 +25,6 @@ import gre.svman4.guns.mellee.AreaTargetingGun;
 import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.NoMove;
-import gre.svman4.moves.LearningMove.waveSurfer.WaveSurfer;
 import gre.svman4.moves.MeleeMove.AntigravityMovement;
 import gre.svman4.moves.oneVsOneMove.RamMove;
 import gre.svman4.moves.segmentMovement.SegmentedMovement;
@@ -323,7 +322,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	static ArrayList<IStrategyChangeListener> strategyChangeListener = new ArrayList<>();
 	static ArrayList<IBattleStatusListener> battleStatusListener = new ArrayList<>();
 	static ArrayList<IEnemyAttackListener> newEnemyAttackListeners = new ArrayList<IEnemyAttackListener>();
-	static ArrayList<OnHitByBulletListener> hitByBulletListers = new ArrayList<>();
+	static ArrayList<OnHitByBulletListener> hitByBulletListeners = new ArrayList<>();
 	static ArrayList<INewAttackLaunchListener> iNewAttackLaunchListener = new ArrayList<>();
 	private static LeonidasInfo robotProps = null;
 
@@ -650,13 +649,13 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	} // end of informListenetForNEwEnemyAttack
 
 	private void informHitByBulletListeners(HitByBulletEvent event) {
-		hitByBulletListers.forEach(listener -> {
+		hitByBulletListeners.forEach(listener -> {
 			listener.onHitByBullet();
 		});
 
 	}
 	private void informBulletHitByBulletListeners( FieldPoint hitBulletLocation) {
-		hitByBulletListers.forEach(listener->listener.onBulletHitBullet(hitBulletLocation));
+		hitByBulletListeners.forEach(listener->listener.onBulletHitBullet(hitBulletLocation));
 		
 	}
 
@@ -868,16 +867,19 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 
 		_moves[Strategy.TooManyEnemies.ordinal()] = _moves[Strategy.Melee.ordinal()];
 
-		// Set move for OneVsOne Strategy
-		WaveSurfer surfer = new WaveSurfer(_me, robotProps);
-		battleStatusListener.add(surfer);
-		newEnemyAttackListeners.add(surfer);
-		hitByBulletListers.add(surfer);
+//		// Set move for OneVsOne Strategy
+//		WaveSurfer surfer = new WaveSurfer(_me, robotProps);
+//		battleStatusListener.add(surfer);
+//		newEnemyAttackListeners.add(surfer);
+//		hitByBulletListers.add(surfer);
 		
-		SegmentedMovement segmentMovement=new SegmentedMovement(robotProps, _me, surfer, antigravity);
-		_moves[Strategy.OneVsOne.ordinal()] = segmentMovement;
+//		SegmentedMovement segmentMovement=new SegmentedMovement(robotProps, _me, antigravity);
+//		battleStatusListener.add(segmentMovement);
+//		newEnemyAttackListeners.add(segmentMovement);
+//		hitByBulletListeners.add(segmentMovement);
+//		_moves[Strategy.OneVsOne.ordinal()] = segmentMovement;
 
-		// _moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
+		 _moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
 
 		// Set move for Nothing strategy
 		_moves[Strategy.Nothing.ordinal()] = new NoMove(_me);

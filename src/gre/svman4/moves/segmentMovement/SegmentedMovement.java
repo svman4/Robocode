@@ -3,17 +3,16 @@ package gre.svman4.moves.segmentMovement;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.LearningMove.waveSurfer.WaveSurfer;
 import gre.svman4.moves.MeleeMove.AntigravityMovement;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.RobotState;
 
-public class SegmentedMovement extends Move {
+public class SegmentedMovement extends WaveSurfer {
 
 
-	private WaveSurfer surfer;
+	
 	private AntigravityMovement antigravity;
 	/**
 	 * Το στρατηγικό σημείο που θέλει να φτάσει το robot μας.
@@ -21,28 +20,34 @@ public class SegmentedMovement extends Move {
 	private FieldPoint targetPoint;
 	private ISegmentedMovementInfo props;
 	private double paintAngle;
+	private boolean changeTargetPointFlag=true;
 
-	public SegmentedMovement(ISegmentedMovementInfo info, RobotState mineRobot, WaveSurfer surfer,
+	public SegmentedMovement(ISegmentedMovementInfo info, RobotState mineRobot,
 			AntigravityMovement antigravity) {
-		super(mineRobot);
+		super(mineRobot,info);
 		props = info;
-		this.surfer = surfer;
+		
 		this.antigravity = antigravity;
 		targetPoint = (FieldPoint) mineRobot;
 	}
 
 	@Override
 	public String getName() {
-		return "Segmented Move - " + surfer.getName();
+		return "Segmented Move - Wave surfer";
 	} // end of getName()
 
 	@Override
 	public MovingOrder getMovingInfo() {
 		// Αλλαγή σημείου στόχου αν χρειάζεται
 		if (_mineRobot.distance(targetPoint) < props.getMinDistanceFromTargetPointToChangePoint()) {
-			selectNewStrategicPoint();
+			changeTargetPointFlag=true;
 		}
-		MovingOrder movingInfo = surfer.getMovingInfo();
+		if (changeTargetPointFlag==true) {
+			assert antigravity!=null: "Δεν έχει δωθεί antigravity object στο segmentedMovement";
+			selectNewStrategicPoint();
+			changeTargetPointFlag=false;
+		}
+		MovingOrder movingInfo = super.getMovingInfo();
 		paintAngle = movingInfo.movingAngle;
 		return movingInfo;
 	} // end of getMovingInfo
@@ -56,7 +61,7 @@ public class SegmentedMovement extends Move {
 	public void onPaint(Graphics2D paint) {
 		super.onPaint(paint);
 		// paint waveSurfer
-		surfer.onPaint(paint);
+		assert antigravity!=null: "Δεν έχει δωθεί antigravity object στο segmentedMovement";
 		antigravity.onPaint(paint);
 		// σχεδιάζει το σημείο που έχει επιλεγεί σαν στρατηγικός στόχος.
 		paint.setColor(Color.BLUE);
@@ -66,4 +71,11 @@ public class SegmentedMovement extends Move {
 		paint.drawLine((int) _mineRobot.x, (int) _mineRobot.y, (int) tempPoint.x, (int) tempPoint.y);
 	}// end of onPaint
 
+	@Override
+	public void onHitByBullet() {
+		super.onHitByBullet();
+		// εφόσον χτυπήθηκε αλλάζει στρατηγικό σημείο.
+		changeTargetPointFlag=true;
+	} // end of onHitByBullet
+	
 } // end of class

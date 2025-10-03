@@ -334,27 +334,33 @@ public class GuessFactorGun extends LearningGun {
 		// που εξαρτάται από την "απόστασή" τους από το πραγματικό συμβάν.
 		for (int bulletSpeedCount = 0; bulletSpeedCount < guessFactorInfo
 				.getGuessFactorAttackSpeedBins(); bulletSpeedCount++) {
-			double BulletField = (Math.pow(attackSpeedIndex - bulletSpeedCount, 2));
+			final int bulletSpeedDiff = attackSpeedIndex - bulletSpeedCount;
+
+			double BulletField = bulletSpeedDiff*bulletSpeedDiff;
 
 			for (int velocityCount = 0; velocityCount < guessFactorInfo
 					.getGuessFactorVelocityBins(); velocityCount++) {
-				double velocityField = (Math.pow(velocityIndex - velocityCount, 2));
-				for (int lateralVelocityCount = 0; lateralVelocityCount < guessFactorInfo
-						.getGuessFactorTurningRatioBins(); lateralVelocityCount++) {
-					double lateralField = (Math.pow(turningIndex - lateralVelocityCount, 2));
+				final int velociyCountDiff = velocityIndex - velocityCount;
+				double velocityField = velociyCountDiff*velociyCountDiff;
+				for (int turningRatioCount = 0; turningRatioCount < guessFactorInfo
+						.getGuessFactorTurningRatioBins(); turningRatioCount++) {
+					final int turningRatioDiff = turningIndex - turningRatioCount;
+					double lateralField = turningRatioDiff*turningRatioDiff;
 					for (int distanceCount = 0; distanceCount < guessFactorInfo
 							.getGuessFactorDistanceBins(); distanceCount++) {
-						double distanceField = (Math.pow(distanceIndex - distanceCount, 2));
+						final int distanceDiff = distanceIndex - distanceCount;
+						double distanceField = distanceDiff*distanceDiff;
 						for (int offsetCount = 0; offsetCount < guessFactorInfo.getGuessFactorBins(); offsetCount++) {
-							double offsetField = (Math.pow(factorIndex - offsetCount, 2));
-							double valueNow = info.factors[bulletSpeedCount][velocityCount][lateralVelocityCount][distanceCount][offsetCount];
+							final int offsetDiff = factorIndex - offsetCount;
+							double offsetField = offsetDiff*offsetDiff;
+							double valueNow = info.factors[bulletSpeedCount][velocityCount][turningRatioCount][distanceCount][offsetCount];
 
 							// Η νέα τιμή βασίζεται στο πόσο "κοντά" είναι αυτό το κελί στο πραγματικό
 							// συμβάν.
 							double newValue = 1 / (BulletField + distanceField + velocityField + lateralField +offsetField+ 1);
 							// Εφαρμόζει τον κυλιόμενο μέσο όρο για να συνδυάσει την παλιά τιμή με τη νέα.
 							double value = rollingAvg(valueNow, newValue, rollingAverageCounter, attackLearningWeight);
-							info.factors[bulletSpeedCount][velocityCount][lateralVelocityCount][distanceCount][offsetCount] = value;
+							info.factors[bulletSpeedCount][velocityCount][turningRatioCount][distanceCount][offsetCount] = value;
 						}
 					}
 				}
