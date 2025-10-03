@@ -40,7 +40,7 @@ import robocode.Rules;
  *
  * @author svman4
  */
-public class AntigravityMovement extends MelleeMove {
+public class AntigravityMovement extends MeleeMove {
 	private WallForce wallForce = new WallForce();
 	private EnemyForce enemyForce = new EnemyForce();
 	private LastPointForce lastPointForce = null;
@@ -57,7 +57,6 @@ public class AntigravityMovement extends MelleeMove {
 		return "AntigravityMovement";
 	} // end of getName
 
-	double[] antigravityForce = { 0, 0 };
 	private LastPositionHolder lastPositionHolder;
 	public double getMovingAngle() {
 		// Calculate force from the walls

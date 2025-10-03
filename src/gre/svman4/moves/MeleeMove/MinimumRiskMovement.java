@@ -13,7 +13,7 @@ import java.awt.geom.Point2D;
  * @date 9 Ιουλ 2015
  * @author Manos Gerakianakis
  */
-public class MinimumRiskMovement extends MelleeMove {
+public class MinimumRiskMovement extends MeleeMove {
 
     /**
      * Η απόσταση των σημείων που ελέγχει το robot απο τη θέση του robot.

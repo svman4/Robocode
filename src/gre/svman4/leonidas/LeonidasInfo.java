@@ -19,98 +19,199 @@ import robocode.AdvancedRobot;
 import robocode.BattleEndedEvent;
 
 /**
+ * Κεντρική κλάση διαμόρφωσης για το ρομπότ Leonidas.
+ * 
+ * Αυτή η κλάση συγκεντρώνει όλες τις παραμέτρους που απαιτούνται για τη λειτουργία των διαφόρων
+ * ενοτήτων του ρομπότ (όπλα, κίνηση, κ.λπ.). Παρέχει προεπιλεγμένες τιμές για κάθε
+ * παράμετρο και υλοποιεί τα αντίστοιχα interfaces πληροφοριών.
+ * 
+ * Επιπλέον, υποστηρίζει τη φόρτωση παραμέτρων από εξωτερικό αρχείο ("info.dat"),
+ * το οποίο είναι χρήσιμο για τη βελτιστοποίηση των παραμέτρων μέσω γενετικών αλγορίθμων
+ * ή άλλων τεχνικών μηχανικής μάθησης, χωρίς να απαιτείται η εκ νέου μεταγλώττιση του ρομπότ.
+ * 
  * @author Manos Gerakianakis
- *
  */
 public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, IAntigravityMovementInfo,
 		ISpeedLimitInfo, ILastPointForceInfo, ISituationAnalyzerInfo, IWaveSurferInfo, ISegmentedMovementInfo {
-	private static double ENEMY_ENERGY_TO_RAM = 0.2;
+	
+	// --- Σταθερές Παράμετροι του Ρομπότ ---
+
 	/**
-	 * Η ενέργεια κάτω απο την οποία το robot μας απαγορεύεται να εξαπολύσει
-	 * επίθεση.
+	 * Το όριο ενέργειας του αντιπάλου κάτω από το οποίο το ρομπότ μας μπορεί να
+	 * επιχειρήσει εμβολισμό (ramming).
+	 */
+	private static double ENEMY_ENERGY_TO_RAM = 0.2;
+	
+	/**
+	 * Η ενέργεια κάτω από την οποία το ρομπότ μας απαγορεύεται να πυροβολήσει,
+	 * για εξοικονόμηση ενέργειας.
 	 */
 	private static double ENERGY_LIMIT_TO_PREVENT_SHOOTING = 5;
 
+	/**
+	 * Το όνομα του αρχείου από το οποίο φορτώνονται οι παράμετροι κατά τη
+	 * βελτιστοποίηση.
+	 */
 	private final static String FILENAME_FOR_READ = "info.dat";
-	private static final boolean GENNETIC_ALGORITHM_OPTIMIZING = false;
+	
+	/**
+	 * Ρύθμιση για την ενεργοποίηση ή απενεργοποίηση της φόρτωσης παραμέτρων από
+	 * αρχείο. Όταν είναι true, οι παράμετροι διαβάζονται από το "info.dat".
+	 * Διορθώθηκε το ορθογραφικό λάθος από "GENNETIC" σε "GENETIC".
+	 */
+	private static final boolean GENETIC_ALGORITHM_OPTIMIZING = false;
 
 	/**
-	 * Το επιτρεπτό σφάλμα του όπλου για να εκτοξεύσει την σφαίρα. Αν η κατεύθυνση
-	 * του όπλου έχει GUN_TURN_REMAINING_THRESHOLD μοίρες απόκλιση σε σχέση με την
-	 * κατεύθυνση που θέλουμε να έχει τότε εκτοξεύει την σφαίρα.
-	 * <p>
-	 *
+	 * Το επιτρεπτό σφάλμα του όπλου (σε μοίρες) για να πυροβολήσει. Αν η
+	 * γωνία που απομένει για να στρίψει το όπλο είναι μικρότερη από αυτή την τιμή,
+	 * τότε πυροβολεί.
 	 */
 	private static double GUN_TURN_REMAINING_THRESHOLD = 1;
+	
 	/**
-	 * Ο λιγότερος αριθμός αντιπάλων που το robot Μας έχει την δυνατότητα να
-	 * χρησιμοποιήσει το AreaTargeting Gun.
+	 * Ο ελάχιστος αριθμός αντιπάλων που απαιτείται για να ενεργοποιηθεί το όπλο
+	 * στόχευσης περιοχής (AreaTargeting Gun).
 	 */
 	public static int MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN = 9;
 
 	/**
-	 * 
-	 * Η ταχύτητα όταν το robot στρίβει.
+	 * Η ταχύτητα του ρομπότ όταν στρίβει το σώμα του.
 	 */
 	public static double SPEED_ON_ROBOT_TURN = 3;
 
 	/**
-	 * Η ελάχιστη απόσταση του robot απο το τοίχο.
+	 * Η ελάχιστη απόσταση που πρέπει να διατηρεί το ρομπότ από τους τοίχους
+	 * του πεδίου μάχης για να αποφεύγει τις συγκρούσεις.
 	 */
 	private static double WALL_MARGIN = 40;
 
+	/**
+	 * Μέθοδος που καλείται στο τέλος κάθε μάχης. Μπορεί να χρησιμοποιηθεί για
+	 * αποθήκευση δεδομένων ή άλλες ενέργειες.
+	 * @param robot Το ρομπότ μας.
+	 * @param event Το γεγονός τέλους μάχης.
+	 */
 	public static void endOfBattle(AdvancedRobot robot, BattleEndedEvent event) {
-
+		// Προς το παρόν δεν χρησιμοποιείται.
 	}
 
+	/**
+	 * Βοηθητική μέθοδος για την ασφαλή ανάγνωση μιας τιμής double από ένα αντικείμενο Properties.
+	 * @param props Το αντικείμενο Properties.
+	 * @param value Το όνομα της ιδιότητας.
+	 * @param defaultValue Η προεπιλεγμένη τιμή που θα επιστραφεί αν η ιδιότητα δεν βρεθεί.
+	 * @return Η τιμή της ιδιότητας ή η προεπιλεγμένη τιμή.
+	 */
 	private static double getDoubleFromProperty(Properties props, String value, double defaultValue) {
 		String strValue = props.getProperty(value, "");
-		if (strValue == "") {
+		if (strValue.isEmpty()) {
 			return defaultValue;
 		}
 		System.out.println(value + ":" + strValue);
 		return Double.parseDouble(strValue);
 	}
 
+	// --- Μεταβλητές Διαμόρφωσης του Ρομπότ ---
+	// Αυτές οι μεταβλητές αρχικοποιούνται με τις παραπάνω σταθερές, αλλά μπορούν
+	// να αντικατασταθούν από τις τιμές που διαβάζονται από το αρχείο "info.dat".
+
 	private double leonidasEnemyEnergyToRam = ENEMY_ENERGY_TO_RAM;
-
 	private double leonidasEnergyLimitToPreventShooting = ENERGY_LIMIT_TO_PREVENT_SHOOTING;
-
 	private int guessFactorBins = IGuessFactorGunInfo.GUESS_FACTOR_BINS;
-
 	private int guessFactorDistanceBins = IGuessFactorGunInfo.GUESS_FACTOR_DISTANCE_BINS;
-
 	private double guessFactorMaxDistance = IGuessFactorGunInfo.GUESS_FACTOR_MAX_DISTANCE;
-
 	private int guessFactorRollingAveragetCounterLimit = IGuessFactorGunInfo.GUESS_FACTOR_ROLLING_AVERAGE_COUNTER_LIMIT;
-
 	private int guessFactorVelocityBins = IGuessFactorGunInfo.GUESS_FACTOR_VELOCITY_BINS;
 	private int guessFactorWallDistanceBins = IGuessFactorGunInfo.GUESS_FACTOR_WALL_DISTANCE_BINS;
-
 	private double guessFactorWallMaxDistance = IGuessFactorGunInfo.GUESS_FACTOR_WALL_MAX_DISTANCE;
-
 	private double leonidasGunTurnRemainingThreshold = GUN_TURN_REMAINING_THRESHOLD;
-
 	private double lastPointForceDampingFactor = ILastPointForceInfo.LAST_POINT_FORCE_DAMPING_FACTOR;
-
 	private double maxDistanceForSaveNewLastPosition = MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION;
-
 	private double maxTimeForSaveNewLastPosition = MAX_TIME_FOR_SAVE_NEW_LAST_POSITION;
-
 	private double minAngleRadianToLowSpeed = ISpeedLimitInfo.MIN_RADIAN_TO_LOW_SPEED;
-
 	private int leonidasMinimumEnemiesForAreaTargetingGun = MINIMUM_ENEMIES_FOR_AREA_TARGETING_GUN;
-
 	private double speedOnRobotTurn = SPEED_ON_ROBOT_TURN;
-
 	private double leonidasWallMargin = WALL_MARGIN;
 
+	/**
+	 * Κατασκευαστής της κλάσης.
+	 * Εάν η βελτιστοποίηση μέσω γενετικού αλγορίθμου είναι ενεργοποιημένη,
+	 * καλεί τη μέθοδο readFromFile για να φορτώσει τις παραμέτρους.
+	 * @param _robot Το αντικείμενο του ρομπότ.
+	 */
 	public LeonidasInfo(AdvancedRobot _robot) {
-		if (GENNETIC_ALGORITHM_OPTIMIZING) {
+		if (GENETIC_ALGORITHM_OPTIMIZING) {
 			readFromFile(_robot);
-
 		}
-	} // end of constructor
+	}
+
+	/**
+	 * Διαβάζει τις παραμέτρους διαμόρφωσης από το αρχείο "info.dat".
+	 * Αυτό επιτρέπει τη δυναμική αλλαγή της συμπεριφοράς του ρομπότ χωρίς
+	 * νέα μεταγλώττιση.
+	 * @param robot Το αντικείμενο του ρομπότ, που χρησιμοποιείται για την πρόσβαση στο σύστημα αρχείων.
+	 */
+	public void readFromFile(AdvancedRobot robot) {
+		try {
+			java.io.File file = robot.getDataFile(FILENAME_FOR_READ);
+			robot.out.println("Reading properties from: " + file.getAbsolutePath());
+			if (file.exists()) {
+				FileInputStream in = new FileInputStream(file);
+				Properties props = new Properties();
+				props.load(in);
+				in.close();
+
+				// Φόρτωση των τιμών από το αρχείο Properties.
+				// Χρησιμοποιείται η helper μέθοδος getDoubleFromProperty για ασφαλή ανάγνωση.
+				leonidasWallMargin = getDoubleFromProperty(props, "WALL_MARGIN", WALL_MARGIN);
+				speedOnRobotTurn = getDoubleFromProperty(props, "SPEED_ON_ROBOT_TURN", SPEED_ON_ROBOT_TURN);
+				maxTimeForSaveNewLastPosition = getDoubleFromProperty(props, "MAX_TIME_FOR_SAVE_NEW_LAST_POSITION",
+						MAX_TIME_FOR_SAVE_NEW_LAST_POSITION);
+				maxDistanceForSaveNewLastPosition = getDoubleFromProperty(props,
+						"MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION", MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION);
+				lastPointForceDampingFactor = getDoubleFromProperty(props, "LAST_POINT_FORCE_DAMPING_FACTOR",
+						LAST_POINT_FORCE_DAMPING_FACTOR);
+				leonidasGunTurnRemainingThreshold = getDoubleFromProperty(props, "GUN_TURN_REMAINING_THRESHOLD",
+						GUN_TURN_REMAINING_THRESHOLD);
+				leonidasEnergyLimitToPreventShooting = getDoubleFromProperty(props, "ENERGY_LIMIT_TO_PREVENT_SHOOTING",
+						ENERGY_LIMIT_TO_PREVENT_SHOOTING);
+				leonidasEnemyEnergyToRam = getDoubleFromProperty(props, "ENEMY_ENERGY_TO_RAM", ENEMY_ENERGY_TO_RAM);
+				
+				// ΣΗΜΕΙΩΣΗ: Το παρακάτω μπλοκ κώδικα φαίνεται να είναι ένας διπλότυπος του παραπάνω.
+				// Θα πρέπει να αφαιρεθεί για να βελτιωθεί η αναγνωσιμότητα και η συντηρησιμότητα του κώδικα.
+				/*
+				 * <chromosome> <name>MIN_ANGLE_TO_LOW_SPEED_DEGREES</name> <min>0</min>
+				 * <max>200</max> <initial>120</initial> </chromosome> <chromosome>
+				 * <name></name> <min>0</min> <max>10</max> <initial>7.57</initial>
+				 * </chromosome> <chromosome> <name></name> <min>0</min> <max>10</max>
+				 * <initial>5</initial> </chromosome> <chromosome>
+				 * <name>ENEMY_ENERGY_TO_RAM</name> <min>0</min> <max>10</max>
+				 * <initial>1</initial> </chromosome>
+				 */
+				// leonidasGunTurnRemainingThreshold = getDoubleFromProperty(props, "GUN_TURN_REMAINING_THRESHOLD",
+				// 		GUN_TURN_REMAINING_THRESHOLD);
+				// leonidasWallMargin = getDoubleFromProperty(props, "WALL_MARGIN", WALL_MARGIN);
+				// leonidasEnergyLimitToPreventShooting = getDoubleFromProperty(props, "ENERGY_LIMIT_TO_PREVENT_SHOOTING",
+				// 		ENERGY_LIMIT_TO_PREVENT_SHOOTING);
+				// maxTimeForSaveNewLastPosition = getDoubleFromProperty(props, "MAX_TIME_FOR_SAVE_NEW_LAST_POSITION",
+				// 		MAX_TIME_FOR_SAVE_NEW_LAST_POSITION);
+				// speedOnRobotTurn = getDoubleFromProperty(props, "SPEED_ON_ROBOT_TURN", SPEED_ON_ROBOT_TURN);
+				// lastPointForceDampingFactor = getDoubleFromProperty(props, "LAST_POINT_FORCE_DAMPING_FACTOR",
+				// 		LAST_POINT_FORCE_DAMPING_FACTOR);
+
+			} else {
+				robot.out.println("File not found: " + file.getAbsolutePath());
+			}
+		} catch (IOException e) {
+			robot.out.println("Could not read " + FILENAME_FOR_READ + ": " + e.getMessage());
+		} catch (NumberFormatException e) {
+			robot.out.println("Error parsing number in " + FILENAME_FOR_READ + ": " + e.getMessage());
+		}
+	}
+
+	// --- Getters για τις παραμέτρους ---
+	// Οι παρακάτω μέθοδοι παρέχουν πρόσβαση στις τιμές των παραμέτρων
+	// και υλοποιούν τα συμβόλαια των διαφόρων interfaces.
 
 	public double getEnemyEnergyToRam() {
 		return leonidasEnemyEnergyToRam;
@@ -142,7 +243,6 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	@Override
 	public int getGuessFactorRollingAverageCounterLimit() {
-		//
 		return guessFactorRollingAveragetCounterLimit;
 	}
 
@@ -158,18 +258,15 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	@Override
 	public double getGuessFactorWallMaxDistance() {
-
 		return guessFactorWallMaxDistance;
 	}
 
 	public double getGunTurnRemainingThreshold() {
-
 		return leonidasGunTurnRemainingThreshold;
 	}
 
 	@Override
 	public double getLastPointForceDampingFactor() {
-
 		return lastPointForceDampingFactor;
 	}
 
@@ -185,7 +282,6 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	@Override
 	public double getMinangleToLowSpeed() {
-
 		return minAngleRadianToLowSpeed;
 	}
 
@@ -194,7 +290,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	}
 
 	public boolean getOptimizingStatus() {
-		return GENNETIC_ALGORITHM_OPTIMIZING;
+		return GENETIC_ALGORITHM_OPTIMIZING;
 	}
 
 	@Override
@@ -207,70 +303,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 		return leonidasWallMargin;
 	}
 
-	public void readFromFile(AdvancedRobot robot) {
-
-		try {
-			java.io.File file = robot.getDataFile(FILENAME_FOR_READ);
-			System.out.println(file.getAbsolutePath());
-			if (file.exists()) {
-				FileInputStream in = new FileInputStream(file);
-				Properties props = new Properties();
-				props.load(in);
-				in.close();
-
-				leonidasWallMargin = getDoubleFromProperty(props, "WALL_MARGIN", WALL_MARGIN);
-				speedOnRobotTurn = getDoubleFromProperty(props, "SPEED_ON_ROBOT_TURN", SPEED_ON_ROBOT_TURN);
-				maxTimeForSaveNewLastPosition = getDoubleFromProperty(props, "MAX_TIME_FOR_SAVE_NEW_LAST_POSITION",
-						MAX_TIME_FOR_SAVE_NEW_LAST_POSITION);
-
-				maxDistanceForSaveNewLastPosition = getDoubleFromProperty(props,
-						"MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION", MAX_DISTANCE_FOR_SAVE_NEW_LAST_POSITION);
-				lastPointForceDampingFactor = getDoubleFromProperty(props, "LAST_POINT_FORCE_DAMPING_FACTOR",
-						LAST_POINT_FORCE_DAMPING_FACTOR);
-				leonidasGunTurnRemainingThreshold = getDoubleFromProperty(props, "GUN_TURN_REMAINING_THRESHOLD",
-						GUN_TURN_REMAINING_THRESHOLD);
-				leonidasEnergyLimitToPreventShooting = getDoubleFromProperty(props, "ENERGY_LIMIT_TO_PREVENT_SHOOTING",
-						ENERGY_LIMIT_TO_PREVENT_SHOOTING);
-				leonidasEnemyEnergyToRam = getDoubleFromProperty(props, "ENEMY_ENERGY_TO_RAM", ENEMY_ENERGY_TO_RAM);
-
-				/*
-				 * 
-				 * <chromosome> <name>MIN_ANGLE_TO_LOW_SPEED_DEGREES</name> <min>0</min>
-				 * <max>200</max> <initial>120</initial> </chromosome> <chromosome>
-				 * <name></name> <min>0</min> <max>10</max> <initial>7.57</initial>
-				 * </chromosome> <chromosome> <name></name> <min>0</min> <max>10</max>
-				 * <initial>5</initial> </chromosome> <chromosome>
-				 * <name>ENEMY_ENERGY_TO_RAM</name> <min>0</min> <max>10</max>
-				 * <initial>1</initial> </chromosome>
-				 * 
-				 */
-				// Διάβασε τις τιμές από το Properties και χρησιμοποίησε τις default αν λείπουν
-				leonidasGunTurnRemainingThreshold = getDoubleFromProperty(props, "GUN_TURN_REMAINING_THRESHOLD",
-						GUN_TURN_REMAINING_THRESHOLD);
-
-				leonidasWallMargin = getDoubleFromProperty(props, "WALL_MARGIN", WALL_MARGIN);
-				leonidasEnergyLimitToPreventShooting = getDoubleFromProperty(props, "ENERGY_LIMIT_TO_PREVENT_SHOOTING",
-						ENERGY_LIMIT_TO_PREVENT_SHOOTING);
-				maxTimeForSaveNewLastPosition = getDoubleFromProperty(props, "MAX_TIME_FOR_SAVE_NEW_LAST_POSITION",
-						MAX_TIME_FOR_SAVE_NEW_LAST_POSITION);
-
-				speedOnRobotTurn = getDoubleFromProperty(props, "SPEED_ON_ROBOT_TURN", SPEED_ON_ROBOT_TURN);
-
-				lastPointForceDampingFactor = getDoubleFromProperty(props, "LAST_POINT_FORCE_DAMPING_FACTOR",
-						LAST_POINT_FORCE_DAMPING_FACTOR);
-
-			} else {
-				robot.out.println("File not found: " + file.getAbsolutePath());
-			}
-		} catch (IOException e) {
-			robot.out.println("Could not read " + FILENAME_FOR_READ + ": " + e.getMessage());
-		} catch (NumberFormatException e) {
-			robot.out.println("Error parsing number in " + FILENAME_FOR_READ + ": " + e.getMessage());
-		}
-
-	} // end of readFromFile();
-
-	// implement of ISituationAnalyzerInfo
+	// --- Υλοποίηση του ISituationAnalyzerInfo ---
 	@Override
 	public int getHistorySize() {
 		return ISituationAnalyzerInfo.historySize;
@@ -311,6 +344,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 		return ISituationAnalyzerInfo.clusterTolerance;
 	}
 
+	// --- Υλοποίηση του IGuessFactorGunInfo (συνέχεια) ---
 	@Override
 	public double getGuessFactorVirtualAttackWeight() {
 		return IGuessFactorGunInfo.GUESS_FACTOR_VIRTUAL_ATTACK_WEIGHT;
@@ -326,9 +360,9 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 		return IGuessFactorGunInfo.GUESS_FACTOR_ATTACK_VELOCITY_BINS;
 	}
 
+	// --- Υλοποίηση του IWaveSurferInfo ---
 	@Override
 	public double getWaveSurferMaxDistance() {
-
 		return IWaveSurferInfo.MAX_DISTANCE;
 	}
 
@@ -339,19 +373,16 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	@Override
 	public int getWaveSurferVeloctyBins() {
-
 		return IWaveSurferInfo.VELOCITY_BINS;
 	}
 
 	@Override
 	public int getWaveSurferBins() {
-
 		return IWaveSurferInfo.BINS;
 	}
 
 	@Override
 	public int getWaveSurferRollingAverageLimit() {
-
 		return IWaveSurferInfo.ROLLING_AVERAGE_LIMIT;
 	}
 
@@ -362,19 +393,23 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	@Override
 	public double getWaveSurferHitAttackReward() {
-
 		return IWaveSurferInfo.HIT_ATTACK_REWARD;
 	}
 
 	@Override
 	public int getNumberOfAngleForPrediction() {
-
 		return IWaveSurferInfo.NUMBER_OF_ANGLE_FOR_PREDICTION;
 	}
 
+	// --- Υλοποίηση του ISegmentedMovementInfo ---
 	@Override
 	public double getStrategicPointDistance() {
 		return ISegmentedMovementInfo.STRATEGIC_POINT_PREFERRED_DISTANCE;
 	}
 
-} // end of class
+	@Override
+	public double getMinDistanceFromTargetPointToChangePoint() {
+		return ISegmentedMovementInfo.MΙΝ_DISTANCE_FROM_TARGET_POINT_TO_CHANGE_POINT;
+	}
+
+}

@@ -12,7 +12,7 @@ import gre.svman4.useful.RobotState;
 
 public class SegmentedMovement extends Move {
 
-	private static final int ΜΙΝ_DISTANCE_FROM_TARGET_POINT_TO_CHANGE_POINT = 5;
+
 	private WaveSurfer surfer;
 	private AntigravityMovement antigravity;
 	/**
@@ -39,7 +39,7 @@ public class SegmentedMovement extends Move {
 	@Override
 	public MovingOrder getMovingInfo() {
 		// Αλλαγή σημείου στόχου αν χρειάζεται
-		if (_mineRobot.distance(targetPoint) < ΜΙΝ_DISTANCE_FROM_TARGET_POINT_TO_CHANGE_POINT) {
+		if (_mineRobot.distance(targetPoint) < props.getMinDistanceFromTargetPointToChangePoint()) {
 			selectNewStrategicPoint();
 		}
 		MovingOrder movingInfo = surfer.getMovingInfo();

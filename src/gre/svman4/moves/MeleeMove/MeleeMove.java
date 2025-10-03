@@ -6,14 +6,14 @@ import gre.svman4.moves.Move;
 import gre.svman4.useful.MultipleEnemies;
 import gre.svman4.useful.RobotState;
 
-public abstract class MelleeMove extends Move implements MultipleEnemies {
+public abstract class MeleeMove extends Move implements MultipleEnemies {
 
 	/**
 	 * Περιέχονται όλοι οι αντιπάλοι που έχει βρει το robot.
 	 */
 	protected HashMap<String, Enemy> _enemies;
 
-	public MelleeMove(RobotState mineRobot ) {
+	public MeleeMove(RobotState mineRobot ) {
 		super(mineRobot);
 	} // end of constructor(RobotState)
 
