@@ -1,4 +1,4 @@
-package gre.svman4.guns.LearningGuns.DeepQGun;
+package gre.svman4.guns.LearningGuns.nn.deepQGun;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -13,7 +13,7 @@ import gre.svman4.guns.GunInformation;
 import gre.svman4.guns.ICalculateBulletPower;
 import gre.svman4.guns.LearningGuns.IAttack;
 import gre.svman4.guns.LearningGuns.LearningGun;
-import gre.svman4.guns.LearningGuns.NeuralNetwork;
+import gre.svman4.guns.LearningGuns.nn.NeuralNetwork;
 import gre.svman4.useful.IBattleStatusListener;
 import gre.svman4.useful.RobotState;
 import gre.svman4.useful.SuccessRateBuffer;
@@ -59,10 +59,11 @@ public class DeepQLearningGun extends LearningGun implements IBattleStatusListen
 
 	@Override
 	public void onNewLearningAttackFound(IAttack att) {
-		if (!(att instanceof IDeepQLearningAttack)) {
+		if (att == null || !(att instanceof IDeepQLearningGunAttack) ){
 			return;
 		}
-		IDeepQLearningAttack attack=(IDeepQLearningAttack) att;
+		IDeepQLearningGunAttack attack=(IDeepQLearningGunAttack) att;
+
 		/**
 		 * Η γωνία που θα έπρεπε να έχει επιλέξει το robot.
 		 */

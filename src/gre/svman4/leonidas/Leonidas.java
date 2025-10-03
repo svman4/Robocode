@@ -1,4 +1,4 @@
-package gre.svman4;
+package gre.svman4.leonidas;
 
 import java.awt.Color;
 import java.awt.Graphics2D;

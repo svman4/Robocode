@@ -1,4 +1,4 @@
-package gre.svman4.guns.LearningGuns;
+package gre.svman4.guns.LearningGuns.nn;
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;

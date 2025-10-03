@@ -11,6 +11,7 @@ import gre.svman4.useful.RobotState;
  * @author Manos Gerakianakis
  *
  */
+@Deprecated
 public class DrawForce {
 
 	/**

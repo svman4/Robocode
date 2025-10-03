@@ -7,9 +7,9 @@ import java.awt.Stroke;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import gre.svman4.OnHitByBulletListener;
 import gre.svman4.attack.IEnemyAttack;
 import gre.svman4.attack.IEnemyAttackListener;
+import gre.svman4.leonidas.OnHitByBulletListener;
 import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.WallSmoothing;

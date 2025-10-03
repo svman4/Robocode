@@ -7,7 +7,7 @@ package gre.svman4.useful;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-import gre.svman4.IPositionHolderInfo;
+import gre.svman4.leonidas.IPositionHolderInfo;
 import gre.svman4.moves.LastPosition;
 import robocode.BattleEndedEvent;
 import robocode.RoundEndedEvent;

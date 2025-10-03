@@ -1,7 +1,5 @@
-package gre.svman4;
+package gre.svman4.morfeas;
 
-import gre.svman4.morfeas.EnemyState;
-import gre.svman4.morfeas.OneVsOneMovementStrategy;
 import gre.svman4.useful.RobotState;
 import java.awt.Color;
 import java.awt.geom.Rectangle2D;

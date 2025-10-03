@@ -1,4 +1,4 @@
-package gre.svman4.guns.LearningGuns.nnGun;
+package gre.svman4.guns.LearningGuns.nn.nnGun;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -11,7 +11,7 @@ import gre.svman4.guns.GunInformation;
 import gre.svman4.guns.ICalculateBulletPower;
 import gre.svman4.guns.LearningGuns.IAttack;
 import gre.svman4.guns.LearningGuns.LearningGun;
-import gre.svman4.guns.LearningGuns.NeuralNetwork;
+import gre.svman4.guns.LearningGuns.nn.NeuralNetwork;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.IBattleStatusListener;
 import gre.svman4.useful.RobotState;

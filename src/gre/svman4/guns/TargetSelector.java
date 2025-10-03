@@ -17,30 +17,32 @@ import robocode.ScannedRobotEvent;
  */
 public class TargetSelector {
 
-	HashMap<String, Enemy>	_enemies;
-	private RobotState			mineRobot;
+	HashMap<String, Enemy> _enemies;
+	private RobotState mineRobot;
 	/**
 	 * @param event
 	 * @param leonidas
 	 */
-	private Enemy						target	= null;
+	private Enemy target = null;
+
 	/**
 	 * @param enemies
 	 */
-	public TargetSelector(HashMap<String, Enemy> enemies, RobotState me ) {
+	public TargetSelector(HashMap<String, Enemy> enemies, RobotState me) {
 		this._enemies = enemies;
 		mineRobot = me;
 	} // end of constructor(HashMap<String,Enemy>)
 
 	public void onScannedRobot(ScannedRobotEvent event) {
 		Enemy enemy = _enemies.get(event.getName());
-		if (target == null || (target.alive == false)
-				|| (enemy.distance(mineRobot) < target.distance(mineRobot))) {
+		if (target == null || (target.alive == false) || (enemy.distance(mineRobot) < target.distance(mineRobot))) {
 			target = enemy;
 			informNewTargetListeners(target);
 		}
 	} // end of onScannedRobot)
+
 	ArrayList<INewTargetListener> iNewTargetListeners = new ArrayList<>();
+
 	private void informNewTargetListeners(Enemy target) {
 
 		NewTargetEvent newTargetEvent = new NewTargetEvent(target);

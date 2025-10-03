@@ -1,4 +1,4 @@
-package gre.svman4;
+package gre.svman4.leonidas;
 
 import gre.svman4.useful.FieldPoint;
 

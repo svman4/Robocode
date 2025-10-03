@@ -1,4 +1,4 @@
-package gre.svman4;
+package gre.svman4.morfeas;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -8,18 +8,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
-import gre.svman4.morfeas.EnemyState;
-import gre.svman4.morfeas.EnemyWaveBullet;
-import gre.svman4.morfeas.GuessFactorTargetingGun;
-import gre.svman4.morfeas.Gun;
-import gre.svman4.morfeas.LinearTargetingGun;
-import gre.svman4.morfeas.MineWaveBullet;
-import gre.svman4.morfeas.MinimumRiskMovement;
-import gre.svman4.morfeas.Movement;
-import gre.svman4.morfeas.OneVsOneMovementStrategy;
-import gre.svman4.morfeas.RamMovement;
-import gre.svman4.morfeas.VirtualBullet;
-import gre.svman4.morfeas.WaveSurfer;
+
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.RobotState;
 import robocode.AdvancedRobot;

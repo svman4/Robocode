@@ -18,6 +18,7 @@ import gre.svman4.useful.RobotState;
  * @author Manos Gerakianakis
  * @date 14/01/2016
  */
+@Deprecated
 public abstract class EnemyLog {
 	/**
 	 * Tο robot μας.

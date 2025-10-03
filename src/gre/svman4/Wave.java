@@ -11,6 +11,7 @@ import robocode.util.Utils;
  * @date 8 Οκτ 2014
  * @author Manos Gerakianakis
  */
+@Deprecated
 public class Wave {
 
     private static final double MAX_ESCAPE_ANGLE = 0.9;
