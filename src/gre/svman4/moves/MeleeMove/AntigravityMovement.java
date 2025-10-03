@@ -59,40 +59,46 @@ public class AntigravityMovement extends MelleeMove {
 
 	double[] antigravityForce = { 0, 0 };
 	private LastPositionHolder lastPositionHolder;
+	public double getMovingAngle() {
+		// Calculate force from the walls
+				double wallForceVector[] = wallForce.calculate(_mineRobot, _movingArea, Force.SAVE_INFO);
 
+				// Calculate force from enemies
+				double enemyForceVector[] = enemyForce.calculate(_enemies, _mineRobot, Force.SAVE_INFO);
+				// calculate force from lastPosition
+				double lastPositionForceVector[] = { 0.0, 0.0 };
+				if (lastPositionHolder != null) {
+					lastPositionForceVector = lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
+							Force.SAVE_INFO);
+				}
+
+				// Connecting and calculate the movingAngle.
+
+				double xForce = 0;
+				xForce += wallForceVector[0];
+				xForce += enemyForceVector[0];
+				xForce += lastPositionForceVector[0];
+
+				double yForce = 0;
+				yForce += wallForceVector[1];
+				yForce += enemyForceVector[1];
+				yForce += lastPositionForceVector[1];
+				if (xForce == 0 && yForce == 0) {
+					return Double.MAX_VALUE;
+				}
+				if (xForce == Double.NaN || yForce == Double.NaN)
+					System.out.println("NaN value on Forces");
+				double angle = Math.atan2(xForce, yForce);
+				return angle;
+					
+	}
 	@Override
 	public MovingOrder getMovingInfo() {
-
-		// Calculate force from the walls
-
-		double wallForceVector[] = wallForce.calculate(_mineRobot, _movingArea, Force.SAVE_INFO);
-
-		// Calculate force from enemies
-		double enemyForceVector[] = enemyForce.calculate(_enemies, _mineRobot, Force.SAVE_INFO);
-		// calculate force from lastPosition
-		double lastPositionForceVector[] = { 0.0, 0.0 };
-		if (lastPositionHolder != null) {
-			lastPositionForceVector = lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
-					Force.SAVE_INFO);
-		}
-
-		// Connecting and calculate the movingAngle.
-
-		double xForce = 0;
-		xForce += wallForceVector[0];
-		xForce += enemyForceVector[0];
-		xForce += lastPositionForceVector[0];
-
-		double yForce = 0;
-		yForce += wallForceVector[1];
-		yForce += enemyForceVector[1];
-		yForce += lastPositionForceVector[1];
-		if (xForce == 0 && yForce == 0) {
+		
+		double angle =getMovingAngle();
+		if (angle==Double.MAX_VALUE) { 
 			return null;
 		}
-		if (xForce == Double.NaN || yForce == Double.NaN)
-			System.out.println("NaN value on Forces");
-		double angle = Math.atan2(xForce, yForce);
 		_movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot, angle, WallSmoothing.ORIENTATION_LEFT);
 
 		return new MovingOrder(_movingAngle, Rules.MAX_VELOCITY, 50);

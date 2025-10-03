@@ -13,6 +13,7 @@ import gre.svman4.guns.LearningGuns.situationAnalyzerGun.ISituationAnalyzerInfo;
 import gre.svman4.moves.LearningMove.waveSurfer.IWaveSurferInfo;
 import gre.svman4.moves.MeleeMove.IAntigravityMovementInfo;
 import gre.svman4.moves.MeleeMove.ILastPointForceInfo;
+import gre.svman4.moves.segmentMovement.ISegmentedMovementInfo;
 import gre.svman4.useful.ISpeedLimitInfo;
 import robocode.AdvancedRobot;
 import robocode.BattleEndedEvent;
@@ -22,7 +23,7 @@ import robocode.BattleEndedEvent;
  *
  */
 public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, IAntigravityMovementInfo,
-		ISpeedLimitInfo, ILastPointForceInfo, ISituationAnalyzerInfo, IWaveSurferInfo {
+		ISpeedLimitInfo, ILastPointForceInfo, ISituationAnalyzerInfo, IWaveSurferInfo, ISegmentedMovementInfo {
 	private static double ENEMY_ENERGY_TO_RAM = 0.2;
 	/**
 	 * Η ενέργεια κάτω απο την οποία το robot μας απαγορεύεται να εξαπολύσει
@@ -369,6 +370,11 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	public int getNumberOfAngleForPrediction() {
 
 		return IWaveSurferInfo.NUMBER_OF_ANGLE_FOR_PREDICTION;
+	}
+
+	@Override
+	public double getStrategicPointDistance() {
+		return ISegmentedMovementInfo.STRATEGIC_POINT_PREFERRED_DISTANCE;
 	}
 
 } // end of class

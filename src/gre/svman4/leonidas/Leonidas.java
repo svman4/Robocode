@@ -28,6 +28,7 @@ import gre.svman4.moves.NoMove;
 import gre.svman4.moves.LearningMove.waveSurfer.WaveSurfer;
 import gre.svman4.moves.MeleeMove.AntigravityMovement;
 import gre.svman4.moves.oneVsOneMove.RamMove;
+import gre.svman4.moves.segmentMovement.SegmentedMovement;
 import gre.svman4.radars.MeleeRadar;
 import gre.svman4.radars.OneVsOneRadar;
 import gre.svman4.radars.Radar;
@@ -872,7 +873,9 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		battleStatusListener.add(surfer);
 		newEnemyAttackListeners.add(surfer);
 		hitByBulletListers.add(surfer);
-		_moves[Strategy.OneVsOne.ordinal()] = surfer;
+		
+		SegmentedMovement segmentMovement=new SegmentedMovement(robotProps, _me, surfer, antigravity);
+		_moves[Strategy.OneVsOne.ordinal()] = segmentMovement;
 
 		// _moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
 
