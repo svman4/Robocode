@@ -4,7 +4,6 @@
 package gre.svman4.moves.MeleeMove;
 
 import java.awt.Graphics2D;
-import java.util.ArrayList;
 
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.WallSmoothing;
@@ -45,17 +44,11 @@ public class AntigravityMovement extends MeleeMove {
 	private WallForce wallForce = new WallForce();
 	private EnemyForce enemyForce = new EnemyForce();
 	private LastPointForce lastPointForce = null;
-
 	private double wallMargin;
-	private ArrayList<Force> forces = new ArrayList<>();
 
 	public AntigravityMovement(RobotState _robot, IAntigravityMovementInfo props) {
 		super(_robot);
-		forces.add(wallForce);
-		forces.add(enemyForce);
 		lastPointForce = new LastPointForce(props);
-		forces.add(lastPointForce);
-
 		wallMargin = props.getWallMargin();
 	}
 
@@ -65,53 +58,44 @@ public class AntigravityMovement extends MeleeMove {
 	} // end of getName
 
 	private LastPositionHolder lastPositionHolder;
-
 	public double getMovingAngle() {
 		// Calculate force from the walls
-//		double wallForceVector[] = wallForce.calculate(_mineRobot, _movingArea, Force.SAVE_INFO);
+				double wallForceVector[] = wallForce.calculate(_mineRobot, _movingArea, Force.SAVE_INFO);
 
-		// Calculate force from enemies
-		//double enemyForceVector[] = enemyForce.calculate(_enemies, _mineRobot, Force.SAVE_INFO);
-		// calculate force from lastPosition
+				// Calculate force from enemies
+				double enemyForceVector[] = enemyForce.calculate(_enemies, _mineRobot, Force.SAVE_INFO);
+				// calculate force from lastPosition
+				double lastPositionForceVector[] = { 0.0, 0.0 };
+				if (lastPositionHolder != null) {
+					lastPositionForceVector = lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
+							Force.SAVE_INFO);
+				}
 
+				// Connecting and calculate the movingAngle.
 
-//		assert (lastPositionHolder!=null);
-//		double lastPositionForceVector[] = { 0.0, 0.0 };		
-//		lastPositionForceVector = lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
-//					Force.SAVE_INFO);
-		
+				double xForce = 0;
+				xForce += wallForceVector[0];
+				xForce += enemyForceVector[0];
+				xForce += lastPositionForceVector[0];
 
-
-		double[] forceSum=new double[] {0,0};
-		for (Force force : forces) {
-			double forceVector[] = force.calculate(_mineRobot, _movingArea, Force.SAVE_INFO);
-			forceSum[0]+=forceVector[0];
-			forceSum[1]+=forceVector[1];
-		}
-//		double xForce = 0;
-//		xForce += wallForceVector[0];
-//		xForce += enemyForceVector[0];
-//		xForce += lastPositionForceVector[0];
-//
-//		double yForce = 0;
-//		yForce += wallForceVector[1];
-//		yForce += enemyForceVector[1];
-//		yForce += lastPositionForceVector[1];
-		if (forceSum[0] == 0 && forceSum[1] == 0) {
-			return Double.MAX_VALUE;
-		}
-		if (forceSum[0] == Double.NaN || forceSum[1] == Double.NaN)
-			System.out.println("NaN value on Forces");
-		double angle = Math.atan2(forceSum[0], forceSum[1]);
-		return angle;
-
+				double yForce = 0;
+				yForce += wallForceVector[1];
+				yForce += enemyForceVector[1];
+				yForce += lastPositionForceVector[1];
+				if (xForce == 0 && yForce == 0) {
+					return Double.MAX_VALUE;
+				}
+				if (xForce == Double.NaN || yForce == Double.NaN)
+					System.out.println("NaN value on Forces");
+				double angle = Math.atan2(xForce, yForce);
+				return angle;
+					
 	}
-
 	@Override
 	public MovingOrder getMovingInfo() {
-
-		double angle = getMovingAngle();
-		if (angle == Double.MAX_VALUE) {
+		
+		double angle =getMovingAngle();
+		if (angle==Double.MAX_VALUE) { 
 			return null;
 		}
 		_movingAngle = WallSmoothing.run(_movingArea, wallMargin, _mineRobot, angle, WallSmoothing.ORIENTATION_LEFT);
@@ -132,25 +116,16 @@ public class AntigravityMovement extends MeleeMove {
 		java.awt.Color originalColor = paint.getColor();
 
 		// Υπολογισμός μέγιστης δύναμης για κανονικοποίηση
-		Double[] max = new Double[]{Double.MIN_VALUE};
-		for (Force force : forces) {
-			max[0]=Double.max(max[0],force.abs());
-		}
-//		max[0] = Double.max(max[0], wallForce.abs());
-//		max[0] = Double.max(max[0], lastPointForce.abs());
-//		max[0] = Double.max(max[0], enemyForce.abs());
-		
-		
-		
-		// Σχεδίαση δυνάμεων με διαφορετικά χρώματα
-		
-//		wallForce.onPaint(_mineRobot, max[0], paint);
-//		lastPointForce.onPaint(_mineRobot, max, paint);
-//		enemyForce.onPaint(_mineRobot, max, paint);
+		double max = Double.MIN_VALUE;
+		max = Double.max(max, wallForce.abs());
+		max = Double.max(max, lastPointForce.abs());
+		max = Double.max(max, enemyForce.abs());
 
-		forces.forEach(force-> {
-			force.onPaint(_mineRobot,max[0],paint);
-		});
+		// Σχεδίαση δυνάμεων με διαφορετικά χρώματα
+		wallForce.onPaint(_mineRobot, max, paint);
+		lastPointForce.onPaint(_mineRobot, max, paint);
+		enemyForce.onPaint(_mineRobot, max, paint);
+
 		// Σχεδίαση κατεύθυνσης κίνησης με έντονη γραμμή
 		paint.setStroke(new java.awt.BasicStroke(3));
 		paint.setColor(java.awt.Color.GREEN);
@@ -161,18 +136,19 @@ public class AntigravityMovement extends MeleeMove {
 		drawArrow(paint, _mineRobot.x, _mineRobot.y, point.x, point.y);
 
 		// Σχεδίαση τελευταίας θέσης με ειδικό δείκτη
-		assert lastPositionHolder != null;
-
-		paint.setColor(java.awt.Color.ORANGE);
-		paint.setStroke(new java.awt.BasicStroke(2));
-		FieldPoint lastPos = lastPositionHolder.getLastPositions()[0];
-		if (lastPos != null) {
-			int markerSize = 12;
-			paint.drawOval((int) lastPos.x - markerSize / 2, (int) lastPos.y - markerSize / 2, markerSize, markerSize);
-			paint.drawLine((int) lastPos.x - markerSize / 2, (int) lastPos.y - markerSize / 2,
-					(int) lastPos.x + markerSize / 2, (int) lastPos.y + markerSize / 2);
-			paint.drawLine((int) lastPos.x - markerSize / 2, (int) lastPos.y + markerSize / 2,
-					(int) lastPos.x + markerSize / 2, (int) lastPos.y - markerSize / 2);
+		if (lastPositionHolder != null) {
+			paint.setColor(java.awt.Color.ORANGE);
+			paint.setStroke(new java.awt.BasicStroke(2));
+			FieldPoint lastPos = lastPositionHolder.getLastPositions()[0];
+			if (lastPos != null) {
+				int markerSize = 12;
+				paint.drawOval((int) lastPos.x - markerSize / 2, (int) lastPos.y - markerSize / 2, markerSize,
+						markerSize);
+				paint.drawLine((int) lastPos.x - markerSize / 2, (int) lastPos.y - markerSize / 2,
+						(int) lastPos.x + markerSize / 2, (int) lastPos.y + markerSize / 2);
+				paint.drawLine((int) lastPos.x - markerSize / 2, (int) lastPos.y + markerSize / 2,
+						(int) lastPos.x + markerSize / 2, (int) lastPos.y - markerSize / 2);
+			}
 		}
 
 		// Προσθήκη κύκλου ασφαλείας γύρω από το ρομπότ

@@ -17,15 +17,13 @@ import gre.svman4.useful.RobotState;
  *         υπολογίζει.
  */
 public class EnemyForce extends Force {
-	private HashMap<String, Enemy> enemies;
-
-	public double[] calculate( RobotState mineRobot, int saveInfo) {
+	public double[] calculate(HashMap<String, Enemy> enemies,
+														RobotState mineRobot, int saveInfo) {
 		double xForce = 0, yForce = 0;
 		double angleToEnemy;
 		double distanceSq;
 		double enemyEnergy;
 		int aliveEnemiesCount = 0;
-		assert enemies!=null;
 		Iterator<Enemy> it = enemies.values().iterator();
 		while (it.hasNext()) {
 			Enemy enemy = it.next();
@@ -65,7 +63,4 @@ public class EnemyForce extends Force {
 		return "EnemyForce";
 	}
 
-	public EnemyForce(HashMap<String, Enemy> enemies) {
-		this.enemies=enemies;
-	} // end of enemyForce
-} // end of class
+} // end of enemyForce

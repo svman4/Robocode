@@ -73,7 +73,7 @@ public interface IGuessFactorGunInfo {
 	int GUESS_FACTOR_WALL_DISTANCE_BINS = 5;
 	
 	/** Προεπιλεγμένος αριθμός bins για την απόσταση. */
-	int GUESS_FACTOR_DISTANCE_BINS = 5;
+	int GUESS_FACTOR_DISTANCE_BINS = 8;
 	/** Προεπιλεγμένο όριο για τον μετρητή του κυλιόμενου μέσου όρου. */
 	static final int GUESS_FACTOR_ROLLING_AVERAGE_COUNTER_LIMIT = 20;
 	/** Προεπιλεγμένος αριθμός bins για τον Παράγοντα Πρόβλεψης. */
