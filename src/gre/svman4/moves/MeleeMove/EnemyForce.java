@@ -7,9 +7,10 @@ package gre.svman4.moves.MeleeMove;
 import java.awt.Color;
 import java.util.HashMap;
 import java.util.Iterator;
+
 import gre.svman4.enemies.Enemy;
+import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.Force;
-import gre.svman4.useful.RobotState;
 
 /**
  * Κλάση που υπολογίζει την απωθητική δύναμη από τους εχθρούς ρομπότ.
@@ -42,7 +43,7 @@ public class EnemyForce extends Force {
      * @param saveInfo Εάν Force.SAVE_INFO, αποθηκεύει την τιμή στην κλάση
      * @return Πίνακας με [xForce, yForce] - τις συνιστώσες της συνολικής δύναμης
      */
-    public double[] calculate(HashMap<String, Enemy> enemies, RobotState mineRobot, int saveInfo) {
+    public double[] calculate(HashMap<String, Enemy> enemies, FieldPoint mineRobot, int saveInfo) {
         double xForce = 0, yForce = 0;
         double angleToEnemy;
         double distanceSq;

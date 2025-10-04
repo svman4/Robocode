@@ -67,6 +67,10 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 
 	/** Μεταβλητή για την οπτικοποίηση της επιλεγμένης γωνίας κίνησης. */
 	private double paintAngle;
+	/**
+	 * Το σημείο που θέλουμε στρατηγικά να κατευθυνθεί το robot Μας.
+	 */
+	private FieldPoint preferedPoint;
 
 	/**
 	 * Κατασκευαστής του WaveSurfer.
@@ -117,17 +121,23 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 
 		double minDanger = Double.MAX_VALUE;
 		double targetAngle = _mineRobot.heading;
-
+		double startAngle=wave.getMineRobotPointAtShooting().getAngleTo(_mineRobot)+Math.PI/2;
 		// Ελέγχει έναν αριθμό από πιθανές γωνίες κίνησης γύρω από το robot.
 		for (int angleIndex = 0; angleIndex < waveSurferProps.getNumberOfAngleForPrediction(); angleIndex++) {
 
 			// Υπολογίζει μια υποψήφια γωνία κίνησης.
-			double testAngle =_mineRobot.heading+ angleIndex * (2 * Math.PI / waveSurferProps.getNumberOfAngleForPrediction());
+			double testAngle =startAngle+ angleIndex * (2 * Math.PI / waveSurferProps.getNumberOfAngleForPrediction());
 			// Προσομοιώνει τη θέση του robot αν προσπαθούσε να κινηθεί προς αυτή τη γωνία.
 			FieldPoint testPoint = predictPositionForAngle(wave, testAngle);
 			// Αξιολογεί τον κίνδυνο σε εκείνη τη μελλοντική θέση.
 			double testDanger = checkDanger(wave, testPoint, info);
-
+			
+			if(preferedPoint!=null ) {
+				double currentDistance=_mineRobot.distance(preferedPoint);
+				double futureDistance=testPoint.distance(preferedPoint);
+				testDanger-=(currentDistance-futureDistance)*waveSurferProps.getDistanceDangerFactor();
+			}
+			
 			// Αν βρεθεί μια κατεύθυνση με μικρότερο κίνδυνο, την αποθηκεύει.
 			if (testDanger < minDanger) {
 				minDanger = testDanger;
@@ -537,4 +547,8 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		return predictedPosition;
 	}
 
+	public void setPreferredPoint(FieldPoint targetPoint) {
+			preferedPoint=targetPoint;
+	} // end of setPreferredPoint
+	
 } // end of class WaveSurfer

@@ -430,4 +430,14 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 		return IAntigravityMovementInfo.PREFERRED_DISTANCE_FROM_TARGET;
 	}
 
+	@Override
+	public long getStrategicPlaceTurnRate() {
+		return ISegmentedMovementInfo.STRATEGIC_PLACE_TURN_RATE;
+	}
+
+	@Override
+	public double getDistanceDangerFactor() {
+		return IWaveSurferInfo.DISTANCE_DANGER_FACTOR;
+	}
+
 } // end of leonidasInfo

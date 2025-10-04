@@ -4,6 +4,7 @@ import java.awt.Color;
 import gre.svman4.enemies.Enemy;
 import gre.svman4.guns.INewTargetListener;
 import gre.svman4.guns.NewTargetEvent;
+import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.Force;
 import gre.svman4.useful.RobotState;
 
@@ -50,7 +51,7 @@ public class KeepDistanceFromTarget extends Force implements INewTargetListener 
      * @param _mineRobot Το τρέχον state του ρομπότ
      * @return Πίνακας [xForce, yForce] με τις συνιστώσες της δύναμης
      */
-    public double[] calculate(RobotState _mineRobot) {
+    public double[] calculate(FieldPoint _mineRobot) {
         // Έλεγχος ύπαρξης έγκυρου στόχου
         if (targetPoint == null || targetPoint.alive == false) {
             return new double[] { 0, 0 };

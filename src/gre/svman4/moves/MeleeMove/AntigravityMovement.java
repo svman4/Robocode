@@ -68,41 +68,8 @@ public class AntigravityMovement extends MeleeMove implements INewTargetListener
 
 	public double getMovingAngle() {
 		// Calculate force from the walls
-		double wallForceVector[] = wallForce.calculate(_mineRobot, _movingArea, Force.SAVE_INFO);
-
-		// Calculate force from enemies
-		double enemyForceVector[] = enemyForce.calculate(_enemies, _mineRobot, Force.SAVE_INFO);
-		// calculate force from lastPosition
-
-		// calculate forcefromKeepDistance
-		double keepDistanceVector[] = keepDistanceFromTarget.calculate(_mineRobot);
-
-		double lastPositionForceVector[] = { 0.0, 0.0 };
-		assert lastPositionHolder != null;
-
-		lastPositionForceVector = lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
-				Force.SAVE_INFO);
-
-		// Connecting and calculate the movingAngle.
-
-		double xForce = 0;
-		xForce += wallForceVector[0];
-		xForce += enemyForceVector[0];
-		xForce += lastPositionForceVector[0];
-		xForce += keepDistanceVector[0];
-
-		double yForce = 0;
-		yForce += wallForceVector[1];
-		yForce += enemyForceVector[1];
-		yForce += lastPositionForceVector[1];
-		yForce += keepDistanceVector[1];
-
-		if (xForce == 0 && yForce == 0) {
-			return Double.MAX_VALUE;
-		}
-		if (xForce == Double.NaN || yForce == Double.NaN)
-			System.out.println("NaN value on Forces");
-		double angle = Math.atan2(xForce, yForce);
+		double[] force=calculateForceAtPoint(_mineRobot);
+				double angle = Math.atan2(force[0], force[1]);
 		return angle;
 
 	}
@@ -224,6 +191,44 @@ public class AntigravityMovement extends MeleeMove implements INewTargetListener
 	@Override
 	public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
 		keepDistanceFromTarget.onNewTargetEvent(newTargetEvent);
+
+	}
+	public double[] calculateForceAtPoint(FieldPoint point) { 
+		double wallForceVector[] = wallForce.calculate(point, _movingArea, Force.SAVE_INFO);
+
+		// Calculate force from enemies
+		double enemyForceVector[] = enemyForce.calculate(_enemies, point, Force.SAVE_INFO);
+		// calculate force from lastPosition
+
+		// calculate forcefromKeepDistance
+		double keepDistanceVector[] = keepDistanceFromTarget.calculate(point);
+
+		double lastPositionForceVector[] = { 0.0, 0.0 };
+		assert lastPositionHolder != null;
+
+		lastPositionForceVector = lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
+				Force.SAVE_INFO);
+
+		// Connecting and calculate the movingAngle.
+
+		double xForce = 0;
+		xForce += wallForceVector[0];
+		xForce += enemyForceVector[0];
+		xForce += lastPositionForceVector[0];
+		xForce += keepDistanceVector[0];
+
+		double yForce = 0;
+		yForce += wallForceVector[1];
+		yForce += enemyForceVector[1];
+		yForce += lastPositionForceVector[1];
+		yForce += keepDistanceVector[1];
+		
+		if (xForce == 0 && yForce == 0) {
+			return new double[] {Double.MAX_VALUE,Double.MAX_VALUE};
+		}
+		if (xForce == Double.NaN || yForce == Double.NaN)
+			System.out.println("NaN value on Forces");
+		return new double[] {xForce,yForce};
 
 	}
 

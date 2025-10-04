@@ -277,12 +277,12 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες στόχευσης στο πεδίο μάχης.
 	 */
-	private static boolean _showGun = true;
+	private static boolean _showGun = false;
 
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες κίνησης στο πεδίο μάχης.
 	 */
-	private static boolean _showMovement = false;
+	private static boolean _showMovement = true;
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες εντοπισμού στο πεδίο μάχης.
 	 */
@@ -875,7 +875,9 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		newEnemyAttackListeners.add(surfer);
 		hitByBulletListers.add(surfer);
 		
-//		SegmentedMovement segmentMovement=new SegmentedMovement(robotProps, _me, surfer, antigravity);
+		SegmentedMovement segmentMovement=new SegmentedMovement(robotProps, _me, surfer, antigravity);
+		hitByBulletListers.add(segmentMovement);
+		battleStatusListener.add(segmentMovement);
 		_moves[Strategy.OneVsOne.ordinal()] = segmentMovement;
 
 		 //_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
