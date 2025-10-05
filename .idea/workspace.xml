@@ -6,8 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="3fc91d24-08c4-454a-8505-35892553db64" name="Changes" comment="Refactors the segmented movement logic and introduces the&#10;ISegmentedMovementInfo interface to standardize data flow.&#10;&#10;The main Leonidas robot is updated to use the new implementation.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/GuessFactorGun.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/GuessFactorGun.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/IGuessFactorGunInfo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/guns/LearningGuns/guessFactorGun/IGuessFactorGunInfo.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gre/svman4/leonidas/Leonidas.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/leonidas/Leonidas.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gre/svman4/moves/segmentMovement/SegmentedMovement.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gre/svman4/moves/segmentMovement/SegmentedMovement.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,17 +25,17 @@
   <component name="GitHubPullRequestSearchHistory">{
   &quot;lastFilter&quot;: {}
 }</component>
-  <component name="GitHubPullRequestState"><![CDATA[{
-  "prStates": [
+  <component name="GitHubPullRequestState">{
+  &quot;prStates&quot;: [
     {
-      "id": {
-        "id": "PR_kwDOE8tHXM6kFbYc",
-        "number": 2
+      &quot;id&quot;: {
+        &quot;id&quot;: &quot;PR_kwDOE8tHXM6kFbYc&quot;,
+        &quot;number&quot;: 2
       },
-      "lastSeen": 1759487598671
+      &quot;lastSeen&quot;: 1759487598671
     }
   ]
-}]]></component>
+}</component>
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/svman4/Robocode.git&quot;,

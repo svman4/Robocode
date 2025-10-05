@@ -702,7 +702,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		}
 		_radar.run();
 	} // end of radar()
-
+	private static TimeKeeper timeKeeper=new TimeKeeper();
 	@Override
 	public void run() {
 
@@ -722,6 +722,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		});
 		while (true) {
 			try {
+				timeKeeper.start();
 				/* Επιλέγει την στρατηγική που ακολουθεί το robot. */
 				selectStrategy();
 				/* Ελέγχει για την κατάσταση του radar */
@@ -733,7 +734,12 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 			} catch (Exception exp) {
 				System.out.println(exp.getMessage());
 			}
+			timeKeeper.stop(true);
+			
+			timeKeeper.show();
+			
 			execute();
+			
 		}
 	} // end of run()
 
