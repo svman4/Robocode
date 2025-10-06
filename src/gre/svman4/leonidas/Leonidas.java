@@ -28,6 +28,7 @@ import gre.svman4.moves.NoMove;
 import gre.svman4.moves.LearningMove.waveSurfer.WaveSurfer;
 import gre.svman4.moves.MeleeMove.AntigravityMovement;
 import gre.svman4.moves.oneVsOneMove.RamMove;
+import gre.svman4.moves.segmentMovement.SegmentedMovement;
 import gre.svman4.radars.MeleeRadar;
 import gre.svman4.radars.OneVsOneRadar;
 import gre.svman4.radars.Radar;
@@ -276,12 +277,12 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες στόχευσης στο πεδίο μάχης.
 	 */
-	private static boolean _showGun = true;
+	private static boolean _showGun = false;
 
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες κίνησης στο πεδίο μάχης.
 	 */
-	private static boolean _showMovement = false;
+	private static boolean _showMovement = true;
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες εντοπισμού στο πεδίο μάχης.
 	 */
@@ -701,7 +702,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		}
 		_radar.run();
 	} // end of radar()
-
+	private static TimeKeeper timeKeeper=new TimeKeeper();
 	@Override
 	public void run() {
 
@@ -721,6 +722,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		});
 		while (true) {
 			try {
+				timeKeeper.start();
 				/* Επιλέγει την στρατηγική που ακολουθεί το robot. */
 				selectStrategy();
 				/* Ελέγχει για την κατάσταση του radar */
@@ -732,7 +734,12 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 			} catch (Exception exp) {
 				System.out.println(exp.getMessage());
 			}
+			timeKeeper.stop(true);
+			
+			timeKeeper.show();
+			
 			execute();
+			
 		}
 	} // end of run()
 
@@ -859,6 +866,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		antigravity.setMovingArea(_battleField, robotProps.getWallMargin());
 		antigravity.setLastPositionHolder(lastPositionHolder);
 		antigravity.setEnemies(_enemies);
+		targetSelector.addNewTargetListener(antigravity);
 
 		_moves[Strategy.Melee.ordinal()] = antigravity;
 
@@ -872,9 +880,13 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		battleStatusListener.add(surfer);
 		newEnemyAttackListeners.add(surfer);
 		hitByBulletListers.add(surfer);
-		_moves[Strategy.OneVsOne.ordinal()] = surfer;
+		
+		SegmentedMovement segmentMovement=new SegmentedMovement(robotProps, _me, surfer, antigravity);
+		hitByBulletListers.add(segmentMovement);
+		battleStatusListener.add(segmentMovement);
+		_moves[Strategy.OneVsOne.ordinal()] = segmentMovement;
 
-		// _moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
+		 //_moves[Strategy.OneVsOne.ordinal()] = _moves[Strategy.Melee.ordinal()];
 
 		// Set move for Nothing strategy
 		_moves[Strategy.Nothing.ordinal()] = new NoMove(_me);

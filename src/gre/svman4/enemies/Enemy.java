@@ -49,6 +49,7 @@ public class Enemy extends RobotState  {
 	} // end of constructor(ScannedRobotEvnt)
 
 	public Enemy(String name, MotionState me ) {
+		super((int)me.x,(int)me.y);
 		this.name = name;
 		this.alive = true;
 		for (int i = 0; i < LATERAL_DIRECTION_BUFFER_SIZE; i++) {

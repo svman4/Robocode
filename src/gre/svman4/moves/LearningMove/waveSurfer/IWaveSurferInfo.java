@@ -47,7 +47,7 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	/**
 	 * @return Ο αριθμός των υποψήφιων γωνιών που θα ελεγχθούν γύρω από το robot για να βρεθεί η ασφαλέστερη διαδρομή.
 	 */
-	int getNumberOfAngleForPrediction();
+	int getNumberOfExtraCoupleAngleForPrediction();
 
 	// --- Σταθερές που παρέχουν προεπιλεγμένες τιμές ---
 
@@ -66,6 +66,8 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	/** Προεπιλεγμένη ανταμοιβή όταν η βολή πετυχαίνει. */
 	double HIT_ATTACK_REWARD = 1;
 	/** Προεπιλεγμένος αριθμός γωνιών προς έλεγχο. */
-	int NUMBER_OF_ANGLE_FOR_PREDICTION = 6;
+	int NUMBER_OF_EXTRA_ANGLE_FOR_PREDICTION = 2;
+	double DISTANCE_DANGER_FACTOR=0.002;
+	double getDistanceDangerFactor() ;
 
 } // end of interface
