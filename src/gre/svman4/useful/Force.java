@@ -113,7 +113,7 @@ public class Force {
 		paint.drawLine((int) point.x, (int) point.y, (int) paintPoint.x, (int) paintPoint.y);
 	}
 
-	protected double getRadianAngle() {
+	public double getRadianAngle() {
 		return Math.atan2(getX(), getY());
 	} // end of getRadianAngle
 

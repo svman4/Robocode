@@ -10,6 +10,7 @@ import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.LearningMove.waveSurfer.WaveSurfer;
 import gre.svman4.moves.MeleeMove.AntigravityMovement;
 import gre.svman4.useful.FieldPoint;
+import gre.svman4.useful.Force;
 import gre.svman4.useful.RobotState;
 import robocode.StatusEvent;
 
@@ -109,10 +110,10 @@ public class SegmentedMovement extends Move implements OnHitByBulletListener {
 				FieldPoint point = new FieldPoint(x, y);
 
 				// Υπολογισμός της δύναμης anti-gravity στο συγκεκριμένο σημείο.
-				double[] score = antigravity.calculateForceAtPoint(point);
+				Force force = antigravity.calculateForceAtPoint(point);
 
 				// Το σκορ είναι το μέτρο του διανύσματος της δύναμης.
-				double currentScore = Math.sqrt((Math.pow(score[0], 2) + Math.pow(score[1], 2)));
+				double currentScore = force.distance();
 				StrategicPointWithScore paintScore = new StrategicPointWithScore();
 				paintScore.point = point;
 				paintScore.score = currentScore;
@@ -156,36 +157,36 @@ public class SegmentedMovement extends Move implements OnHitByBulletListener {
 	public void paintStrategicPoints(Graphics2D paint) {
 		if (targetPoint != null) {
 			paint.setColor(Color.CYAN);
-			paint.drawOval((int) targetPoint.x - 10, (int) targetPoint.y - 10, 20, 20);
+			paint.drawOval((int) (targetPoint.x - 7), (int) (targetPoint.y - 7),14,14);
 			paint.setColor(Color.BLUE);
 			paint.fillOval((int) targetPoint.x - 5, (int) targetPoint.y - 5, 10, 10);
 		}
 
-		// Σχεδίαση του heatmap των υποψήφιων στρατηγικών σημείων.
-		if (!paintStrategicPoints.isEmpty()) {
-			// Εύρεση min/max score για κανονικοποίηση των χρωμάτων (πράσινο=ασφαλές, κόκκινο=επικίνδυνο).
-			double minScore = Double.POSITIVE_INFINITY;
-			double maxScore = Double.NEGATIVE_INFINITY;
-			for (StrategicPointWithScore sps : paintStrategicPoints) {
-				if (sps.score < minScore)
-					minScore = sps.score;
-				if (sps.score > maxScore)
-					maxScore = sps.score;
-			}
-
-			double scoreRange = maxScore - minScore;
-			if (scoreRange < 1e-9)
-				scoreRange = 1.0; // Αποφυγή διαίρεσης με το μηδέν
-
-			for (StrategicPointWithScore sps : paintStrategicPoints) {
-				// Κανονικοποίηση του σκορ στο [0, 1] και μετατροπή σε χρώμα (Hue).
-				float normalizedScore = (float) ((sps.score - minScore) / scoreRange);
-				// 0.33f είναι πράσινο, 0.0f είναι κόκκινο. Αντιστρέφουμε για να αντιστοιχεί το χαμηλό σκορ στο πράσινο.
-				float hue = 0.33f * (1 - normalizedScore);
-				paint.setColor(Color.getHSBColor(hue, 1.0f, 1.0f));
-				paint.fillRect((int) sps.point.x - 2, (int) sps.point.y - 2, 4, 4);
-			}
-		}
+//		// Σχεδίαση του heatmap των υποψήφιων στρατηγικών σημείων.
+//		if (!paintStrategicPoints.isEmpty()) {
+//			// Εύρεση min/max score για κανονικοποίηση των χρωμάτων (πράσινο=ασφαλές, κόκκινο=επικίνδυνο).
+//			double minScore = Double.POSITIVE_INFINITY;
+//			double maxScore = Double.NEGATIVE_INFINITY;
+//			for (StrategicPointWithScore sps : paintStrategicPoints) {
+//				if (sps.score < minScore)
+//					minScore = sps.score;
+//				if (sps.score > maxScore)
+//					maxScore = sps.score;
+//			}
+//
+//			double scoreRange = maxScore - minScore;
+//			if (scoreRange < 1e-9)
+//				scoreRange = 1.0; // Αποφυγή διαίρεσης με το μηδέν
+//
+//			for (StrategicPointWithScore sps : paintStrategicPoints) {
+//				// Κανονικοποίηση του σκορ στο [0, 1] και μετατροπή σε χρώμα (Hue).
+//				float normalizedScore = (float) ((sps.score - minScore) / scoreRange);
+//				// 0.33f είναι πράσινο, 0.0f είναι κόκκινο. Αντιστρέφουμε για να αντιστοιχεί το χαμηλό σκορ στο πράσινο.
+//				float hue = 0.33f * (1 - normalizedScore);
+//				paint.setColor(Color.getHSBColor(hue, 1.0f, 1.0f));
+//				paint.fillRect((int) sps.point.x - 2, (int) sps.point.y - 2, 4, 4);
+//			}
+//		}
 
 	} // end of paintStrategicPoints
 
@@ -221,6 +222,9 @@ public class SegmentedMovement extends Move implements OnHitByBulletListener {
 		super.onNewTurnEvent(event);
 		if (event.getTime() % props.getStrategicPlaceTurnRate() == 0) {
 			needToChangeStrategicPoint = true;
+		}
+		if (_mineRobot.distance(targetPoint)<=props.getStrategicPointDistance()) {
+			needToChangeStrategicPoint=true;
 		}
 	} // end of onNewTurnEvent
 

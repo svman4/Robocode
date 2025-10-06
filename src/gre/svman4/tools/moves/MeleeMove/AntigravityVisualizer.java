@@ -1,4 +1,4 @@
-package gre.svman4.moves.MeleeMove;
+package gre.svman4.tools.moves.MeleeMove;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -21,6 +21,10 @@ import javax.swing.event.ChangeListener;
 import gre.svman4.enemies.Enemy;
 import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.leonidas.IPositionHolderInfo;
+import gre.svman4.moves.MeleeMove.AttrackToCenter;
+import gre.svman4.moves.MeleeMove.EnemyForce;
+import gre.svman4.moves.MeleeMove.KeepDistanceFromTarget;
+import gre.svman4.moves.MeleeMove.LastPointForce;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.Force;
 import gre.svman4.useful.LastPositionHolder;

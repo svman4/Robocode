@@ -390,8 +390,8 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	}
 
 	@Override
-	public int getNumberOfAngleForPrediction() {
-		return IWaveSurferInfo.NUMBER_OF_ANGLE_FOR_PREDICTION;
+	public int getNumberOfExtraCoupleAngleForPrediction() {
+		return IWaveSurferInfo.NUMBER_OF_EXTRA_ANGLE_FOR_PREDICTION;
 	}
 
 	// --- Υλοποίηση του ISegmentedMovementInfo ---
