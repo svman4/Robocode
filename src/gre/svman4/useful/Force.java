@@ -7,6 +7,8 @@ package gre.svman4.useful;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
+import robocode.util.Utils;
+
 /**
  * Αφηρημένη κλάση που αναπαριστά μια δύναμη σε δύο διαστάσεις (2D vector).
  * Μπορεί να χρησιμοποιηθεί σε προσομοιώσεις φυσικής ή συστήματα κίνησης.
@@ -158,4 +160,43 @@ public class Force {
 		dY+=calculateForce.getY();
 		
 	}
+	/**
+     * Ελέγχει αν η συνολική υπολογιζόμενη δύναμη είναι ελκτική
+     * ως προς τον τρέχοντα στόχο (αν υπάρχει).
+     * * Η δύναμη θεωρείται ελκτική αν η κατεύθυνσή της βρίσκεται
+     * εντός ενός τόξου (π.χ., 90 μοιρών) προς τον στόχο.
+     * * @return true αν η δύναμη δείχνει προς τον στόχο, false διαφορετικά.
+     */
+    public boolean isAttractiveToTarget(FieldPoint sourcePoint, FieldPoint testPoint) {
+        // 1. Βρες το σημείο-στόχο (Target)
+        
+        if (testPoint == null) {
+            // Αν δεν υπάρχει στόχος, η έννοια της "ελκτικής" δύναμης δεν έχει νόημα.
+            // Επιστρέφουμε false ή θα μπορούσαμε να επιστρέψουμε true/false ανάλογα
+            // με το τι εξυπηρετεί τον αλγόριθμό σας. Εδώ επιλέγουμε false.
+            return false;
+        }
+
+        // 2. Υπολογισμός της συνολικής δύναμης
+        double[] forceVector = getVector();
+        double forceX = forceVector[0];
+        double forceY = forceVector[1];
+
+        // 3. Υπολογισμός της γωνίας της συνολικής δύναμης (προς τα πού "σπρώχνει" το ρομπότ)
+        // Η γωνία είναι radians.
+        double forceAngle = Math.atan2(forceX, forceY);
+
+        // 4. Υπολογισμός της γωνίας από το ρομπότ προς τον στόχο
+        double angleToTarget = testPoint.getAngleTo(sourcePoint);
+
+        // 5. Υπολογισμός της σχετικής γωνίας
+        // Βρίσκουμε πόσο απέχει η γωνία της δύναμης από τη γωνία προς τον στόχο.
+        // normalRelativeAngle χρησιμοποιείται για να είναι η διαφορά [-π, π].
+        double angleDifference = Utils.normalRelativeAngle(forceAngle - angleToTarget);
+
+        // 6. Σύγκριση
+        // Η δύναμη είναι "ελκτική" αν η γωνία της βρίσκεται εντός +/- 45 μοιρών (π/4 radians)
+        // από τη γωνία προς τον στόχο.
+        return Math.abs(angleDifference) < Math.PI / 4.0; // +/- 45 μοίρες
+    }
 }

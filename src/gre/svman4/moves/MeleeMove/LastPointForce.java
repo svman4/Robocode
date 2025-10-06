@@ -49,6 +49,8 @@ public class LastPointForce extends Force {
 		if(Double.isInfinite(yForce)|| Double.isInfinite(xForce)) {
         	return new double[] { 0, 0 };	
         }
+		xForce/=fieldPoints.length;
+		yForce/=fieldPoints.length;
 		xForce*=multiplier;
 		yForce*=multiplier;
 		if (saveInfo == Force.SAVE_INFO) {

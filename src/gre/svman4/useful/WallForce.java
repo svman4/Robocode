@@ -47,18 +47,18 @@ public class WallForce extends Force {
 		// Απωθητική δύναμη από αριστερό τοίχο (x = 0)
 		
 		// Απώθηση από τα όρια
-	    if (point.x < movingArea.getMinX() + 50) {
+	    
 	    	xForce += 1.0 / (point.x - movingArea.getMinX() + 1);
-	    }
-	    if (point.x > movingArea.getMaxX() - 50) {
+	    
+	    
 	    	xForce -= 1.0 / (movingArea.getMaxX() - point.x + 1);
-	    }
-	    if (point.y < movingArea.getMinY() + 50) {
+	    
+	    
 	    	yForce += 1.0 / (point.y - movingArea.getMinY() + 1);
-	    }
-	    if (point.y > movingArea.getMaxY() - 50) {
+	    
+	    
 	    	yForce -= 1.0 / (movingArea.getMaxY() - point.y + 1);
-	    }
+	    
 	    xForce*=multiplier;
 	    yForce*=multiplier;
 		// Αποθήκευση τιμών αν ζητήθηκε

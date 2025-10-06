@@ -54,23 +54,25 @@ public class AntigravityVisualizer extends JFrame {
 	private final JLabel enemyForceLabel;
 	private final JLabel dampingFactorLabel;
 
-	private double wallForceMultiplier = 0;// IAntigravityMovementInfo.WALL_FORCE_MULTIPLIER;
+	private double wallForceMultiplier = 3;// IAntigravityMovementInfo.WALL_FORCE_MULTIPLIER;
 	private double enemyForceMultiplier = 0;// IAntigravityMovementInfo.ENEMY_FORCE_MULTIPLIER;
-	private double lastPointForceDampingFactor = 0;// IAntigravityMovementInfo.LAST_POINT_FORCE_DAMPING_FACTOR;
-	private double keepDistanceMultiplier = 0;//IAntigravityMovementInfo.KEEP_DISTANCE_MULTIPLIER;
+	private double lastPointForceDampingFactor = 5;// IAntigravityMovementInfo.LAST_POINT_FORCE_DAMPING_FACTOR;
+	private double keepDistanceMultiplier = 0.5;// IAntigravityMovementInfo.KEEP_DISTANCE_MULTIPLIER;
+	private double attrackToCenterMultiplier = 0.007;
 	int wallMargin = 0;
 	private final RobotState myRobot;
 	private final HashMap<String, Enemy> enemies;
 	private final LastPositionHolder lastPositionHolder;
 	private JSlider keepDistanceSlider;
 	private JLabel keepDistanceLabel;
+	private JSlider attrackToCenterSlider;
+	private JLabel attrackToCenterLabel;
 	private Enemy target;
-	private Rectangle2D movingArea;
 	private java.awt.geom.Rectangle2D.Double battleField;
 
 	public AntigravityVisualizer() {
 		setTitle("Antigravity Force Visualizer");
-		setSize(battlefieldWidth, battlefieldHeight + 300); // Extra space for controls
+		setSize(battlefieldWidth, battlefieldHeight + 150); // Extra space for controls
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setLayout(new BorderLayout());
 
@@ -87,7 +89,7 @@ public class AntigravityVisualizer extends JFrame {
 		target = enemy1;
 		wallMargin = (int) 18;
 		battleField = new Rectangle2D.Double(0, 0, battlefieldWidth, battlefieldHeight);
-		movingArea = new Rectangle2D.Double(wallMargin, wallMargin, battlefieldWidth - 2 * wallMargin,
+		new Rectangle2D.Double(wallMargin, wallMargin, battlefieldWidth - 2 * wallMargin,
 				battlefieldHeight - 2 * wallMargin);
 
 		IPositionHolderInfo tempInterface = new IPositionHolderInfo() {
@@ -112,34 +114,41 @@ public class AntigravityVisualizer extends JFrame {
 
 		// 3. Create control panel with sliders
 		JPanel controlPanel = new JPanel();
-		controlPanel.setLayout(new GridLayout(4, 3, 10, 5));
+		controlPanel.setLayout(new GridLayout(5, 3, 10, 5));
 
 		// Wall Force Slider
-		wallForceSlider = new JSlider(0, 100000, (int) 0);
+		wallForceSlider = new JSlider(0, 1000, (int) wallForceMultiplier);
 		wallForceLabel = new JLabel("Wall Force: " + wallForceMultiplier, SwingConstants.CENTER);
 		controlPanel.add(new JLabel("Wall Multiplier:", SwingConstants.RIGHT));
 		controlPanel.add(wallForceSlider);
 		controlPanel.add(wallForceLabel);
 
 		// Enemy Force Slider
-		enemyForceSlider = new JSlider(0, 100000, 0);
+		enemyForceSlider = new JSlider(0, 1000, (int)enemyForceMultiplier);
 		enemyForceLabel = new JLabel("Enemy Force: " + enemyForceMultiplier, SwingConstants.CENTER);
 		controlPanel.add(new JLabel("Enemy Multiplier:", SwingConstants.RIGHT));
 		controlPanel.add(enemyForceSlider);
 		controlPanel.add(enemyForceLabel);
 
 		// Damping Factor Slider (using integers for slider, converting to double)
-		dampingFactorSlider = new JSlider(0, 100000, 0);
+		dampingFactorSlider = new JSlider(0, 100000, (int)lastPointForceDampingFactor);
 		dampingFactorLabel = new JLabel("Damping Factor: " + lastPointForceDampingFactor, SwingConstants.CENTER);
 		controlPanel.add(new JLabel("Damping Factor:", SwingConstants.RIGHT));
 		controlPanel.add(dampingFactorSlider);
 		controlPanel.add(dampingFactorLabel);
 
-		keepDistanceSlider = new JSlider(0, 100000, (int) 0);
+		keepDistanceSlider = new JSlider(0, 100000, (int) keepDistanceMultiplier);
 		keepDistanceLabel = new JLabel("Keep distance: " + keepDistanceMultiplier, SwingConstants.CENTER);
 		controlPanel.add(new JLabel("KeepDistance : ", SwingConstants.RIGHT));
 		controlPanel.add(keepDistanceSlider);
 		controlPanel.add(keepDistanceLabel);
+
+		attrackToCenterSlider = new JSlider(0, 100000, (int) attrackToCenterMultiplier);
+		attrackToCenterLabel = new JLabel("attrackToCnenter: " + attrackToCenterMultiplier, SwingConstants.CENTER);
+		controlPanel.add(new JLabel("attrackToCenter : ", SwingConstants.RIGHT));
+		controlPanel.add(attrackToCenterSlider);
+		controlPanel.add(attrackToCenterLabel);
+
 		add(controlPanel, BorderLayout.SOUTH);
 
 		// 4. Add listeners to update visualization on slider change
@@ -148,6 +157,7 @@ public class AntigravityVisualizer extends JFrame {
 		enemyForceSlider.addChangeListener(listener);
 		dampingFactorSlider.addChangeListener(listener);
 		keepDistanceSlider.addChangeListener(listener);
+		attrackToCenterSlider.addChangeListener(listener);
 
 		// 5. Initial visualization
 		updateVisualization();
@@ -157,6 +167,7 @@ public class AntigravityVisualizer extends JFrame {
 	LastPointForce lastPointForce;
 	WallForce wallForce;
 	KeepDistanceFromTarget keepDistance;
+	AttrackToCenter attrackToCenter;
 
 	private void updateVisualization() {
 		slidersEnabled(false);
@@ -169,13 +180,13 @@ public class AntigravityVisualizer extends JFrame {
 		wallForce = new WallForce(wallForceMultiplier);
 		enemyForce = new EnemyForce(enemyForceMultiplier);
 		lastPointForce = new LastPointForce(lastPointForceDampingFactor);
-		keepDistance=new KeepDistanceFromTarget(keepDistanceMultiplier, 300.0);
-		NewTargetEvent event=new NewTargetEvent(target);
+		keepDistance = new KeepDistanceFromTarget(keepDistanceMultiplier, 300.0);
+		NewTargetEvent event = new NewTargetEvent(target);
+		attrackToCenter = new AttrackToCenter(attrackToCenterMultiplier);
 		keepDistance.onNewTargetEvent(event);
-		
-		
+
 		double maxForceMagnitude = 0;
-		
+		double minForceMAgnitude = 0;
 		// First pass: find the maximum force magnitude for normalization
 		for (int y = wallMargin; y < battlefieldHeight - wallMargin; y += grid_Step) {
 			for (int x = wallMargin; x < battlefieldWidth - wallMargin; x += grid_Step) {
@@ -183,15 +194,19 @@ public class AntigravityVisualizer extends JFrame {
 				// Force force = wallForce.calculateForce(currentPoint, battleField,
 				// WallForce.SAVE_INFO);
 				Force force = calculateForce(currentPoint, battleField, WallForce.SAVE_INFO);
+
 				if (force == null || force.getX() != Double.MAX_VALUE || !Double.isNaN(force.getX())) {
 					double magnitude = force.distance();
+
 					if (magnitude > maxForceMagnitude) {
 						maxForceMagnitude = magnitude;
+					} else if (magnitude < minForceMAgnitude) {
+						minForceMAgnitude = magnitude;
 					}
 				}
 			}
 		}
-		System.out.println("Max force is " + maxForceMagnitude);
+		System.out.println("Max force is " + maxForceMagnitude + ". Min force is " + minForceMAgnitude);
 		if (maxForceMagnitude == 0)
 			maxForceMagnitude = 1; // Avoid division by zero
 
@@ -206,15 +221,15 @@ public class AntigravityVisualizer extends JFrame {
 				}
 
 				double magnitude = force.distance();
-				double normalized = magnitude / maxForceMagnitude;
+				double normalized = (magnitude + minForceMAgnitude) / (maxForceMagnitude + minForceMAgnitude);
 
 				bg.setColor(getHeatmapColor(normalized));
 				bg.fillRect(x - grid_Step / 2, y - grid_Step / 2, grid_Step, grid_Step);
 				// Προαιρετικά: ζωγράφισε βέλος για κατεύθυνση
 				if (grid_Step >= 10) {
-					int endX = x + (int) (force.getX() / magnitude * grid_Step/2 * 0.8);
-					int endY = y + (int) (force.getY() / magnitude * grid_Step/2 * 0.8);
-
+					int endX = x + (int) (force.getX() / magnitude * grid_Step / 2);
+					int endY = y + (int) (force.getY() / magnitude * grid_Step / 2);
+//
 					bg.setColor(Color.WHITE);
 					bg.drawLine(x, y, endX, endY);
 				}
@@ -224,8 +239,8 @@ public class AntigravityVisualizer extends JFrame {
 
 		// Draw contextual info on the image
 		Graphics2D g = image.createGraphics();
-//		g.setColor(Color.GREEN);
-//		g.fillOval((int) myRobot.x - 9, (int) myRobot.y - 9, 18, 18);
+		g.setColor(Color.GREEN);
+		g.fillOval((int) myRobot.x - 9, (int) myRobot.y - 9, 18, 18);
 		g.setColor(Color.RED);
 		for (Enemy enemy : enemies.values()) {
 			g.fillOval((int) enemy.x - 9, (int) enemy.y - 9, 18, 18);
@@ -247,8 +262,9 @@ public class AntigravityVisualizer extends JFrame {
 		Force force = new Force(0, 0, 1);
 		force.add(wallForce.calculateForce(currentPoint, battleField, WallForce.SAVE_INFO));
 		force.add(enemyForce.calculateForce(enemies, currentPoint, Force.SAVE_INFO));
-		force.add(lastPointForce.calculateForce(currentPoint,lastPositionHolder.getLastPositions(), saveInfo));
+		force.add(lastPointForce.calculateForce(currentPoint, lastPositionHolder.getLastPositions(), saveInfo));
 		force.add(keepDistance.calculateForce(currentPoint));
+		force.add(attrackToCenter.calculateForce(currentPoint, battleField, saveInfo));
 		return force;
 	}
 
@@ -256,7 +272,7 @@ public class AntigravityVisualizer extends JFrame {
 		// Clamp value to [0, 1]
 		value = Math.max(0, Math.min(1, value));
 		// Simple blue -> green -> red heatmap
-		float hue = (float) (0.66f * (1-value)); // 0.66 is blue, 0 is red
+		float hue = (float) (0.66f * (1 - value)); // 0.66 is blue, 0 is red
 		return Color.getHSBColor(hue, 0.9f, 0.9f);
 	}
 
@@ -288,16 +304,18 @@ public class AntigravityVisualizer extends JFrame {
 	private class SliderListener implements ChangeListener {
 		@Override
 		public void stateChanged(ChangeEvent e) {
-			wallForceMultiplier = ((double) wallForceSlider.getValue()) / 1000000000;
-			enemyForceMultiplier = enemyForceSlider.getValue() / 1000000000.0;
-			lastPointForceDampingFactor = dampingFactorSlider.getValue() / 1000000000.0;
-			keepDistanceMultiplier = keepDistanceSlider.getValue() / 1000000000.0;
+			wallForceMultiplier = ((double) wallForceSlider.getValue()) ;
+			enemyForceMultiplier = enemyForceSlider.getValue() ;
+			lastPointForceDampingFactor = dampingFactorSlider.getValue() ;
+			keepDistanceMultiplier = keepDistanceSlider.getValue() ;
+			attrackToCenterMultiplier = attrackToCenterSlider.getValue();
+
 			wallForceLabel.setText("Wall Force: " + String.format("%.8f", wallForceMultiplier));
 			enemyForceLabel.setText("Enemy Force: " + String.format("%.8f", enemyForceMultiplier));
 			dampingFactorLabel.setText("Damping Factor: " + String.format("%.8f", lastPointForceDampingFactor));
 			keepDistanceLabel.setText("Keep distance : " + String.format("%.8f", keepDistanceMultiplier));
+			attrackToCenterLabel.setText("attrackToCenter : " + String.format("%.8f", attrackToCenterMultiplier));
 
-			
 			updateVisualization();
 		}
 	}
