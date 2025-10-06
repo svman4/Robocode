@@ -8,7 +8,6 @@ import java.awt.Color;
 
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.Force;
-import gre.svman4.useful.RobotState;
 
 /**
  * @author Manos Gerakianakis
@@ -16,13 +15,13 @@ import gre.svman4.useful.RobotState;
  */
 public class LastPointForce extends Force {
 
-	private double lastPointForceDampingFactor;
 
-	public LastPointForce(ILastPointForceInfo props) {
-		lastPointForceDampingFactor=(double)props.getLastPointForceDampingFactor();
+	public LastPointForce(double multiplier) {
+		super(multiplier);
 	}
+	
 	/**
-	 * @param mineRobot
+	 * @param currentPoint
 	 * @param fieldPoints
 	 *          Πίνακας με τα σημεία που έχει περάσει το robot. Όσο πιο παλιό το
 	 *          σημείο τόσο πιο μακρινή θέση έχει στον πίνακα. Στη θέση
@@ -30,23 +29,30 @@ public class LastPointForce extends Force {
 	 * @param saveInfo
 	 * @return
 	 */
-	public double[] calculate(RobotState mineRobot, FieldPoint[] fieldPoints,
+	public double[] calculate(FieldPoint currentPoint, FieldPoint[] fieldPoints,
 														int saveInfo) {
 		double xForce = 0;
 		double yForce = 0;
 
 		for (int index = 0; index < fieldPoints.length; index++) {
 			FieldPoint point = fieldPoints[index];
-			double angle = mineRobot.getAngleTo(point);
-			double distanceSq = mineRobot.distanceSq(point);
+			double angle = currentPoint.getAngleTo(point);
+			double distanceSq = currentPoint.distanceSq(point);
 			/**
 			 * Πόσο αδιάφορο είναι το σημείο ανάλογα με την θέση. (Όσο πιο μεγάλο το i
 			 * τόσο πιο παλιό το σημείο
 			 */
-			double dampingParameter = (1) / (Math.pow(lastPointForceDampingFactor+Double.MIN_NORMAL, (index)));
+			double dampingParameter = (1) / (Math.pow(multiplier+Double.MIN_NORMAL, (index)));
 			xForce += (-Math.sin(angle) / (distanceSq + 1)) * dampingParameter;
 			yForce += (-Math.cos(angle) / (distanceSq + 1)) * dampingParameter;
 		}
+		if(Double.isInfinite(yForce)|| Double.isInfinite(xForce)) {
+        	return new double[] { 0, 0 };	
+        }
+		xForce/=fieldPoints.length;
+		yForce/=fieldPoints.length;
+		xForce*=multiplier;
+		yForce*=multiplier;
 		if (saveInfo == Force.SAVE_INFO) {
 			setX(xForce);
 			setY(yForce);
@@ -62,5 +68,11 @@ public class LastPointForce extends Force {
 	@Override
 	protected String getName() {
 		return "LastPointForce";
+	}
+
+	public Force calculateForce(FieldPoint point, FieldPoint[] lastPositions, int saveInfo) {
+		double[]vector=calculate(point,lastPositions,saveInfo);
+		Force force=new Force(vector,1);
+		return force;
 	}
 } // end of class LastPointForce

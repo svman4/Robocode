@@ -9,7 +9,7 @@ public interface ILastPointForceInfo extends IMoveInfo {
 	 * τύπο <code>(1) / (Math.pow(LeonidasInfo.LAST_POINT_FORCE_DAMPING_FACTOR,
 	 * (index)));</code> (ώπου index η αρχαιότητα του σημείου).
 	 */
-	static double LAST_POINT_FORCE_DAMPING_FACTOR = 7;
+	static double LAST_POINT_FORCE_DAMPING_FACTOR = 15;
 
 	double getLastPointForceDampingFactor();
 
