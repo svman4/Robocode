@@ -20,7 +20,7 @@ import gre.svman4.useful.Force;
  */
 public class EnemyForce extends Force {
     // Πολλαπλασιαστής για κλιμάκωση της έντασης της δύναμης
-    private double multiplier;
+    
 
     /**
      * Κατασκευαστής - αρχικοποιεί τον πολλαπλασιαστή δύναμης
@@ -39,11 +39,11 @@ public class EnemyForce extends Force {
      * - Οι δυνάμεις από όλους τους εχθρούς αθροίζονται και υπολογίζεται ο μέσος όρος
      * 
      * @param enemies HashMap με όλους τους εχθρούς (κλειδί: όνομα εχθρού)
-     * @param mineRobot Το κύριο ρομπότ (το δικό μας) για το οποίο υπολογίζεται η δύναμη
+     * @param testPoint Το κύριο ρομπότ (το δικό μας) για το οποίο υπολογίζεται η δύναμη
      * @param saveInfo Εάν Force.SAVE_INFO, αποθηκεύει την τιμή στην κλάση
      * @return Πίνακας με [xForce, yForce] - τις συνιστώσες της συνολικής δύναμης
      */
-    public double[] calculate(HashMap<String, Enemy> enemies, FieldPoint mineRobot, int saveInfo) {
+    public double[] calculate(HashMap<String, Enemy> enemies, FieldPoint testPoint, int saveInfo) {
         double xForce = 0, yForce = 0;
         double angleToEnemy;
         double distanceSq;
@@ -64,13 +64,13 @@ public class EnemyForce extends Force {
             enemyEnergy = enemy.energy;
             
             // Υπολογισμός γωνίας και απόστασης προς τον εχθρό
-            angleToEnemy = mineRobot.getAngleTo(enemy);
-            distanceSq = mineRobot.distanceSq(enemy);
+            angleToEnemy = testPoint.getAngleTo(enemy);
+            distanceSq = testPoint.distance(enemy);
 
             // Υπολογισμός συνιστωσών δύναμης από τον τρέχοντα εχθρό
             // Το αρνητικό πρόσημο σημαίνει απώθηση (δύναμη μακριά από τον εχθρό)
-            xForce -= enemyEnergy * Math.sin(angleToEnemy) / (distanceSq + 1);
-            yForce -= enemyEnergy * Math.cos(angleToEnemy) / (distanceSq + 1);
+            xForce -= (enemyEnergy/100) * Math.sin(angleToEnemy) * (distanceSq + 1);
+            yForce -= (enemyEnergy/100) * Math.cos(angleToEnemy) * (distanceSq + 1);
         }
 
         // Εάν δεν υπάρχουν ενεργοί εχθροί, μηδενίζουμε τη δύναμη
@@ -86,7 +86,9 @@ public class EnemyForce extends Force {
         // Εφαρμογή πολλαπλασιαστή για κλιμάκωση έντασης
         xForce *= multiplier;
         yForce *= multiplier;
-        
+        if(Double.isInfinite(yForce)|| Double.isInfinite(xForce)) {
+        	return new double[] { 0, 0 };	
+        }
         // Αποθήκευση τιμών αν ζητήθηκε
         if (saveInfo == Force.SAVE_INFO) {
             setX(xForce);
@@ -114,4 +116,24 @@ public class EnemyForce extends Force {
         return "EnemyForce";
     }
 
+	public Force calculateForce(HashMap<String, Enemy> enemies, FieldPoint currentPoint, int saveInfo) {
+		double[]vector=calculate(enemies,currentPoint,saveInfo);
+		Force force=new Force(vector,1);
+		return force;
+	}
+	/**
+	 * Ελέγχει αν η δύναμη είναι απωθητική.
+	 * @return true, καθώς η δύναμη από τους εχθρούς (EnemyForce) έχει σχεδιαστεί να είναι πάντα απωθητική.
+	 */
+	public boolean isRepulsive() {
+	    return true;
+	}
+
+	/**
+	 * Ελέγχει αν η δύναμη είναι ελκτική.
+	 * @return false, καθώς η δύναμη από τους εχθρούς (EnemyForce) έχει σχεδιαστεί να είναι πάντα απωθητική.
+	 */
+	public boolean isAttractive() {
+	    return false;
+	}
 } // end of EnemyForce

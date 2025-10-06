@@ -1,12 +1,12 @@
 package gre.svman4.moves.MeleeMove;
 
 import java.awt.Color;
+
 import gre.svman4.enemies.Enemy;
 import gre.svman4.guns.INewTargetListener;
 import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.Force;
-import gre.svman4.useful.RobotState;
 
 /**
  * Κλάση που υλοποιεί δύναμη για διατήρηση προτιμώμενης απόστασης από τον στόχο.
@@ -48,24 +48,27 @@ public class KeepDistanceFromTarget extends Force implements INewTargetListener 
      * - Αν distanceDiff < 0 (είμαστε κοντά): δύναμη μακριά από τον στόχο (απωθητική)
      * - Η ένταση είναι αντιστρόφως ανάλογη της διαφοράς απόστασης
      * 
-     * @param _mineRobot Το τρέχον state του ρομπότ
+     * @param currentPoint Το τρέχον state του ρομπότ
      * @return Πίνακας [xForce, yForce] με τις συνιστώσες της δύναμης
      */
-    public double[] calculate(FieldPoint _mineRobot) {
+    public double[] calculate(FieldPoint currentPoint) {
         // Έλεγχος ύπαρξης έγκυρου στόχου
         if (targetPoint == null || targetPoint.alive == false) {
             return new double[] { 0, 0 };
         }
         
         // Υπολογισμός γωνίας και απόστασης από τον στόχο
-        double angleToEnemy = _mineRobot.getAngleTo(targetPoint);
-        double distance = _mineRobot.distance(targetPoint);
+        double angleToEnemy = currentPoint.getAngleTo(targetPoint);
+        double distance = currentPoint.distance(targetPoint);
         double distanceDiff = distance - preferredDistance;
         
         // Υπολογισμός συνιστωσών δύναμης
-        double xForce = Math.sin(angleToEnemy) / (distanceDiff + 1);
-        double yForce = Math.cos(angleToEnemy) / (distanceDiff + 1);
-
+        double xForce = Math.sin(angleToEnemy) * (distanceDiff + 1);
+        double yForce = Math.cos(angleToEnemy) * (distanceDiff + 1);
+        if(Double.isInfinite(yForce)|| Double.isInfinite(xForce)) {
+        	return new double[] { 0, 0 };	
+        }
+        
         // Εφαρμογή πολλαπλασιαστή
         xForce *= multiplier;
         yForce *= multiplier;
@@ -81,4 +84,10 @@ public class KeepDistanceFromTarget extends Force implements INewTargetListener 
     public void onNewTargetEvent(NewTargetEvent newTargetEvent) {
         targetPoint = newTargetEvent.getTarget();
     }
+
+	public Force calculateForce(FieldPoint currentPoint) {
+		double[] vector=calculate(currentPoint);
+		
+		return new Force(vector,1);
+	}
 } // end of class KeepDistanceFromTarget

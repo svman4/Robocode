@@ -100,9 +100,9 @@ public class AntigravityMovement extends MeleeMove implements INewTargetListener
 
 		// Υπολογισμός μέγιστης δύναμης για κανονικοποίηση
 		double max = Double.MIN_VALUE;
-		max = Double.max(max, wallForce.abs());
-		max = Double.max(max, lastPointForce.abs());
-		max = Double.max(max, enemyForce.abs());
+		max = Double.max(max, wallForce.distance());
+		max = Double.max(max, lastPointForce.distance());
+		max = Double.max(max, enemyForce.distance());
 
 		// Σχεδίαση δυνάμεων με διαφορετικά χρώματα
 		wallForce.onPaint(_mineRobot, max, paint);
@@ -186,6 +186,7 @@ public class AntigravityMovement extends MeleeMove implements INewTargetListener
 
 	public void setLastPositionHolder(LastPositionHolder _lastPositionHolder) {
 		lastPositionHolder = _lastPositionHolder;
+		
 	}
 
 	@Override
@@ -194,41 +195,20 @@ public class AntigravityMovement extends MeleeMove implements INewTargetListener
 
 	}
 	public double[] calculateForceAtPoint(FieldPoint point) { 
-		double wallForceVector[] = wallForce.calculate(point, _movingArea, Force.SAVE_INFO);
+		Force force=new Force(0,0,1);
+		force.add(wallForce.calculateForce(point, _movingArea, Force.SAVE_INFO));
 
 		// Calculate force from enemies
-		double enemyForceVector[] = enemyForce.calculate(_enemies, point, Force.SAVE_INFO);
-		// calculate force from lastPosition
-
+		force.add(enemyForce.calculateForce(_enemies, point, Force.SAVE_INFO));
 		// calculate forcefromKeepDistance
-		double keepDistanceVector[] = keepDistanceFromTarget.calculate(point);
-
-		double lastPositionForceVector[] = { 0.0, 0.0 };
+		force.add( keepDistanceFromTarget.calculateForce(point));
+		// calculate force from lastPosition
 		assert lastPositionHolder != null;
+		force.add(lastPointForce.calculateForce(_mineRobot, lastPositionHolder.getLastPositions(),
+				Force.SAVE_INFO));
 
-		lastPositionForceVector = lastPointForce.calculate(_mineRobot, lastPositionHolder.getLastPositions(),
-				Force.SAVE_INFO);
 
-		// Connecting and calculate the movingAngle.
-
-		double xForce = 0;
-		xForce += wallForceVector[0];
-		xForce += enemyForceVector[0];
-		xForce += lastPositionForceVector[0];
-		xForce += keepDistanceVector[0];
-
-		double yForce = 0;
-		yForce += wallForceVector[1];
-		yForce += enemyForceVector[1];
-		yForce += lastPositionForceVector[1];
-		yForce += keepDistanceVector[1];
-		
-		if (xForce == 0 && yForce == 0) {
-			return new double[] {Double.MAX_VALUE,Double.MAX_VALUE};
-		}
-		if (xForce == Double.NaN || yForce == Double.NaN)
-			System.out.println("NaN value on Forces");
-		return new double[] {xForce,yForce};
+		return force.getVector();
 
 	}
 
