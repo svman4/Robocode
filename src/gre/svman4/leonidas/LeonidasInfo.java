@@ -440,4 +440,9 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 		return IWaveSurferInfo.DISTANCE_DANGER_FACTOR;
 	}
 
+	@Override
+	public double getFanWidth() {
+		return IWaveSurferInfo.FAN_WIDTH;
+	}
+
 } // end of leonidasInfo

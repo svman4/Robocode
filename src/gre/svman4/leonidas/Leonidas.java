@@ -277,16 +277,16 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες στόχευσης στο πεδίο μάχης.
 	 */
-	private static boolean _showGun = false;
+	private static boolean _showGun = true;
 
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες κίνησης στο πεδίο μάχης.
 	 */
-	private static boolean _showMovement = true;
+	private static boolean _showMovement = false;
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες εντοπισμού στο πεδίο μάχης.
 	 */
-	private static boolean _showRadar = false;
+	private static boolean _showRadar = true;
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται πληροφορίες σχετικές με τον αντίπαλο-
 	 * target.

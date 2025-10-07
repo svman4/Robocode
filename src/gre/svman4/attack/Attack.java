@@ -305,7 +305,7 @@ public class Attack implements IAttack {
 	@Override
 	public int getTargetLateralDirectionWhenShooting() {
 		
-		return shooterLog.robotPoint.getLateralDirection(hitTargetLog.robotPoint);
+		return shooterLog.robotPoint.getLateralDirection(targetLog.robotPoint);
 	}
 
 	/**

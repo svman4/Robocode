@@ -66,20 +66,20 @@ public interface IGuessFactorGunInfo {
 	/** Προεπιλεγμένη μέγιστη απόσταση από τον τοίχο. */
 	double GUESS_FACTOR_WALL_MAX_DISTANCE = 100;
 	
-	int GUESS_FACTOR_TURNING_RATIO_BINS = 2;
+	int GUESS_FACTOR_TURNING_RATIO_BINS = 5;
 	/** Προεπιλεγμένος αριθμός bins για την ταχύτητα. */
 	int GUESS_FACTOR_VELOCITY_BINS = 4;
 	/** Προεπιλεγμένος αριθμός bins για την απόσταση από τον τοίχο. */
 	int GUESS_FACTOR_WALL_DISTANCE_BINS = 5;
 	
 	/** Προεπιλεγμένος αριθμός bins για την απόσταση. */
-	int GUESS_FACTOR_DISTANCE_BINS = 8;
+	int GUESS_FACTOR_DISTANCE_BINS = 6;
 	/** Προεπιλεγμένο όριο για τον μετρητή του κυλιόμενου μέσου όρου. */
 	static final int GUESS_FACTOR_ROLLING_AVERAGE_COUNTER_LIMIT = 20;
 	/** Προεπιλεγμένος αριθμός bins για τον Παράγοντα Πρόβλεψης. */
-	static final int GUESS_FACTOR_BINS = 40;
+	static final int GUESS_FACTOR_BINS = 61;
 	/** Προεπιλεγμένο βάρος εκμάθησης για πραγματικές βολές. */
-	double GUESS_FACTOR_REAL_ATTACK_WEIGHT=2;
+	double GUESS_FACTOR_REAL_ATTACK_WEIGHT=1;
 	/** Προεπιλεγμένο βάρος εκμάθησης για εικονικές βολές. */
 	double GUESS_FACTOR_VIRTUAL_ATTACK_WEIGHT=1.0;
 	public int getGuessFactorAttackSpeedBins();

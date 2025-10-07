@@ -37,7 +37,7 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	 * προτίμησης (PreferredPoint).Μια μεγαλύτερη τιμή σημαίνει μεγαλύτερη επιρροή.
 	 * @see #getDistanceDangerFactor()
 	 */
-	double DISTANCE_DANGER_FACTOR = 0.002;
+	double DISTANCE_DANGER_FACTOR = 0.02;
 
 	/**
 	 * Προεπιλεγμένη "τιμωρία" (reward) που εφαρμόζεται όταν μια εχθρική βολή πετυχαίνει
@@ -63,7 +63,7 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	 * Προεπιλεγμένος αριθμός επιπλέον ζευγών γωνιών προς έλεγχο για την εύρεση
 	 * της ασφαλέστερης διαδρομής.
 	 */
-	int NUMBER_OF_EXTRA_ANGLE_FOR_PREDICTION = 2;
+	int NUMBER_OF_EXTRA_ANGLE_FOR_PREDICTION = 4;
 
 	/**
 	 * Προεπιλεγμένο βάθος του κυλιόμενου μέσου όρου (rolling average). Χρησιμοποιείται
@@ -192,5 +192,7 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	 * @return Ο αριθμός των bins για την ταχύτητα.
 	 */
 	int getWaveSurferVeloctyBins();
+	double FAN_WIDTH=  Math.PI / 6;
+	double getFanWidth();
 
 } // end of interface

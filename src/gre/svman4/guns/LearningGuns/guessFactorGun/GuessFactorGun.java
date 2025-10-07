@@ -91,7 +91,7 @@ public class GuessFactorGun extends LearningGun {
 
 	private double paintShootingAngle = 0;
 
-	private double paintBulletPower=1;
+	private double paintBulletPower = 1;
 
 	/**
 	 * Κατασκευαστής του όπλου.
@@ -125,10 +125,11 @@ public class GuessFactorGun extends LearningGun {
 	 * @return Ένας μονοδιάστατος πίνακας double που περιέχει τις βαθμολογίες για
 	 *         κάθε Guess Factor bin.
 	 */
-	private double[] getFactors(RobotState _target,double bulletPower, EnemyInfo info) {
-		final int bulletVelocity=getIndex(Rules.getBulletSpeed(bulletPower),Rules.getBulletSpeed(Rules.MIN_BULLET_POWER),guessFactorInfo.getGuessFactorAttackSpeedBins());
+	private double[] getFactors(RobotState _target, double bulletPower, EnemyInfo info) {
+		final int bulletVelocity = getIndex(Rules.getBulletSpeed(bulletPower),
+				Rules.getBulletSpeed(Rules.MIN_BULLET_POWER),Rules.getBulletSpeed(Rules.MAX_BULLET_POWER), guessFactorInfo.getGuessFactorAttackSpeedBins());
 		// Υπολογισμός των δεικτών για κάθε "διάσταση" της τμηματοποίησης.
-		final int turningIndex = getIndex(_target.deltaHeading,Rules.MAX_TURN_RATE_RADIANS,
+		final int turningIndex = getIndex(_target.deltaHeading, Rules.MAX_TURN_RATE_RADIANS,-Rules.MAX_TURN_RATE_RADIANS,
 				guessFactorInfo.getGuessFactorTurningRatioBins());
 
 		final int distanceIndex = getIndex(_mineRobot.distance(_target), guessFactorInfo.getGuessFactorMaxDistance(),
@@ -171,7 +172,7 @@ public class GuessFactorGun extends LearningGun {
 		// Με βάση την τρέχουσα κατάσταση (απόσταση, ταχύτητα κλπ.),
 		// ανακτά τον μονοδιάστατο πίνακα με τα "bins" που αντιστοιχεί σε αυτή τη
 		// συνθήκη.
-		double[] factors = getFactors(target,shootingInfo.bulletPower, info);
+		double[] factors = getFactors(target, shootingInfo.bulletPower, info);
 
 		// Βρίσκει το "bin" (δηλαδή τον παράγοντα πρόβλεψης) με την υψηλότερη
 		// βαθμολογία.
@@ -191,9 +192,10 @@ public class GuessFactorGun extends LearningGun {
 		}
 		// Υπολογισμός της "βεβαιότητας" της βολής για σκοπούς οπτικοποίησης.
 		paintConfidenceValue = factors[mostVisitedBin] / sumFactorsValue;
-		paintBulletPower=(shootingInfo.bulletPower);
+		paintBulletPower = (shootingInfo.bulletPower);
 		// Μετατρέπει το "bin" που βρέθηκε σε πραγματική γωνία στόχευσης.
 		shootingInfo.shootingAngle = getShootingAngle(mostVisitedBin, shootingInfo.bulletPower);
+
 		paintShootingAngle = shootingInfo.shootingAngle; // Αποθήκευση για την onPaint
 		return shootingInfo;
 	} // end of getFiringInformation
@@ -210,11 +212,14 @@ public class GuessFactorGun extends LearningGun {
 	 */
 	private int getIndex(double value, double maxValue, int bins) {
 		double index = value * bins / maxValue;
-		// Χρησιμοποιεί τη limit για να εξασφαλίσει ότι ο δείκτης είναι εντός των ορίων
-		// του πίνακα.
-		return (int) Math.floor(limit(1, index, bins) - 1);
-	}
 
+		return (int) Math.max(0, Math.min(index, bins-1));
+	}
+	private int getIndex(double value, double maxValue,double minValue, int bins) {
+		double index = bins*(value -minValue)  / (maxValue-minValue);
+
+		return (int) Math.max(0, Math.min(index, bins-1));
+	}
 	@Override
 	public String getName() {
 		return "GuessFactorGun";
@@ -251,10 +256,7 @@ public class GuessFactorGun extends LearningGun {
 			// Αν ο αντίπαλος είναι ακίνητος.
 			return 0;
 		}
-
-		double velocityForIndex = velocity + Rules.MAX_VELOCITY;
-
-		return 1 + getIndex(velocityForIndex, 2 * Rules.MAX_VELOCITY, bins - 1);
+		return 1 + getIndex(velocity,  Rules.MAX_VELOCITY,-Rules.MAX_VELOCITY, bins - 1);
 	}
 
 	/**
@@ -288,7 +290,7 @@ public class GuessFactorGun extends LearningGun {
 
 		double factor = Utils.normalRelativeAngle(offsetAngle) / maxEscapeAngle;
 
-		factor *= attack.getTargetLateralDirectionWhenShooting();// targetLog.robotPoint.getLateralDirection(shooterLog.robotPoint);
+		factor *= attack.getTargetLateralDirectionWhenShooting();
 
 		// Μετατρέπει τον παράγοντα (τιμή από -1 έως 1) σε δείκτη πίνακα (bin index).
 		int factorIndex = (int) limit(0, factor * ((guessFactorInfo.getGuessFactorBins() - 1) / 2)
@@ -304,10 +306,10 @@ public class GuessFactorGun extends LearningGun {
 		int distanceIndex = getIndex(distanceOnHit,
 
 				guessFactorInfo.getGuessFactorMaxDistance(), guessFactorInfo.getGuessFactorDistanceBins());
-		int attackSpeedIndex = getIndex(attackSpeed, Rules.getBulletSpeed(Rules.MAX_BULLET_POWER),
-				guessFactorInfo.getGuessFactorAttackSpeedBins());
+		int attackSpeedIndex = getIndex(attackSpeed, Rules.getBulletSpeed(Rules.MIN_BULLET_POWER),guessFactorInfo.getGuessFactorAttackSpeedBins());
 
-		int turningIndex = getIndex(attack.getTargetTurningRatioWhenShooting(),Rules.MAX_TURN_RATE_RADIANS, guessFactorInfo.getGuessFactorTurningRatioBins());
+		int turningIndex = getIndex(attack.getTargetTurningRatioWhenShooting()+Rules.MAX_TURN_RATE_RADIANS, Rules.MAX_TURN_RATE_RADIANS+Rules.MAX_TURN_RATE_RADIANS,
+				guessFactorInfo.getGuessFactorTurningRatioBins());
 		int velocityIndex = getVelocityIndex(targetVelocityOnShoot, guessFactorInfo.getGuessFactorVelocityBins());
 
 		// Ανακτά τις πληροφορίες του αντιπάλου.
@@ -334,27 +336,38 @@ public class GuessFactorGun extends LearningGun {
 		// που εξαρτάται από την "απόστασή" τους από το πραγματικό συμβάν.
 		for (int bulletSpeedCount = 0; bulletSpeedCount < guessFactorInfo
 				.getGuessFactorAttackSpeedBins(); bulletSpeedCount++) {
-			double BulletField = (Math.pow(attackSpeedIndex - bulletSpeedCount, 2));
-
-			for (int velocityCount = 0; velocityCount < guessFactorInfo
-					.getGuessFactorVelocityBins(); velocityCount++) {
-				double velocityField = (Math.pow(velocityIndex - velocityCount, 2));
-				for (int lateralVelocityCount = 0; lateralVelocityCount < guessFactorInfo
-						.getGuessFactorTurningRatioBins(); lateralVelocityCount++) {
-					double lateralField = (Math.pow(turningIndex - lateralVelocityCount, 2));
+			double bulletFieldDiff = attackSpeedIndex - bulletSpeedCount;
+			if (bulletFieldDiff > 3)
+				continue;
+			double BulletField = bulletFieldDiff * bulletFieldDiff;
+			for (int velocityCount = 0; velocityCount < guessFactorInfo.getGuessFactorVelocityBins(); velocityCount++) {
+				double velocityFieldDiff = velocityIndex - velocityCount;
+				if (velocityFieldDiff > 3)
+					continue;
+				double velocityField = velocityFieldDiff * velocityFieldDiff;
+				for (int turningCount = 0; turningCount < guessFactorInfo
+						.getGuessFactorTurningRatioBins(); turningCount++) {
+					double turningFieldDiff = turningIndex - turningCount;
+					if (turningFieldDiff > 3)
+						continue;
+					double turnRateField = turningFieldDiff * turningFieldDiff;
 					for (int distanceCount = 0; distanceCount < guessFactorInfo
 							.getGuessFactorDistanceBins(); distanceCount++) {
-						double distanceField = (Math.pow(distanceIndex - distanceCount, 2));
+						double distanceFieldDiff = distanceIndex - distanceCount;
+						if (distanceFieldDiff > 3)
+							continue;
+						double distanceField = distanceFieldDiff * distanceFieldDiff;
+
 						for (int offsetCount = 0; offsetCount < guessFactorInfo.getGuessFactorBins(); offsetCount++) {
 							double offsetField = (Math.pow(factorIndex - offsetCount, 2));
-							double valueNow = info.factors[bulletSpeedCount][velocityCount][lateralVelocityCount][distanceCount][offsetCount];
+							double valueNow = info.factors[bulletSpeedCount][velocityCount][turningCount][distanceCount][offsetCount];
 
 							// Η νέα τιμή βασίζεται στο πόσο "κοντά" είναι αυτό το κελί στο πραγματικό
 							// συμβάν.
-							double newValue = 1 / (BulletField + distanceField + velocityField + lateralField +offsetField+ 1);
+							double newValue = 1/ (BulletField + distanceField + velocityField + turnRateField + offsetField + 1);
 							// Εφαρμόζει τον κυλιόμενο μέσο όρο για να συνδυάσει την παλιά τιμή με τη νέα.
 							double value = rollingAvg(valueNow, newValue, rollingAverageCounter, attackLearningWeight);
-							info.factors[bulletSpeedCount][velocityCount][lateralVelocityCount][distanceCount][offsetCount] = value;
+							info.factors[bulletSpeedCount][velocityCount][turningCount][distanceCount][offsetCount] = value;
 						}
 					}
 				}
@@ -400,7 +413,7 @@ public class GuessFactorGun extends LearningGun {
 
 		double distanceToTarget = _mineRobot.distance(target) - 20;
 		EnemyInfo info = enemies.get(target.name);
-		double[] bins = getFactors(target,paintBulletPower,info);
+		double[] bins = getFactors(target, paintBulletPower, info);
 		assert bins != null && bins.length > 0;
 
 		// Βρίσκει την ελάχιστη και μέγιστη τιμή στα bins για να κανονικοποιήσει τα

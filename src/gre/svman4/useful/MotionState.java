@@ -10,7 +10,11 @@ import robocode.Rules;
  */
 public class MotionState extends FieldPoint {
 
-    /**
+    public static final int LATERAL_DIRECTION_RIGHT = -1;
+
+	public static final int LATERAL_DIRECTION_LEFT = 1;
+
+	/**
      * Επιστρέφει την σχετική ταχύτητα του αντιπάλου αν κινούνταν μόνο
      * παράλληλα.
      *
@@ -61,7 +65,7 @@ public class MotionState extends FieldPoint {
      * @return Ένας ακέραιος (1 ή -1) που αναπαριστά την πλευρική κατεύθsυνση.
      */
     public int getLateralDirection(MotionState target) {
-        return (((getLateralVelocity(target)) >= 0) ? 1 : -1);
+        return (((getLateralVelocity(target)) >= 0) ? LATERAL_DIRECTION_LEFT : LATERAL_DIRECTION_RIGHT);
     } // end of getLateralDirection(MotionState)
     private static final long serialVersionUID = -6910411238440391069L;
 
