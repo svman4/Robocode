@@ -195,7 +195,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 			FieldPoint testPoint = predictPositionForAngle(wave, testAngle);
 			// 6b. Αξιολογεί τον κίνδυνο σε εκείνη τη μελλοντική θέση με βάση τα στατιστικά.
 			double testDanger = checkDanger(wave, testPoint, info);
-			anglesValue.danger=testDanger; // Αποθήκευση για οπτικοποίηση.
+			
 			
 			// 6c. (Προαιρετικό) Αν έχει οριστεί 'preferedPoint', προσθέτει ένα bonus/penalty
 			// ανάλογα με το αν η κίνηση μας φέρνει πιο κοντά ή πιο μακριά από αυτό.
@@ -206,6 +206,9 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 				testDanger -= (currentDistance - futureDistance) * waveSurferProps.getDistanceDangerFactor();
 			}
 
+			
+			
+			anglesValue.danger=testDanger; // Αποθήκευση για οπτικοποίηση.
 			// 6d. Αν βρεθεί μια κατεύθυνση με μικρότερο κίνδυνο, την αποθηκεύει ως την καλύτερη μέχρι στιγμής.
 			if (testDanger < minDanger) {
 				minDanger = testDanger;
@@ -626,7 +629,7 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		paint.setColor(Color.ORANGE);
 		for (PaintAnglesValue testAngle : candidateAngles) {
 			// Σχεδιάζει μια γραμμή για κάθε υποψήφια γωνία.
-			FieldPoint testPoint = _mineRobot.project(90*((maxDanger-testAngle.danger)/maxDanger) , testAngle.angle);
+			FieldPoint testPoint = _mineRobot.project(40*((maxDanger-testAngle.danger)/maxDanger) , testAngle.angle);
 			paint.drawLine((int) _mineRobot.x, (int) _mineRobot.y, (int) testPoint.x, (int) testPoint.y);
 		}
 
