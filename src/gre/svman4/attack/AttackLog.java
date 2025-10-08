@@ -4,8 +4,6 @@
  */
 package gre.svman4.attack;
 
-import gre.svman4.useful.Buffer;
-import gre.svman4.useful.MotionState;
 import gre.svman4.useful.RobotState;
 
 /**
@@ -18,24 +16,13 @@ import gre.svman4.useful.RobotState;
  *
  */
 public class AttackLog {
-	/** Η ενέργεια του ρομπότ κατά τη στιγμή της καταγραφής. */
-	public double robotEnergy;
-	/**
-	 * Το ιστορικό των πρόσφατων πλευρικών κινήσεων του ρομπότ. Χρήσιμο για την
-	 * πρόβλεψη της μελλοντικής του κίνησης.
-	 */
-	public Buffer robotLiteralDirection;
+	
 	/**
 	 * Η πλήρης κινητική κατάσταση του ρομπότ (θέση, κατεύθυνση, ταχύτητα) τη
 	 * στιγμή της καταγραφής.
 	 */
-	public MotionState robotPoint;
-	/**
-	 * Η πλευρική ταχύτητα του ρομπότ σε σχέση με έναν παρατηρητή (π.χ. το δικό
-	 * μας ρομπότ). Μια θετική τιμή συνήθως σημαίνει δεξιόστροφη κίνηση γύρω από
-	 * τον παρατηρητή, ενώ μια αρνητική σημαίνει αριστερόστροφη.
-	 */
-	public double literalVelocity;
+	public RobotState robotPoint;
+	
 	/**
 	 * Η ταχύτητα με την οποία το ρομπότ πλησιάζει ή απομακρύνεται από έναν
 	 * παρατηρητή. Μια θετική τιμή σημαίνει ότι πλησιάζει, ενώ μια αρνητική
@@ -52,15 +39,9 @@ public class AttackLog {
 	 *              αντληθούν οι πληροφορίες.
 	 */
 	public AttackLog(RobotState robot) {
-		robotPoint = new MotionState(robot);
-		robotEnergy = robot.energy;
-		// TODO: Κρίσιμη Σημείωση! Το buffer αντιγράφεται δια της αναφοράς (by
-		// reference), όχι δια της τιμής (by value). Αυτό σημαίνει ότι αν το
-		// αρχικό buffer στο αντικείμενο 'robot' αλλάξει στο μέλλον, θα αλλάξει
-		// και το 'robotLiteralDirection' εδώ. Για ένα πραγματικό, αμετάβλητο
-		// "στιγμιότυπο", θα χρειαζόταν 'deep copy' του buffer.
-		robotLiteralDirection = robot.lateralDirectionArray;
-	} // end of // constructor(RobotState)
+		robotPoint = (RobotState) robot.clone();
+
+	} // end of  constructor(RobotState)
 
 	/**
 	 * Επιστρέφει μια συνοπτική αναπαράσταση του Log σε μορφή String, χρήσιμη
@@ -69,7 +50,7 @@ public class AttackLog {
 	@Override
 	public String toString() {
 		String text;
-		text = robotPoint.toString() + "," + robotEnergy + "," + robotLiteralDirection.toString() + "";
+		text = robotPoint.toString() + "," + robotPoint.energy;
 		return text;
 	} // end of toString
 

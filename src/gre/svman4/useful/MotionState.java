@@ -51,8 +51,8 @@ public class MotionState extends FieldPoint {
      * @return
      */
     public double getMaxEscapeAngle(double velocity) {
-        double temp = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, velocity);
-        return temp;
+       return MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, velocity);
+
     } // end of maxEscapeAngle(double)
     /**
      * Επιστρέφει την πλευρική κατεύθυνση κίνησης του αντίπαλου ως προς εμάς.

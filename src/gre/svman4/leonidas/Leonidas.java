@@ -293,7 +293,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	 */
 	private static boolean _showTarget = false;
 
-	private static boolean _showVirtualAttack = false;
+	private static boolean _showVirtualAttack = true;
 	/** Ο στόχος του robot */
 	private static Enemy _target = new Enemy("", _me);
 

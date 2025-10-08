@@ -102,6 +102,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	 * @param defaultValue Η προεπιλεγμένη τιμή που θα επιστραφεί αν η ιδιότητα δεν βρεθεί.
 	 * @return Η τιμή της ιδιότητας ή η προεπιλεγμένη τιμή.
 	 */
+	@SuppressWarnings("unused")
 	private static double getDoubleFromProperty(Properties props, String value, double defaultValue) {
 		String strValue = props.getProperty(value, "");
 		if (strValue.isEmpty()) {

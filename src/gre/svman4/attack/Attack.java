@@ -7,6 +7,8 @@ import gre.svman4.useful.MotionState;
 import gre.svman4.useful.RobotState;
 import java.awt.Color;
 import java.awt.Graphics2D;
+
+import robocode.Rules;
 import robocode.StatusEvent;
 
 /**
@@ -113,9 +115,9 @@ public class Attack implements IAttack {
 		
 		// Υπολογισμός και αποθήκευση σχετικών ταχυτήτων
 		this.shooterLog.advancingVelocity = me.getAdvancingVelocity(target);
-		this.shooterLog.literalVelocity = me.getLateralVelocity(target);
+		
 		this.targetLog.advancingVelocity = target.getAdvancingVelocity(me);
-		this.targetLog.literalVelocity = target.getLateralVelocity(me);
+		
 	} // end of constructor (long,Enemy)
 
 	/**
@@ -158,16 +160,29 @@ public class Attack implements IAttack {
 		}
 
 		paint.setColor(Color.gray);
+		
+		FieldPoint startPoint=getShooterMotionStateWhenShooting();
 		/* Σχεδιάζει το κύμα επίθεσης. */
-		paint.drawOval((int) (shooterLog.robotPoint.x - coverDistance), (int) (shooterLog.robotPoint.y - coverDistance),
+		paint.drawOval((int) (startPoint.x - coverDistance), (int) (startPoint.y - coverDistance),
 				(int) (2 * coverDistance), (int) (2 * coverDistance));
 
 		/* Σχεδιάζει το σημείο απ' όπου ξεκίνησε η επίθεση. */
-		paint.fillOval((int) (shooterLog.robotPoint.x - 2), (int) (shooterLog.robotPoint.y - 2), 4, 4);
+		paint.fillOval((int) (startPoint.x - 2), (int) (startPoint.y - 2), 4, 4);
 		// Σχεδιάζει το στόχο που έχει αυτή η επίθεση.
 		paint.fillOval((int) (targetRobot.x - 2), (int) (targetRobot.y - 2), 4, 4);
+		
+		
+		// σχδιάζει μια ευθεία από το σημείο έναρξης της επίθεσης προς το σημείο που ήταν ο αντίπαλος.
+
+		FieldPoint endPoint=startPoint.project(coverDistance, this.getDirectAngleToTargetOnShooting());
+		paint.drawLine((int) (startPoint.x ), (int) (startPoint.y ),(int) (endPoint.x ), (int) (endPoint.y ));
 
 	} // end of onPaint(Graphics2D)
+
+	private double getDirectAngleToTargetOnShooting() {
+		double angle=getShooterMotionStateWhenShooting().getAngleTo(getTargetRobotStateWhenShooting());
+		return angle;
+	}
 
 	/**
 	 * Εκτελείται σε κάθε tick του παιχνιδιού για να ενημερώσει την κατάσταση της επίθεσης.
@@ -265,7 +280,7 @@ public class Attack implements IAttack {
      */
 	@Override
 	public double getTargetMaxEscapeAngleWhenShooting() {
-		return MaxEscapeAngle.getMaxEscapeAngle(targetLog.literalVelocity,this.velocity);
+		return MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY,this.velocity);
 	}
 
 	/**
@@ -274,7 +289,6 @@ public class Attack implements IAttack {
      */
 	@Override
 	public double getDistanceWhenShooting() {
-		
 		return shooterLog.robotPoint.distance(targetLog.robotPoint);
 	}
 
@@ -286,7 +300,8 @@ public class Attack implements IAttack {
      */
 	@Override
 	public double getTargetLateralVelocityWhenShooting() {
-		return targetLog.literalVelocity;
+		double velocity=getShooterMotionStateWhenShooting().getLateralVelocity(getTargetRobotStateWhenShooting());
+		return velocity;
 	}
 
 	/**
@@ -385,17 +400,25 @@ public class Attack implements IAttack {
      * @return Ένα αντικείμενο RobotState που περιγράφει τον στόχο.
      */
 	@Override
-	public RobotState getTargetPointWhenShooting() {
-		return (RobotState) targetLog.robotPoint;
-	}
+	public RobotState getTargetRobotStateWhenShooting() {
 
+		return (targetLog.robotPoint) ;
+	}
+	/**
+     * Επιστρέφει την κατάσταση (θέση, ταχύτητα, κλπ.) του στόχου τη στιγμή της βολής.
+     * @return Ένα αντικείμενο RobotState που περιγράφει τον στόχο.
+     */
+	
+	public FieldPoint getTargetPointWhenShooting() {
+		return  targetLog.robotPoint;
+	}
 	/**
      * Επιστρέφει την κατάσταση κίνησης του δικού μας ρομπότ τη στιγμή της βολής.
      * @return Ένα αντικείμενο MotionState που περιγράφει το ρομπότ μας.
      */
 	@Override
 	public MotionState getShooterMotionStateWhenShooting() {
-		return (MotionState) shootingRobot.clone();
+		return (MotionState) this.shooterLog.robotPoint.clone();
 	}
 
 	/**
@@ -404,7 +427,7 @@ public class Attack implements IAttack {
      */
 	@Override
 	public double getTargetEnergyWhenShooting() {
-		return targetLog.robotEnergy;
+		return targetLog.robotPoint.energy ;
 	}
 
 	

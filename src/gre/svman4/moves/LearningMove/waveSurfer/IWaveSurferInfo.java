@@ -37,7 +37,7 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	 * προτίμησης (PreferredPoint).Μια μεγαλύτερη τιμή σημαίνει μεγαλύτερη επιρροή.
 	 * @see #getDistanceDangerFactor()
 	 */
-	double DISTANCE_DANGER_FACTOR = 0.02;
+	double DISTANCE_DANGER_FACTOR = 0.005;
 
 	/**
 	 * Προεπιλεγμένη "τιμωρία" (reward) που εφαρμόζεται όταν μια εχθρική βολή πετυχαίνει
@@ -79,7 +79,7 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	 */
 	int VELOCITY_BINS = 4;
 
-
+	double FAN_WIDTH=  Math.PI / 4;
 	/**
 	 * Επιστρέφει τον παράγοντα στάθμισης μεταξύ της κίνησης αποφυγής κυμάτων (Wave Surfing)
 	 * και της κίνησης προς ένα σημείο προτίμησης (PreferredPoint).
@@ -192,7 +192,7 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	 * @return Ο αριθμός των bins για την ταχύτητα.
 	 */
 	int getWaveSurferVeloctyBins();
-	double FAN_WIDTH=  Math.PI / 6;
+	
 	double getFanWidth();
 
 } // end of interface

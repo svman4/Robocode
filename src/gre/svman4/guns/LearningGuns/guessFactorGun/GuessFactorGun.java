@@ -107,13 +107,7 @@ public class GuessFactorGun extends LearningGun {
 		this.bulletPowerCalculator = calculateBulletPower;
 	} // end of constructor(Robotstate,CalculateBulletPower)
 
-	/**
-	 * Βοηθητική μέθοδος για τη σχεδίαση ενός μικρού κύκλου.
-	 */
-	private void drawPoint(Graphics2D paint, FieldPoint point, Color color) {
-		paint.setColor(color);
-		paint.fillOval((int) point.x - 2, (int) point.y - 2, (int) 4, (int) 4);
-	}
+	
 
 	/**
 	 * Εφαρμόζει την "τμηματοποίηση" (segmentation). Δηλαδή, επιλέγει και επιστρέφει
@@ -127,10 +121,11 @@ public class GuessFactorGun extends LearningGun {
 	 */
 	private double[] getFactors(RobotState _target, double bulletPower, EnemyInfo info) {
 		final int bulletVelocity = getIndex(Rules.getBulletSpeed(bulletPower),
-				Rules.getBulletSpeed(Rules.MIN_BULLET_POWER),Rules.getBulletSpeed(Rules.MAX_BULLET_POWER), guessFactorInfo.getGuessFactorAttackSpeedBins());
+				Rules.getBulletSpeed(Rules.MIN_BULLET_POWER), Rules.getBulletSpeed(Rules.MAX_BULLET_POWER),
+				guessFactorInfo.getGuessFactorAttackSpeedBins());
 		// Υπολογισμός των δεικτών για κάθε "διάσταση" της τμηματοποίησης.
-		final int turningIndex = getIndex(_target.deltaHeading, Rules.MAX_TURN_RATE_RADIANS,-Rules.MAX_TURN_RATE_RADIANS,
-				guessFactorInfo.getGuessFactorTurningRatioBins());
+		final int turningIndex = getIndex(_target.deltaHeading, Rules.MAX_TURN_RATE_RADIANS,
+				-Rules.MAX_TURN_RATE_RADIANS, guessFactorInfo.getGuessFactorTurningRatioBins());
 
 		final int distanceIndex = getIndex(_mineRobot.distance(_target), guessFactorInfo.getGuessFactorMaxDistance(),
 				guessFactorInfo.getGuessFactorDistanceBins());
@@ -213,13 +208,15 @@ public class GuessFactorGun extends LearningGun {
 	private int getIndex(double value, double maxValue, int bins) {
 		double index = value * bins / maxValue;
 
-		return (int) Math.max(0, Math.min(index, bins-1));
+		return (int) Math.max(0, Math.min(index, bins - 1));
 	}
-	private int getIndex(double value, double maxValue,double minValue, int bins) {
-		double index = bins*(value -minValue)  / (maxValue-minValue);
 
-		return (int) Math.max(0, Math.min(index, bins-1));
+	private int getIndex(double value, double maxValue, double minValue, int bins) {
+		double index = bins * (value - minValue) / (maxValue - minValue);
+
+		return (int) Math.max(0, Math.min(index, bins - 1));
 	}
+
 	@Override
 	public String getName() {
 		return "GuessFactorGun";
@@ -256,7 +253,7 @@ public class GuessFactorGun extends LearningGun {
 			// Αν ο αντίπαλος είναι ακίνητος.
 			return 0;
 		}
-		return 1 + getIndex(velocity,  Rules.MAX_VELOCITY,-Rules.MAX_VELOCITY, bins - 1);
+		return 1 + getIndex(velocity, Rules.MAX_VELOCITY, -Rules.MAX_VELOCITY, bins - 1);
 	}
 
 	/**
@@ -286,7 +283,7 @@ public class GuessFactorGun extends LearningGun {
 		// βολή.
 		final double offsetAngle = attack.getAttackingDiffAngle();
 
-		final double maxEscapeAngle = attack.getTargetMaxEscapeAngleWhenShooting(); // targetLog.robotPoint.getMaxEscapeAngle(attack.velocity);
+		final double maxEscapeAngle = attack.getTargetMaxEscapeAngleWhenShooting();
 
 		double factor = Utils.normalRelativeAngle(offsetAngle) / maxEscapeAngle;
 
@@ -306,9 +303,11 @@ public class GuessFactorGun extends LearningGun {
 		int distanceIndex = getIndex(distanceOnHit,
 
 				guessFactorInfo.getGuessFactorMaxDistance(), guessFactorInfo.getGuessFactorDistanceBins());
-		int attackSpeedIndex = getIndex(attackSpeed, Rules.getBulletSpeed(Rules.MIN_BULLET_POWER),guessFactorInfo.getGuessFactorAttackSpeedBins());
+		int attackSpeedIndex = getIndex(attackSpeed, Rules.getBulletSpeed(Rules.MIN_BULLET_POWER),Rules.getBulletSpeed(Rules.MAX_BULLET_POWER),
+				guessFactorInfo.getGuessFactorAttackSpeedBins());
 
-		int turningIndex = getIndex(attack.getTargetTurningRatioWhenShooting()+Rules.MAX_TURN_RATE_RADIANS, Rules.MAX_TURN_RATE_RADIANS+Rules.MAX_TURN_RATE_RADIANS,
+		int turningIndex = getIndex(attack.getTargetTurningRatioWhenShooting() + Rules.MAX_TURN_RATE_RADIANS,
+				Rules.MAX_TURN_RATE_RADIANS + Rules.MAX_TURN_RATE_RADIANS,
 				guessFactorInfo.getGuessFactorTurningRatioBins());
 		int velocityIndex = getVelocityIndex(targetVelocityOnShoot, guessFactorInfo.getGuessFactorVelocityBins());
 
@@ -364,7 +363,8 @@ public class GuessFactorGun extends LearningGun {
 
 							// Η νέα τιμή βασίζεται στο πόσο "κοντά" είναι αυτό το κελί στο πραγματικό
 							// συμβάν.
-							double newValue = 1/ (BulletField + distanceField + velocityField + turnRateField + offsetField + 1);
+							double newValue = 1
+									/ (BulletField + distanceField + velocityField + turnRateField + offsetField + 1);
 							// Εφαρμόζει τον κυλιόμενο μέσο όρο για να συνδυάσει την παλιά τιμή με τη νέα.
 							double value = rollingAvg(valueNow, newValue, rollingAverageCounter, attackLearningWeight);
 							info.factors[bulletSpeedCount][velocityCount][turningCount][distanceCount][offsetCount] = value;
@@ -411,12 +411,15 @@ public class GuessFactorGun extends LearningGun {
 
 		java.awt.Stroke originalStroke = paint.getStroke();
 
-		double distanceToTarget = _mineRobot.distance(target) - 20;
+        // 1. Ορίζουμε το εύρος ακτίνας για την οπτικοποίηση των bins
+		final double visualizationDistanceEnd = _mineRobot.distance(target) - 20; // Εξωτερικό άκρο
+		final double visualizationDistanceStart = visualizationDistanceEnd - 15; // Εσωτερικό άκρο (μήκος γραμμής 15)
+
 		EnemyInfo info = enemies.get(target.name);
 		double[] bins = getFactors(target, paintBulletPower, info);
 		assert bins != null && bins.length > 0;
 
-		// Βρίσκει την ελάχιστη και μέγιστη τιμή στα bins για να κανονικοποιήσει τα
+		// 2. Βρίσκει την ελάχιστη και μέγιστη τιμή στα bins για να κανονικοποιήσει τα
 		// χρώματα.
 		double maxValueBins = bins[0];
 		double minValueBins = bins[0];
@@ -427,41 +430,59 @@ public class GuessFactorGun extends LearningGun {
 				maxValueBins = bins[j];
 			}
 		}
+		
+		FieldPoint startPoint = new FieldPoint();
+		FieldPoint endPoint = new FieldPoint();
 
-		// Σχεδιάζει έναν κύκλο για κάθε bin, που αντιπροσωπεύει μια πιθανή γωνία
-		// στόχευσης.
-		double distanceToShowAttackDetail = distanceToTarget - 10;
-		FieldPoint temp1 = new FieldPoint();
+        // 3. Σχεδιάζει όλα τα bins ως χρωματιστές ακτινικές γραμμές
+		paint.setStroke(new java.awt.BasicStroke(1.5f)); // Ελαφρώς πιο παχύ stroke για τις γραμμές των bins
+		
 		for (int j = 0; j < bins.length; j++) {
-			double angle = getShootingAngle(j, 3); // Υπολογίζει τη γωνία για αυτό το bin
-			temp1.setLocation(_mineRobot.project(distanceToShowAttackDetail, angle));
-			// Το χρώμα του κύκλου εξαρτάται από τη βαθμολογία του bin (πράσινο=χαμηλή,
-			// κόκκινο=υψηλή).
+			double angle = getShootingAngle(j, 3); // Υπολογίζει τη γωνία για αυτό το bin (με bullet power 3 για οπτικοποίηση)
+
+            // Υπολογισμός σημείων αρχής και τέλους
+			startPoint.setLocation(_mineRobot.project(visualizationDistanceStart, angle));
+			endPoint.setLocation(_mineRobot.project(visualizationDistanceEnd, angle));
+
+            // Υπολογισμός χρώματος (Πράσινο/Χαμηλή βαθμολογία -> Κόκκινο/Υψηλή βαθμολογία)
 			double normalizedDanger = (maxValueBins > 0) ? bins[j] / maxValueBins : 0;
 			int red = (int) (normalizedDanger * 255);
 			int green = (int) ((1 - normalizedDanger) * 255);
-			int alphaChannel = (int) (100 + normalizedDanger * (255 - 100));
+			int alphaChannel = (int) (100 + normalizedDanger * (255 - 100)); // Υψηλότερη βαθμολογία = πιο αδιαφανές
 
-			drawPoint(paint, temp1, new java.awt.Color(red, green, 0, alphaChannel));
+			paint.setColor(new java.awt.Color(red, green, 0, alphaChannel));
+			
+            // Σχεδιάζει το τμήμα γραμμής για το bin
+			paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) endPoint.x, (int) endPoint.y);
 		}
 
-		// Σχεδιάζει μια κόκκινη γραμμή που δείχνει την τελική επιλεγμένη γωνία
-		// στόχευσης.
-
-		FieldPoint startPoint = _mineRobot.project(distanceToShowAttackDetail - 10, paintShootingAngle);
-		FieldPoint endPoint = _mineRobot.project(distanceToShowAttackDetail, paintShootingAngle);
-
-		paint.setColor(Color.RED);
-		paint.setStroke(new java.awt.BasicStroke(2));
-		paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) endPoint.x, (int) endPoint.y);
-
+		// 4. Σχεδιάζει την τελική επιλεγμένη γωνία στόχευσης (Κόκκινη γραμμή)
+		paintShootingAngle(paint, visualizationDistanceStart, visualizationDistanceEnd);
+		
+		// 5. Επαναφέρει το αρχικό stroke
 		paint.setStroke(originalStroke);
 
-		// Εμφανίζει τη "βεβαιότητα" της βολής ως ποσοστό.
+		// 6. Εμφανίζει τη "βεβαιότητα" της βολής ως ποσοστό.
 		paint.setColor(Color.white);
 		String confidenceText = String.format("Confidence : %.2f%%", paintConfidenceValue * 100);
 		paint.drawString(confidenceText, 30, 30);
 	} // end of onPaint(Graphics2D)
+
+	/**
+	 * Σχεδιάζει την τελική επιλεγμένη γωνία στόχευσης.
+	 * * @param paint Ο χώρος σχεδίασης.
+	 * @param startDistance Η απόσταση από το ρομπότ όπου ξεκινά η γραμμή.
+	 * @param endDistance Η απόσταση από το ρομπότ όπου τελειώνει η γραμμή.
+	 */
+	private void paintShootingAngle(Graphics2D paint, double startDistance, double endDistance) {
+		// Η γραμμή της τελικής βολής ξεκινά από το εσωτερικό άκρο των bins και είναι λίγο μεγαλύτερη
+		FieldPoint startPoint = _mineRobot.project(startDistance, paintShootingAngle);
+		FieldPoint endPoint = _mineRobot.project(endDistance + 5, paintShootingAngle); // +5 για μεγαλύτερη έμφαση
+
+		paint.setColor(Color.RED);
+		paint.setStroke(new java.awt.BasicStroke(3f)); // Πιο παχύ stroke για την τελική βολή
+		paint.drawLine((int) startPoint.x, (int) startPoint.y, (int) endPoint.x, (int) endPoint.y);
+	}
 
 	// Σημείωση: Οι βοηθητικές μέθοδοι limit() και rollingAvg() που καλούνται στον
 	// παραπάνω κώδικα
