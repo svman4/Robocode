@@ -152,7 +152,7 @@ public class SituationAnalyzerGun extends LearningGun implements IBattleStatusLi
 		situation.velocity = attack.getTargetVelocityWhenShooting();
 		situation.deltaHeading = attack.getTargetTurningRatioWhenShooting();
 		situation.deltaVelocity = attack.getTargetDeltaVelocityWhenShooting();
-		FieldPoint targetOnStartAttack=attack.getTargetPointWhenShooting();
+		FieldPoint targetOnStartAttack=attack.getTargetRobotStateWhenShooting();
 		FieldPoint targetOnEndOfAttack=attack.getTargetPointWhenHitting();
 
 		// Υπολογισμός των χαρακτηριστικών της επιτυχημένης βολής
