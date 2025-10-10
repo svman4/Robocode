@@ -66,7 +66,7 @@ public class NNGun extends LearningGun implements IBattleStatusListener {
 	}
 	@Override
 	public void onNewLearningAttackFound(IAttack attack) {
-		double bulletPower = bulletPowerCalculator.calculate(attack.getShooterMotionStateWhenShooting(),attack.getTargetPointWhenShooting());
+		double bulletPower = bulletPowerCalculator.calculate(attack.getShooterMotionStateWhenShooting(),attack.getTargetRobotStateWhenShooting());
 		double heading = attack.getTargetHeadingWhenShooting();
 		double lateralVelocity = attack.getTargetLateralVelocityWhenShooting();
 		double advancedVelocity = attack.getTargetAdvancingVelocityWhenShooting();

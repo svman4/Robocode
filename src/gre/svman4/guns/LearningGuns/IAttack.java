@@ -53,7 +53,7 @@ public interface IAttack  extends IGuessFactorAttack,IDeepQLearningGunAttack{
      * Επιστρέφει την κατάσταση (θέση, ταχύτητα, κλπ.) του στόχου τη στιγμή της βολής.
      * @return Ένα αντικείμενο RobotState που περιγράφει τον στόχο.
      */
-	RobotState getTargetPointWhenShooting();
+	RobotState getTargetRobotStateWhenShooting();
 
     /**
      * Επιστρέφει την κατάσταση κίνησης του δικού μας ρομπότ τη στιγμή της βολής.

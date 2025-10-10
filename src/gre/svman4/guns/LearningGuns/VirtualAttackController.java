@@ -15,6 +15,7 @@ import gre.svman4.attack.Attack;
 import gre.svman4.enemies.Enemy;
 import gre.svman4.guns.CalculateBulletPower;
 import gre.svman4.guns.ICalculateBulletPower;
+import gre.svman4.guns.ICalculateBulletPowerInfo;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.IBattleStatusListener;
 import gre.svman4.useful.RobotState;
@@ -29,7 +30,13 @@ import robocode.StatusEvent;
  */
 
 public class VirtualAttackController implements IBattleStatusListener {
-	private ICalculateBulletPower	bulletPowerCalculator;
+	/**
+	 * Defines the probability (e.g., 0.01 for 1%) that a "virtual" (non-real) attack
+	 * will be rendered on screen. This is useful for visualizing and debugging the gun's
+	 * learning process without cluttering the view with every single virtual attack.
+	 */
+	private static final double VIRTUAL_ATTACK_PAINT_CHANCE = 0.01;
+	private ICalculateBulletPower bulletPowerCalculator;
 	/**
 	 * Περιέχει όλες τις επιθέσεις απο το robot μας προς τους αντιπάλους.
 	 */
@@ -40,7 +47,7 @@ public class VirtualAttackController implements IBattleStatusListener {
 	} // end of constructor(ICalculateBulletPower)
 
 	public VirtualAttackController() {
-		this(new CalculateBulletPower());
+		this(new CalculateBulletPower(ICalculateBulletPowerInfo.DISTANCE_PARAMETER_FOR_BULLET_POWER));
 	} // end of constructor()
 
 	public void createNewVirtualAttack(long time, RobotState me, Enemy target, boolean realAttack) {
@@ -48,7 +55,7 @@ public class VirtualAttackController implements IBattleStatusListener {
 		double bulletPower = bulletPowerCalculator.calculate(me, target);
 		attack.velocity = Rules.getBulletSpeed(bulletPower);
 		attack.isReal(realAttack);
-		if (new Random().nextDouble() <= 0.05) {
+		if (realAttack || new Random().nextDouble() <= VIRTUAL_ATTACK_PAINT_CHANCE) {
 			attack._isPainted = true;
 		}
 		_mineVirtualattacks.add(attack);
@@ -116,7 +123,7 @@ public class VirtualAttackController implements IBattleStatusListener {
 		Iterator<Attack> it = _mineVirtualattacks.iterator();
 		while (it.hasNext()) {
 			Attack attack = it.next();
-			
+
 			if (attack.goesToTarget()) {
 				// Αν η εικονική επίθεση έχει φτάσει στο στόχο της, τότε την αφαιρεί από
 				// το σύστημα και ενημερώνει τα όπλα που την χρειάζονται για την
@@ -124,6 +131,8 @@ public class VirtualAttackController implements IBattleStatusListener {
 				attack.saveTargetInfo(timeNow);
 
 				if (attack._isPainted) {
+					paintAttack.clear();
+					// υπάρχει πάντα μόνο μια επίθεση προς εμφάνιση.
 					paintAttack.add(attack);
 				}
 				sendAttackToListeners(attack);
@@ -167,6 +176,6 @@ public class VirtualAttackController implements IBattleStatusListener {
 
 	public void clearPaintBuffer() {
 		paintAttack.clear();
-		
+
 	}
 } // end of VirtualAttackController

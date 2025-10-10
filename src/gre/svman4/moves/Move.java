@@ -48,8 +48,8 @@ public abstract class Move implements IBattleStatusListener{
 	protected FieldPoint	nextPoint	= new FieldPoint();
 
 	/**
-	 * Επιστρέφει ένα χρώμα ανάλογα με την αξία του σημείου. Όσο πιο πρασινό είναι
-	 * το χρώμα που επιστρέφει τόσο καλύτερο είναι το σημείο.
+	 * Επιστρέφει ένα χρώμα ανάλογα με την αξία του σημείου. Όσο πιο πράσινο είναι
+	 * το χρώμα που επιστρέφει τόσο πιο κοντά στο lower είναι το σημείο.
 	 *
 	 * @param lower
 	 * @param val

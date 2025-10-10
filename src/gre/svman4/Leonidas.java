@@ -1,4 +1,4 @@
-package gre.svman4.leonidas;
+package gre.svman4;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -22,6 +22,9 @@ import gre.svman4.guns.LearningGuns.VirtualAttackController;
 import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
 import gre.svman4.guns.OneVsOne.LinearTargetingGun;
 import gre.svman4.guns.mellee.AreaTargetingGun;
+import gre.svman4.leonidas.EnemyAttack;
+import gre.svman4.leonidas.LeonidasInfo;
+import gre.svman4.leonidas.OnHitByBulletListener;
 import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.NoMove;
@@ -56,17 +59,49 @@ import robocode.WinEvent;
 import robocode.util.Utils;
 
 /**
- * <h1 style="text-align: center;"><span style=
- * "font-size:36px;">Βελτιώσεις</span></h1>
+ * <h1>Version 1.4.1 (10/10/2025)</h1>
+ * <p>
+ * Ο Leonidas είναι ένα εξελιγμένο robot που προσαρμόζει δυναμικά τη στρατηγική, την κίνηση και τη στόχευσή του ανάλογα με τις συνθήκες της μάχης. Ο πυρήνας της λειτουργίας του βασίζεται στην εναλλαγή μεταξύ διαφορετικών τακτικών, επιλέγοντας την καταλληλότερη προσέγγιση για κάθε σενάριο.
+ * </p>
+ * <h2>Δυναμική Επιλογή Στρατηγικής</h2>
+ * <p>
+ * Η καρδιά του Leonidas είναι η μέθοδος <code>selectStrategy()</code>, η οποία σε κάθε κύκλο εκτέλεσης αξιολογεί την κατάσταση και επιλέγει μία από τις παρακάτω στρατηγικές:
+ * </p>
+ * <ul>
+ *  <li><b>OneVsOne:</b> Όταν απομένει μόνο ένας αντίπαλος.</li>
+ *  <li><b>Melee:</b> Όταν αντιμετωπίζει έναν μικρό αριθμό αντιπάλων.</li>
+ *  <li><b>TooManyEnemies:</b> Όταν ο αριθμός των αντιπάλων είναι μεγάλος, εστιάζοντας στον έλεγχο του πλήθους.</li>
+ *  <li><b>RAM:</b> Μια επιθετική στρατηγική για να αποτελειώσει έναν αντίπαλο με πολύ χαμηλή ενέργεια.</li>
+ *  <li><b>Nothing:</b> Όταν δεν υπάρχουν αντίπαλοι στο πεδίο.</li>
+ * </ul>
+ * <p>
+ * Κάθε στρατηγική ενεργοποιεί έναν μοναδικό συνδυασμό συστημάτων κίνησης, στόχευσης και ραντάρ.
+ * </p>
  *
- * <ol>
- * <li>Τροποποίηση των όπλων του robot ώστε να παίρνουν τις πληροφορίες απο τις
- * εικονικές επιθέσεις και να προσαρμόζονται στον αντίπαλο.</li>
- * <li>Δημιουργία multi Thread environment ώστε η προσαρμογή των όπλων αλλά και
- * τις κίνησης του robot&nbsp;να μην επηρεάζει την λειτουργία του robot.</li>
- * <li>Εισαγωγή όπλου neuralNetworkGun</i>
- * </ol>
- * <h1>Version 1.3.2 (Τρέχων)</h1>
+ * <h2>Ανάλυση Τακτικών</h2>
+ * <h3>Στρατηγική OneVsOne</h3>
+ * <ul>
+ *  <li><b>Κίνηση:</b> Χρησιμοποιεί <b>Wave Surfing</b> (μέσω της <code>WaveSurfer</code> και <code>SegmentedMovement</code>), μια προηγμένη τεχνική αποφυγής σφαιρών που αναλύει τα κύματα ενέργειας από τις βολές του αντιπάλου για να προβλέψει την πορεία τους και να κινηθεί αμυντικά. Συνδυάζεται με <b>Antigravity Movement</b> για τη διατήρηση βέλτιστης απόστασης.</li>
+ *  <li><b>Στόχευση:</b> Ενεργοποιεί το <b>GuessFactorGun</b>, ένα "έξυπνο" όπλο που μαθαίνει τις συνήθειες κίνησης του αντιπάλου. Καταγράφει τις εικονικές και πραγματικές βολές (μέσω του <code>VirtualAttackController</code>) και προσαρμόζει τη στόχευσή του για να μεγιστοποιήσει την ευστοχία.</li>
+ *  <li><b>Ραντάρ:</b> Χρησιμοποιεί το <code>OneVsOneRadar</code> για συνεχές και ακριβές κλείδωμα στον μοναδικό στόχο.</li>
+ * </ul>
+ *
+ * <h3>Στρατηγική Melee & TooManyEnemies</h3>
+ * <ul>
+ *  <li><b>Κίνηση:</b> Βασίζεται στο <b>Antigravity Movement</b> (<code>AntigravityMovement</code>), το οποίο δημιουργεί απωστικές δυνάμεις γύρω από κάθε αντίπαλο, οδηγώντας το robot σε ασφαλέστερες περιοχές του πεδίου μάχης και αποφεύγοντας τις συγκρούσεις.</li>
+ *  <li><b>Στόχευση (Melee):</b> Χρησιμοποιεί το <b>LinearTargetingGun</b>, ένα αξιόπιστο όπλο γραμμικής πρόβλεψης, ιδανικό για μάχες με πολλούς αντιπάλους όπου η περίπλοκη ανάλυση είναι δύσκολη.</li>
+ *  <li><b>Στόχευση (TooManyEnemies):</b> Αλλάζει σε <b>AreaTargetingGun</b>, ένα όπλο που στοχεύει στην περιοχή με τη μεγαλύτερη πυκνότητα εχθρών, αυξάνοντας την πιθανότητα να προκαλέσει ζημιά σε πολλαπλούς στόχους ταυτόχρονα.</li>
+ *  <li><b>Ραντάρ:</b> Ενεργοποιεί το <code>MeleeRadar</code>, το οποίο σαρώνει ευρέως για να παρακολουθεί τις θέσεις όλων των αντιπάλων.</li>
+ * </ul>
+ *
+ * <h3>Στρατηγική RAM</h3>
+ * <ul>
+ *  <li><b>Κίνηση:</b> Ενεργοποιεί το <code>RamMove</code>, το οποίο κατευθύνει το robot να εμβολίσει τον αντίπαλο.</li>
+ *  <li><b>Στόχευση:</b> Διατηρεί το <code>LinearTargetingGun</code> ενεργό, πυροβολώντας καθώς πλησιάζει για τον εμβολισμό.</li>
+ *  <li><b>Ραντάρ:</b> Διατηρεί το <code>OneVsOneRadar</code> για να εστιάζει στον τελικό στόχο.</li>
+ * </ul>
+ 
+ * <h1>Version 1.3.2</h1>
  * <h1>Version 1.3.1</h1>
  *
  * <ul>
@@ -277,16 +312,16 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες στόχευσης στο πεδίο μάχης.
 	 */
-	private static boolean _showGun = false;
+	private static boolean _showGun = true;
 
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες κίνησης στο πεδίο μάχης.
 	 */
-	private static boolean _showMovement = true;
+	private static boolean _showMovement = false;
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται οι πληροφορίες εντοπισμού στο πεδίο μάχης.
 	 */
-	private static boolean _showRadar = false;
+	private static boolean _showRadar = true;
 	/**
 	 * Δείχνει αν πρέπει να εμφανίζονται πληροφορίες σχετικές με τον αντίπαλο-
 	 * target.
@@ -702,7 +737,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		}
 		_radar.run();
 	} // end of radar()
-	private static TimeKeeper timeKeeper=new TimeKeeper();
+
 	@Override
 	public void run() {
 
@@ -720,9 +755,10 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		_enemies.values().forEach((enemy) -> {
 			enemy.alive = true;
 		});
+		//TimeKeeper timeKeeper=new TimeKeeper();
 		while (true) {
 			try {
-				timeKeeper.start();
+				//timeKeeper.start();
 				/* Επιλέγει την στρατηγική που ακολουθεί το robot. */
 				selectStrategy();
 				/* Ελέγχει για την κατάσταση του radar */
@@ -734,9 +770,9 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 			} catch (Exception exp) {
 				System.out.println(exp.getMessage());
 			}
-			timeKeeper.stop(true);
+			//timeKeeper.stop(true);
 			
-			timeKeeper.show();
+			//timeKeeper.show();
 			
 			execute();
 			
@@ -818,7 +854,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		_guns[Strategy.Nothing.ordinal()] = new NoGun(_me);
 
 		// Ρύθμιση όπλου για την στρατηγική OneVsOne
-		GuessFactorGun guessFactorGun = new GuessFactorGun(robotProps, _me, new CalculateBulletPower());
+		GuessFactorGun guessFactorGun = new GuessFactorGun(robotProps, _me, new CalculateBulletPower(robotProps));
 		targetSelector.addNewTargetListener(guessFactorGun);
 		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
 		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;

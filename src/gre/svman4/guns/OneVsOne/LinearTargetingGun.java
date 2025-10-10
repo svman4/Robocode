@@ -7,6 +7,7 @@ package gre.svman4.guns.OneVsOne;
 import gre.svman4.guns.CalculateBulletPower;
 import gre.svman4.guns.GunInformation;
 import gre.svman4.guns.ICalculateBulletPower;
+import gre.svman4.guns.ICalculateBulletPowerInfo;
 import gre.svman4.guns.NewTargetEvent;
 import gre.svman4.useful.RobotState;
 import robocode.Rules;
@@ -22,7 +23,7 @@ public class LinearTargetingGun extends OneVsOneGun {
 	 */
 	public LinearTargetingGun(RobotState me ) {
 		super(me);
-		bulletPowerCalculator = new CalculateBulletPower();
+		bulletPowerCalculator = new CalculateBulletPower(ICalculateBulletPowerInfo.DISTANCE_PARAMETER_FOR_BULLET_POWER);
 	}
 
 	public LinearTargetingGun(RobotState me,
