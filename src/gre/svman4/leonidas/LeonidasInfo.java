@@ -398,7 +398,7 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 
 	// --- Υλοποίηση του ISegmentedMovementInfo ---
 	@Override
-	public double getStrategicPointDistance() {
+	public int getStrategicPointDistance() {
 		return ISegmentedMovementInfo.STRATEGIC_POINT_PREFERRED_DISTANCE;
 	}
 
@@ -450,6 +450,16 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	@Override
 	public int getPreferredDistance() {
 		return ICalculateBulletPowerInfo.DISTANCE_PARAMETER_FOR_BULLET_POWER;
+	}
+
+	@Override
+	public long getGuessFactorMaxMovingTime() {
+		return GUESS_FACTOR_MOVING_TIME_MAX_VALUE;
+	}
+
+	@Override
+	public int getGuessFactorMovingTimeBins() {
+		return IGuessFactorGunInfo.GUESS_FACTOR_MOVING_TIME_BINS;
 	}
 
 } // end of leonidasInfo

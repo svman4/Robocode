@@ -18,7 +18,7 @@ class EnemyInfo {
      * Κάθε κελί του πίνακα περιέχει έναν "βαθμό" που αντιπροσωπεύει πόσο πιθανό είναι
      * ο εχθρός να κινηθεί σε ένα συγκεκριμένο σημείο (guess factor) υπό συγκεκριμένες συνθήκες.
      */
-    public double factors[][][][][];
+    public double factors[][][][][][];
 
     /**
      * Ένας μετρητής που χρησιμοποιείται για τη διαχείριση των "κυλιόμενων μέσων όρων" (rolling averages).
@@ -36,7 +36,7 @@ class EnemyInfo {
      *             ρυθμίσεις για τις διαστάσεις του πίνακα στατιστικών.
      */
     public EnemyInfo(IGuessFactorGunInfo info) {
-        factors = new double[info.getGuessFactorAttackSpeedBins()][info.getGuessFactorVelocityBins()][info.getGuessFactorTurningRatioBins()][info.getGuessFactorDistanceBins()][info.getGuessFactorBins()];
+        factors = new double[info.getGuessFactorMovingTimeBins()][info.getGuessFactorAttackSpeedBins()][info.getGuessFactorVelocityBins()][info.getGuessFactorTurningRatioBins()][info.getGuessFactorDistanceBins()][info.getGuessFactorBins()];
     } // end of constructor()
 
 } // end of EnemyInfo

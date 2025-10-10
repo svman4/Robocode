@@ -34,7 +34,7 @@ import robocode.StatusEvent;
  *
  * @author svman4
  * @version 1.1
- * @since 2024-05-20 (Δημιουργία)
+ * @since 2025/10/03 (Δημιουργία)
  * @since 2025-10-05 (Τροποποίηση: Προσθήκη δυναμικής επιλογής σημείου και σχολίων)
  */
 public class SegmentedMovement extends Move implements OnHitByBulletListener {
@@ -104,7 +104,7 @@ public class SegmentedMovement extends Move implements OnHitByBulletListener {
 		paintStrategicPoints.clear();
 		double bestPointScore = Double.POSITIVE_INFINITY;
 
-		final int GRID_STEP = 100;
+		final int GRID_STEP =props.getStrategicPointDistance() ;
 		for (int x = (int) (_movingArea.getMinX() + GRID_STEP / 2); x < _movingArea.getMaxX(); x += GRID_STEP) {
 			for (int y = (int) (_movingArea.getMinY() + GRID_STEP / 2); y < _movingArea.getMaxY(); y += GRID_STEP) {
 				FieldPoint point = new FieldPoint(x, y);
@@ -162,31 +162,31 @@ public class SegmentedMovement extends Move implements OnHitByBulletListener {
 			paint.fillOval((int) targetPoint.x - 5, (int) targetPoint.y - 5, 10, 10);
 		}
 
-//		// Σχεδίαση του heatmap των υποψήφιων στρατηγικών σημείων.
-//		if (!paintStrategicPoints.isEmpty()) {
-//			// Εύρεση min/max score για κανονικοποίηση των χρωμάτων (πράσινο=ασφαλές, κόκκινο=επικίνδυνο).
-//			double minScore = Double.POSITIVE_INFINITY;
-//			double maxScore = Double.NEGATIVE_INFINITY;
-//			for (StrategicPointWithScore sps : paintStrategicPoints) {
-//				if (sps.score < minScore)
-//					minScore = sps.score;
-//				if (sps.score > maxScore)
-//					maxScore = sps.score;
-//			}
-//
-//			double scoreRange = maxScore - minScore;
-//			if (scoreRange < 1e-9)
-//				scoreRange = 1.0; // Αποφυγή διαίρεσης με το μηδέν
-//
-//			for (StrategicPointWithScore sps : paintStrategicPoints) {
-//				// Κανονικοποίηση του σκορ στο [0, 1] και μετατροπή σε χρώμα (Hue).
-//				float normalizedScore = (float) ((sps.score - minScore) / scoreRange);
-//				// 0.33f είναι πράσινο, 0.0f είναι κόκκινο. Αντιστρέφουμε για να αντιστοιχεί το χαμηλό σκορ στο πράσινο.
-//				float hue = 0.33f * (1 - normalizedScore);
-//				paint.setColor(Color.getHSBColor(hue, 1.0f, 1.0f));
-//				paint.fillRect((int) sps.point.x - 2, (int) sps.point.y - 2, 4, 4);
-//			}
-//		}
+		// Σχεδίαση του heatmap των υποψήφιων στρατηγικών σημείων.
+		if (!paintStrategicPoints.isEmpty()) {
+			// Εύρεση min/max score για κανονικοποίηση των χρωμάτων (πράσινο=ασφαλές, κόκκινο=επικίνδυνο).
+			double minScore = Double.POSITIVE_INFINITY;
+			double maxScore = Double.NEGATIVE_INFINITY;
+			for (StrategicPointWithScore sps : paintStrategicPoints) {
+				if (sps.score < minScore)
+					minScore = sps.score;
+				if (sps.score > maxScore)
+					maxScore = sps.score;
+			}
+
+			double scoreRange = maxScore - minScore;
+			if (scoreRange < 1e-9)
+				scoreRange = 1.0; // Αποφυγή διαίρεσης με το μηδέν
+
+			for (StrategicPointWithScore sps : paintStrategicPoints) {
+				// Κανονικοποίηση του σκορ στο [0, 1] και μετατροπή σε χρώμα (Hue).
+				float normalizedScore = (float) ((sps.score - minScore) / scoreRange);
+				// 0.33f είναι πράσινο, 0.0f είναι κόκκινο. Αντιστρέφουμε για να αντιστοιχεί το χαμηλό σκορ στο πράσινο.
+				float hue = 0.33f * (1 - normalizedScore);
+				paint.setColor(Color.getHSBColor(hue, 1.0f, 1.0f));
+				paint.fillRect((int) sps.point.x - 2, (int) sps.point.y - 2, 4, 4);
+			}
+		}
 
 	} // end of paintStrategicPoints
 

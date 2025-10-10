@@ -105,8 +105,15 @@ public class Enemy extends RobotState  {
 			} else {
 				lateralDirectionArray.insertValue(-1);
 			}
-		}
+		} 
 		// ------------------------------------------------------
+		if (velocity==0 ) {
+			// Ο αντίπαλος είναι ακίνητος.
+			movingTime=0;
+		} else { 
+			movingTime++;
+		}
+		
 		double energyDiff = lastEnergy - energy;
 		if (energyDiff < 3.01 && energyDiff > 0
 				&& energyDiff != Math.abs(lastVelocity - velocity) * 0.5 - 1) {

@@ -241,7 +241,8 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 				double futureDistance = testPoint.distance(preferedPoint);
 				// Μειώνουμε τον "κίνδυνο" για κινήσεις που μας φέρνουν πιο κοντά στο
 				// preferedPoint.
-				testDanger -= (currentDistance - futureDistance) * waveSurferProps.getDistanceDangerFactor();
+				int error=(currentDistance >futureDistance)?-1:1;
+				testDanger +=(testDanger*waveSurferProps.getDistanceDangerFactor())*error;
 			}
 
 			anglesValue.danger = testDanger; // Αποθήκευση για οπτικοποίηση.

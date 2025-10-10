@@ -514,5 +514,10 @@ public class Attack implements IAttack {
 	public double getTargetTurningRatioWhenShooting() {
 		return targetLog.robotPoint.deltaHeading;
 	}
+
+	@Override
+	public long getTargetMovingTimeWhenShooting() {
+		return targetLog.robotPoint.movingTime;
+	}
 	
 } // end of class Attack

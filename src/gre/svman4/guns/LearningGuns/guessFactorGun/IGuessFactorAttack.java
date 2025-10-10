@@ -64,4 +64,6 @@ public interface IGuessFactorAttack{
 	
 	public double getTargetTurningRatioWhenShooting();
 
-}
+	long getTargetMovingTimeWhenShooting();
+
+} // end of interface IGuessFactorAttack

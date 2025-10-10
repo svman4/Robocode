@@ -59,6 +59,7 @@ public interface IGuessFactorGunInfo {
 	 */
 	public double getGuessFactorMaxDistance();
 
+	public long getGuessFactorMaxMovingTime();
 	/**
 	 * @return Το "βάρος" εκμάθησης για τις εικονικές βολές (virtual bullets).
 	 */
@@ -87,13 +88,16 @@ public interface IGuessFactorGunInfo {
 	/** Προεπιλεγμένος αριθμός bins για την απόσταση. */
 	int GUESS_FACTOR_DISTANCE_BINS = 6;
 	/** Προεπιλεγμένο όριο για τον μετρητή του κυλιόμενου μέσου όρου. */
-	static final int GUESS_FACTOR_ROLLING_AVERAGE_COUNTER_LIMIT = 20;
+	static final int GUESS_FACTOR_ROLLING_AVERAGE_COUNTER_LIMIT = 150;
 	/** Προεπιλεγμένος αριθμός bins για τον Παράγοντα Πρόβλεψης. */
 	static final int GUESS_FACTOR_BINS = 61;
 	/** Προεπιλεγμένο βάρος εκμάθησης για πραγματικές βολές. */
 	double GUESS_FACTOR_REAL_ATTACK_WEIGHT = 1;
 	/** Προεπιλεγμένο βάρος εκμάθησης για εικονικές βολές. */
-	double GUESS_FACTOR_VIRTUAL_ATTACK_WEIGHT = 0.5;
+	double GUESS_FACTOR_VIRTUAL_ATTACK_WEIGHT = 1;
 
 	int GUESS_FACTOR_ATTACK_VELOCITY_BINS = 3;
+	long GUESS_FACTOR_MOVING_TIME_MAX_VALUE=30;
+	int GUESS_FACTOR_MOVING_TIME_BINS = 5;
+	public int getGuessFactorMovingTimeBins();
 } // end of interface

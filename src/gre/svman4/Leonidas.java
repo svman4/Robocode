@@ -768,7 +768,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 				/* Ελέγχει το όπλο του robot */
 				gun();
 			} catch (Exception exp) {
-				System.out.println(exp.getMessage());
+				exp.printStackTrace();
 			}
 			//timeKeeper.stop(true);
 			

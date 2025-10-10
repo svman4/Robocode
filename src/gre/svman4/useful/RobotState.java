@@ -50,6 +50,10 @@ public class RobotState extends MotionState {
      * Δείχνει πότε ανανεώθηκαν οι πληροφορίες για τον αντίπαλο τελευταία φορά.
      */
     public long updateTime = 0;
+    /**
+     * Αποθηκεύει το χρόνο που κινείται ο αντίπαλος.
+     */
+	public long movingTime;
     public RobotState(int x,int y) {
     	super(x,y);
     }
