@@ -17,13 +17,13 @@ import robocode.ScannedRobotEvent;
  * @author Manos Gerakianakis
  *
  */
-public abstract class MelleeGun extends Gun implements MultipleEnemies {
+public abstract class MeleeGun extends Gun implements MultipleEnemies {
 	protected HashMap<String, Enemy> _enemies;
-	public MelleeGun(RobotState mineRobot) {
+	public MeleeGun(RobotState mineRobot) {
 		super(mineRobot);
 	} // end of constructor(RobotState)
 
-	public MelleeGun(RobotState mineRobot, HashMap<String, Enemy> enemies ) {
+	public MeleeGun(RobotState mineRobot, HashMap<String, Enemy> enemies ) {
 		super(mineRobot);
 		setEnemies(enemies);
 	} // end of constructor MelleeGun(RobotState, Hashmap<String,Enemy>

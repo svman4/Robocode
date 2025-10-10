@@ -336,25 +336,21 @@ public class GuessFactorGun extends LearningGun {
 		for (int bulletSpeedCount = 0; bulletSpeedCount < guessFactorInfo
 				.getGuessFactorAttackSpeedBins(); bulletSpeedCount++) {
 			double bulletFieldDiff = attackSpeedIndex - bulletSpeedCount;
-			if (bulletFieldDiff > 3)
-				continue;
+			
 			double BulletField = bulletFieldDiff * bulletFieldDiff;
 			for (int velocityCount = 0; velocityCount < guessFactorInfo.getGuessFactorVelocityBins(); velocityCount++) {
 				double velocityFieldDiff = velocityIndex - velocityCount;
-				if (velocityFieldDiff > 3)
-					continue;
+				
 				double velocityField = velocityFieldDiff * velocityFieldDiff;
 				for (int turningCount = 0; turningCount < guessFactorInfo
 						.getGuessFactorTurningRatioBins(); turningCount++) {
 					double turningFieldDiff = turningIndex - turningCount;
-					if (turningFieldDiff > 3)
-						continue;
+					
 					double turnRateField = turningFieldDiff * turningFieldDiff;
 					for (int distanceCount = 0; distanceCount < guessFactorInfo
 							.getGuessFactorDistanceBins(); distanceCount++) {
 						double distanceFieldDiff = distanceIndex - distanceCount;
-						if (distanceFieldDiff > 3)
-							continue;
+						
 						double distanceField = distanceFieldDiff * distanceFieldDiff;
 
 						for (int offsetCount = 0; offsetCount < guessFactorInfo.getGuessFactorBins(); offsetCount++) {
