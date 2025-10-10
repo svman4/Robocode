@@ -562,14 +562,16 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 		long rollingAverageCounter = info.getRollingAverageCounter();
 		for (int velocityCount = 0; velocityCount < waveSurferProps.getWaveSurferVeloctyBins(); velocityCount++) {
 			double velocityBinDiff = velocityIndex - velocityCount;
-			if (velocityBinDiff >= 3)
-				continue;
+
 			double velocityField = velocityBinDiff * velocityBinDiff;
+			if (velocityField >= 3*3)
+				continue;
 			for (int distanceCount = 0; distanceCount < waveSurferProps.getWaveSurferDistanceBins(); distanceCount++) {
 				double distanceFieldDiff = distanceIndex - distanceCount;
-				if (distanceFieldDiff >= 3)
-					continue;
+
 				double distanceField = distanceFieldDiff * distanceFieldDiff;
+				if (distanceField >= 3*3)
+					continue;
 				for (int offsetBin = 0; offsetBin < waveSurferProps.getWaveSurferBins(); offsetBin++) {
 					double factorField = Math.pow(factorIndex - offsetBin, 2);
 					double valueNow = info.getFactor(distanceIndex, velocityCount)[offsetBin];
@@ -761,46 +763,6 @@ public class WaveSurfer extends Move implements IEnemyAttackListener, OnHitByBul
 
 	// --- Βοηθητικές Μέθοδοι ---
 
-	/**
-	 * Μια εναλλακτική μέθοδος προσομοίωσης που δεν χρησιμοποιείται στην τρέχουσα
-	 * υλοποίηση. Αντί να προβλέπει για μια γωνία, προβλέπει για έναν συγκεκριμένο
-	 * Guess Factor.
-	 */
-	@SuppressWarnings("unused")
-	private FieldPoint predictPositionForBin(final IWave surfWave, final double guessFactor) {
-		FieldPoint predictedPosition = (FieldPoint) _mineRobot.clone();
-		double predictedVelocity = _mineRobot.velocity;
-		double predictedHeading = _mineRobot.heading;
-		int direction = (guessFactor >= 0) ? WallSmoothing.ORIENTATION_RIGHT : WallSmoothing.ORIENTATION_LEFT;
-		double maxTurning, moveAngle, moveDir;
-		int counter = 0;
-		boolean intercepted = false;
-		double maxEscapeAngle = MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY, surfWave.getWaveSpeed());
-		double targetAngle = surfWave.getWaveStartPoint().getAngleTo(predictedPosition)
-				+ (guessFactor * maxEscapeAngle);
-		do {
-			moveAngle = WallSmoothing.run(_movingArea, waveSurferProps.getWallMargin(), _mineRobot, targetAngle,
-					direction) - predictedHeading;
-			moveDir = 1;
-			if (Math.cos(moveAngle) < 0) {
-				moveAngle += Math.PI;
-				moveDir = -1;
-			}
-			moveAngle = Utils.normalRelativeAngle(moveAngle);
-			maxTurning = Math.PI / 720d * (40d - 3d * Math.abs(predictedVelocity));
-			predictedHeading = Utils.normalRelativeAngle(predictedHeading + limit(-maxTurning, moveAngle, maxTurning));
-			predictedVelocity += (predictedVelocity * moveDir < 0 ? 2 * moveDir : moveDir);
-			predictedVelocity = limit(-8, predictedVelocity, 8);
-			predictedPosition = predictedPosition.project(predictedVelocity, predictedHeading);
-			counter++;
-			targetAngle = surfWave.getWaveStartPoint().getAngleTo(predictedPosition) + (guessFactor * maxEscapeAngle);
-			if (predictedPosition.distance(surfWave.getWaveStartPoint()) < surfWave.getDistanceTravelled()
-					+ (counter * surfWave.getWaveSpeed()) + surfWave.getWaveSpeed()) {
-				intercepted = true;
-			}
-		} while (!intercepted && counter < 500);
-		return predictedPosition;
-	}
 
 	/**
 	 * Ορίζει ένα προτιμώμενο σημείο στο πεδίο της μάχης, προς το οποίο θα προσπαθεί

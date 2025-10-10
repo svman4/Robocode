@@ -174,12 +174,12 @@ public class Attack implements IAttack {
 		
 		// σχδιάζει μια ευθεία από το σημείο έναρξης της επίθεσης προς το σημείο που ήταν ο αντίπαλος.
 
-		FieldPoint endPoint=startPoint.project(coverDistance, this.getDirectAngleToTargetOnShooting());
+		FieldPoint endPoint=startPoint.project(coverDistance, this.getDirectAngleToTargetWhenShooting());
 		paint.drawLine((int) (startPoint.x ), (int) (startPoint.y ),(int) (endPoint.x ), (int) (endPoint.y ));
 
 	} // end of onPaint(Graphics2D)
 
-	private double getDirectAngleToTargetOnShooting() {
+	private double getDirectAngleToTargetWhenShooting() {
 		double angle=getShooterMotionStateWhenShooting().getAngleTo(getTargetRobotStateWhenShooting());
 		return angle;
 	}
@@ -274,14 +274,73 @@ public class Attack implements IAttack {
 
 
 	/**
-     * Επιστρέφει τη μέγιστη γωνία διαφυγής που μπορεί να έχει ο στόχος.
-     * Αυτό εξαρτάται από την ταχύτητα της σφαίρας και την απόσταση.
-     * @return Η μέγιστη γωνία διαφυγής σε ακτίνια (radians).
+     * Επιστρέφει τη μέγιστη γωνία διαφυγής που μπορεί να έχει ο στόχος,
+     * υπολογίζοντας τη μέγιστη μέση ταχύτητα που μπορεί να επιτύχει ο στόχος
+     * επιταχύνοντας μέχρι την πρόσκρουση της σφαίρας.
+     * * @return Η μέγιστη γωνία διαφυγής σε ακτίνια (radians).
      */
-	@Override
+	@Override 
 	public double getTargetMaxEscapeAngleWhenShooting() {
-		return MaxEscapeAngle.getMaxEscapeAngle(Rules.MAX_VELOCITY,this.velocity);
+		
+        // [1] Δεδομένα Στόχου & Σφαίρας
+		double currentTargetVelocity = Math.abs(targetLog.robotPoint.velocity);
+        double distance = this.getDistanceWhenHitting(); // Απόσταση σε pixels
+		double bulletSpeed = this.velocity; // Ταχύτητα της σφαίρας
+        
+        final double MAX_TARGET_VELOCITY = Rules.MAX_VELOCITY; // 8.0
+        final double MAX_ACCELERATION = Rules.ACCELERATION;//  1.0; // 1.0/tick για επιτάχυνση
+
+
+        // Αποτροπή διαίρεσης με το μηδέν ή άχρηστου υπολογισμού
+        if (bulletSpeed <= Rules.getBulletSpeed(Rules.MIN_BULLET_POWER)) {
+            return Math.PI / 2.0; // 90 μοίρες: Σφαίρα ακίνητη ή πολύ αργή
+        }
+
+        double timeToHit = distance / bulletSpeed; // Χρόνος πτήσης σφαίρας σε ticks
+        
+        // --- Ειδική περίπτωση: Ήδη στη μέγιστη ταχύτητα ---
+        if (currentTargetVelocity == MAX_TARGET_VELOCITY) {
+            // Αν ο στόχος κινείται ήδη με 8.0, δεν μπορεί να επιταχύνει άλλο.
+            return MaxEscapeAngle.getMaxEscapeAngle(MAX_TARGET_VELOCITY, bulletSpeed);
+        }
+		
+        // --- Υπολογισμός Μέγιστης Απόστασης με Επιτάχυνση ---
+        
+        // Χρόνος που απαιτείται για να φτάσει ο στόχος από την V_current στη V_max (8.0)
+        // t_accel = (V_max - V_current) / a
+        double timeToMaxVelocity = (MAX_TARGET_VELOCITY - currentTargetVelocity) / MAX_ACCELERATION;
+        
+        double maxDistanceTraveled;
+
+        if (timeToMaxVelocity >= timeToHit) {
+            // Περίπτωση Α: Ο στόχος δεν φτάνει τη μέγιστη ταχύτητα πριν την πρόσκρουση.
+            // D = V_initial * t + 0.5 * a * t^2
+            maxDistanceTraveled = currentTargetVelocity * timeToHit + 
+                                  0.5 * MAX_ACCELERATION * timeToHit * timeToHit;
+        } else {
+            // Περίπτωση Β: Ο στόχος φτάνει τη μέγιστη ταχύτητα και συνεχίζει με 8.0.
+            
+            // 1. Απόσταση κατά την επιτάχυνση (μέχρι να φτάσει 8.0)
+            double distAccel = currentTargetVelocity * timeToMaxVelocity + 
+                               0.5 * MAX_ACCELERATION * timeToMaxVelocity * timeToMaxVelocity;
+            
+            // 2. Χρόνος που απομένει με μέγιστη ταχύτητα
+            double timeAtMaxVelocity = timeToHit - timeToMaxVelocity;
+            
+            // 3. Απόσταση με μέγιστη ταχύτητα
+            double distMaxSpeed = MAX_TARGET_VELOCITY * timeAtMaxVelocity;
+            
+            maxDistanceTraveled = distAccel + distMaxSpeed;
+        }
+        
+        // [2] Υπολογισμός Μέγιστης Μέσης Ταχύτητας
+        // V_avg = D_max / t_hit. Αυτή είναι η "ταχύτητα" που θα περάσουμε στη συνάρτηση MEA.
+        double maxAverageVelocity = maxDistanceTraveled / timeToHit;
+        
+        // [3] Επιστροφή MEA
+        return MaxEscapeAngle.getMaxEscapeAngle(maxAverageVelocity, bulletSpeed);
 	}
+
 
 	/**
      * Επιστρέφει την απόσταση από τον στόχο τη στιγμή της βολής.

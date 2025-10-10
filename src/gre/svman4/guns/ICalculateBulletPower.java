@@ -12,6 +12,7 @@ import gre.svman4.useful.RobotState;
  *
  */
 public interface ICalculateBulletPower {
+	
 	public double calculate(MotionState _mineRobot, RobotState _target);
 
-}
+} // end of Interface

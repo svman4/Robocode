@@ -1,4 +1,4 @@
-package gre.svman4.leonidas;
+package gre.svman4;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -22,6 +22,9 @@ import gre.svman4.guns.LearningGuns.VirtualAttackController;
 import gre.svman4.guns.LearningGuns.guessFactorGun.GuessFactorGun;
 import gre.svman4.guns.OneVsOne.LinearTargetingGun;
 import gre.svman4.guns.mellee.AreaTargetingGun;
+import gre.svman4.leonidas.EnemyAttack;
+import gre.svman4.leonidas.LeonidasInfo;
+import gre.svman4.leonidas.OnHitByBulletListener;
 import gre.svman4.moves.Move;
 import gre.svman4.moves.MovingOrder;
 import gre.svman4.moves.NoMove;
@@ -293,7 +296,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 	 */
 	private static boolean _showTarget = false;
 
-	private static boolean _showVirtualAttack = true;
+	private static boolean _showVirtualAttack = false;
 	/** Ο στόχος του robot */
 	private static Enemy _target = new Enemy("", _me);
 
@@ -819,7 +822,7 @@ public class Leonidas extends AdvancedRobot implements INewTargetListener {
 		_guns[Strategy.Nothing.ordinal()] = new NoGun(_me);
 
 		// Ρύθμιση όπλου για την στρατηγική OneVsOne
-		GuessFactorGun guessFactorGun = new GuessFactorGun(robotProps, _me, new CalculateBulletPower());
+		GuessFactorGun guessFactorGun = new GuessFactorGun(robotProps, _me, new CalculateBulletPower(robotProps));
 		targetSelector.addNewTargetListener(guessFactorGun);
 		virtualAttackController.addNewLearningAttackListener(guessFactorGun);
 		_guns[Strategy.OneVsOne.ordinal()] = guessFactorGun;

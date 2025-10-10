@@ -15,6 +15,7 @@ import gre.svman4.attack.Attack;
 import gre.svman4.enemies.Enemy;
 import gre.svman4.guns.CalculateBulletPower;
 import gre.svman4.guns.ICalculateBulletPower;
+import gre.svman4.guns.ICalculateBulletPowerInfo;
 import gre.svman4.useful.FieldPoint;
 import gre.svman4.useful.IBattleStatusListener;
 import gre.svman4.useful.RobotState;
@@ -46,7 +47,7 @@ public class VirtualAttackController implements IBattleStatusListener {
 	} // end of constructor(ICalculateBulletPower)
 
 	public VirtualAttackController() {
-		this(new CalculateBulletPower());
+		this(new CalculateBulletPower(ICalculateBulletPowerInfo.DISTANCE_PARAMETER_FOR_BULLET_POWER));
 	} // end of constructor()
 
 	public void createNewVirtualAttack(long time, RobotState me, Enemy target, boolean realAttack) {

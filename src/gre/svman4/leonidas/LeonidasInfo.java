@@ -8,6 +8,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Properties;
 
+import gre.svman4.guns.ICalculateBulletPowerInfo;
 import gre.svman4.guns.LearningGuns.guessFactorGun.IGuessFactorGunInfo;
 import gre.svman4.guns.LearningGuns.situationAnalyzerGun.ISituationAnalyzerInfo;
 import gre.svman4.moves.LearningMove.waveSurfer.IWaveSurferInfo;
@@ -32,7 +33,7 @@ import robocode.BattleEndedEvent;
  * @author Manos Gerakianakis
  */
 public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, IAntigravityMovementInfo,
-		ISpeedLimitInfo, ILastPointForceInfo, ISituationAnalyzerInfo, IWaveSurferInfo, ISegmentedMovementInfo {
+		ISpeedLimitInfo, ILastPointForceInfo, ISituationAnalyzerInfo, IWaveSurferInfo, ISegmentedMovementInfo, ICalculateBulletPowerInfo {
 	
 	// --- Σταθερές Παράμετροι του Ρομπότ ---
 
@@ -444,6 +445,11 @@ public class LeonidasInfo implements IPositionHolderInfo, IGuessFactorGunInfo, I
 	@Override
 	public double getFanWidth() {
 		return IWaveSurferInfo.FAN_WIDTH;
+	}
+
+	@Override
+	public int getPreferredDistance() {
+		return ICalculateBulletPowerInfo.DISTANCE_PARAMETER_FOR_BULLET_POWER;
 	}
 
 } // end of leonidasInfo

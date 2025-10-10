@@ -23,7 +23,7 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	 * αντιπροσωπεύει τη γωνία απόκλισης από την ευθεία βολή. Η διακριτοποίηση σε bins
 	 * είναι θεμελιώδης για τη στατιστική ανάλυση του αλγορίθμου.
 	 */
-	int BINS = 21;
+	int BINS = 41;
 
 	/**
 	 * Προεπιλεγμένος αριθμός τμημάτων (bins) για τη διάσταση της απόστασης.
@@ -37,7 +37,7 @@ public interface IWaveSurferInfo extends IMoveInfo {
 	 * προτίμησης (PreferredPoint).Μια μεγαλύτερη τιμή σημαίνει μεγαλύτερη επιρροή.
 	 * @see #getDistanceDangerFactor()
 	 */
-	double DISTANCE_DANGER_FACTOR = 0.005;
+	double DISTANCE_DANGER_FACTOR = 0.002;
 
 	/**
 	 * Προεπιλεγμένη "τιμωρία" (reward) που εφαρμόζεται όταν μια εχθρική βολή πετυχαίνει
